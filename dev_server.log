@@ -1,0 +1,29 @@
+
+> web@0.1.0 dev
+> next dev
+
+▲ Next.js 16.1.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.2:3000
+- Environments: .env
+
+✓ Starting...
+✓ Ready in 1147ms
+○ Compiling / ...
+⨯ Error: [object ErrorEvent]
+    at ignore-listed frames {
+  digest: '642820230@E394'
+}
+ GET / 500 in 7.5s (compile: 5.2s, render: 2.3s)
+ GET /login 200 in 875ms (compile: 762ms, render: 112ms)
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url
+[next-auth][warn][NO_SECRET]
+https://next-auth.js.org/warnings#no_secret
+ GET /register 200 in 613ms (compile: 533ms, render: 80ms)
+ GET /api/auth/session 200 in 48ms (compile: 33ms, render: 15ms)
+⨯ Error: [object ErrorEvent]
+    at ignore-listed frames {
+  digest: '642820230@E394'
+}
+ GET /tests 500 in 1346ms (compile: 669ms, render: 677ms)
