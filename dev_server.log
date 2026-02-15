@@ -27,3 +27,4 @@ https://next-auth.js.org/warnings#no_secret
   digest: '642820230@E394'
 }
  GET /tests 500 in 1346ms (compile: 669ms, render: 677ms)
+✓ Compiled in 832ms
