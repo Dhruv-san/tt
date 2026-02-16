@@ -32,3 +32,11 @@ https://next-auth.js.org/warnings#no_secret
 ✓ Compiled in 1691ms
 ✓ Compiled in 740ms
 ✓ Compiled in 800ms
+✓ Compiled in 1571ms
+✓ Compiled in 2.4s
+Received `true` for a non-boolean attribute `font-semibold`.
+
+If you want to write it to the DOM, pass a string instead: font-semibold="true" or font-semibold={value.toString()}.
+ GET / 200 in 3.9s (compile: 1470ms, render: 2.5s)
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url

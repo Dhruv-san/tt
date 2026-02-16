@@ -3,12 +3,12 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Clock, ChevronLeft, ChevronRight, Flag, Send } from "lucide-react";
+import { Clock, ChevronLeft, ChevronRight, Flag, Send, AlertCircle } from "lucide-react";
 import { submitAttempt } from "@/lib/actions/test-actions";
 import { toast } from "sonner";
 
@@ -70,134 +70,187 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
   };
 
   const getQuestionStatus = (qId: string) => {
-    if (markedForReview.has(qId)) return "bg-purple-500 text-white";
-    if (answers[qId] !== undefined) return "bg-green-500 text-white";
-    return "bg-slate-200";
+    if (markedForReview.has(qId)) return "bg-purple-600 text-white shadow-md shadow-purple-200 ring-2 ring-purple-300";
+    if (answers[qId] !== undefined) return "bg-emerald-600 text-white shadow-md shadow-emerald-200 ring-2 ring-emerald-300";
+    return "bg-slate-100 hover:bg-slate-200 text-slate-600";
   };
 
   return (
-    <div className="flex h-full flex-col md:flex-row overflow-hidden bg-slate-50">
+    <div className="flex h-screen flex-col md:flex-row overflow-hidden bg-[#f4f7fa]">
+      {/* Sidebar Palette - Left on large screens, or collapsible? Let's keep it right for traditional layout but improved */}
+
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col p-4 md:p-6 overflow-hidden">
-        <div className="flex items-center justify-between mb-4 bg-white p-4 rounded-lg shadow-sm">
-          <h2 className="text-lg font-bold truncate">{test.title}</h2>
-          <div className="flex items-center gap-2 font-mono text-xl font-bold text-primary">
-            <Clock className="h-5 w-5" />
-            {formatTime(timeLeft)}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Top bar */}
+        <header className="h-16 bg-white border-b flex items-center justify-between px-8 shadow-sm shrink-0">
+          <div className="flex items-center gap-4">
+             <div className="px-3 py-1 rounded bg-blue-50 border border-blue-100 text-blue-700 font-bold text-sm">
+               {test.category}
+             </div>
+             <h2 className="font-black text-slate-800 tracking-tight hidden sm:block">{test.title}</h2>
           </div>
-        </div>
 
-        <Card className="flex-1 flex flex-col shadow-sm">
-          <CardHeader className="border-b">
-            <div className="flex items-center justify-between">
-              <Badge variant="outline">Question {currentIdx + 1} of {test.questions.length}</Badge>
-              <Badge variant="secondary">{currentQuestion.marks} Marks</Badge>
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-2 bg-slate-50 px-4 py-2 rounded-full border border-slate-200">
+              <Clock className={`h-5 w-5 ${timeLeft < 300 ? "text-red-500 animate-pulse" : "text-primary"}`} />
+              <span className={`font-mono text-xl font-black ${timeLeft < 300 ? "text-red-600" : "text-slate-700"}`}>
+                {formatTime(timeLeft)}
+              </span>
             </div>
-          </CardHeader>
-          <ScrollArea className="flex-1 p-6">
-            <div className="space-y-6">
-              <p className="text-xl font-medium leading-relaxed">
-                {currentQuestion.text}
-              </p>
+          </div>
+        </header>
 
-              <RadioGroup
-                value={answers[currentQuestion.id]?.toString()}
-                onValueChange={(val) => handleAnswer(parseInt(val))}
-                className="space-y-3"
-              >
-                {currentQuestion.options.map((option: string, idx: number) => (
-                  <div
-                    key={idx}
-                    className={`flex items-center space-x-3 space-y-0 border p-4 rounded-lg cursor-pointer transition-colors ${answers[currentQuestion.id] === idx ? "border-primary bg-primary/5" : "hover:bg-slate-50"}`}
-                    onClick={() => handleAnswer(idx)}
-                  >
-                    <RadioGroupItem value={idx.toString()} id={`q-${idx}`} />
-                    <Label htmlFor={`q-${idx}`} className="flex-1 cursor-pointer text-base">{option}</Label>
+        <main className="flex-1 overflow-hidden p-6 md:p-10">
+          <div className="max-w-4xl mx-auto h-full flex flex-col">
+            <Card className="flex-1 flex flex-col shadow-xl border-none rounded-3xl overflow-hidden">
+              <CardHeader className="bg-slate-50/50 border-b p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white font-bold text-sm">
+                      {currentIdx + 1}
+                    </span>
+                    <span className="font-bold text-slate-600">Question {currentIdx + 1} of {test.questions.length}</span>
                   </div>
-                ))}
-              </RadioGroup>
+                  <Badge variant="secondary" className="px-4 py-1.5 rounded-full bg-blue-100 text-blue-700 font-bold border-none">
+                    +{currentQuestion.marks} Marks
+                  </Badge>
+                </div>
+              </CardHeader>
+
+              <ScrollArea className="flex-1 bg-white">
+                <div className="p-8 md:p-12">
+                  <div className="text-2xl font-bold leading-[1.4] text-slate-800 mb-10">
+                    {currentQuestion.text}
+                  </div>
+
+                  <RadioGroup
+                    value={answers[currentQuestion.id]?.toString()}
+                    onValueChange={(val) => handleAnswer(parseInt(val))}
+                    className="grid grid-cols-1 gap-4"
+                  >
+                    {currentQuestion.options.map((option: string, idx: number) => (
+                      <Label
+                        key={idx}
+                        htmlFor={`q-${idx}`}
+                        className={`flex items-center space-x-4 p-5 rounded-2xl border-2 cursor-pointer transition-all duration-200 ${answers[currentQuestion.id] === idx ? "border-primary bg-primary/5 ring-4 ring-primary/10" : "border-slate-100 hover:border-slate-300 hover:bg-slate-50"}`}
+                      >
+                        <RadioGroupItem value={idx.toString()} id={`q-${idx}`} className="h-5 w-5 border-2 border-slate-300" />
+                        <span className="text-lg font-semibold text-slate-700">{option}</span>
+                      </Label>
+                    ))}
+                  </RadioGroup>
+                </div>
+              </ScrollArea>
+
+              <CardFooter className="bg-slate-50 border-t p-6 flex justify-between">
+                <div className="flex gap-3">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="rounded-xl border-2 font-bold px-6"
+                    onClick={() => setCurrentIdx(prev => Math.max(0, prev - 1))}
+                    disabled={currentIdx === 0}
+                  >
+                    <ChevronLeft className="h-5 w-5 mr-1" /> Previous
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className={`rounded-xl border-2 font-bold px-6 transition-all ${markedForReview.has(currentQuestion.id) ? "bg-purple-600 text-white border-purple-600 hover:bg-purple-700" : "hover:bg-purple-50 hover:text-purple-600 hover:border-purple-200"}`}
+                    onClick={toggleReview}
+                  >
+                    <Flag className="h-5 w-5 mr-2" />
+                    {markedForReview.has(currentQuestion.id) ? "Reviewed" : "Review Later"}
+                  </Button>
+                </div>
+                <div className="flex gap-3">
+                  <Button
+                    size="lg"
+                    className="rounded-xl font-bold px-8 shadow-lg shadow-primary/20"
+                    onClick={() => {
+                       if (currentIdx < test.questions.length - 1) {
+                         setCurrentIdx(prev => prev + 1);
+                       } else {
+                         toast.info("Last question! Click 'Submit Test' in the side panel when finished.");
+                       }
+                    }}
+                  >
+                    Save & Next <ChevronRight className="h-5 w-5 ml-1" />
+                  </Button>
+                </div>
+              </CardFooter>
+            </Card>
+            <div className="mt-4 flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider ml-4">
+               <AlertCircle className="h-4 w-4" />
+               Auto-saving your progress...
             </div>
-          </ScrollArea>
-          <CardFooter className="border-t p-4 flex justify-between bg-slate-50">
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setCurrentIdx(prev => Math.max(0, prev - 1))}
-                disabled={currentIdx === 0}
-              >
-                <ChevronLeft className="h-4 w-4 mr-1" /> Previous
-              </Button>
-              <Button
-                variant="outline"
-                className={markedForReview.has(currentQuestion.id) ? "bg-purple-100 border-purple-500 text-purple-700" : ""}
-                onClick={toggleReview}
-              >
-                <Flag className="h-4 w-4 mr-1" /> Mark for Review
-              </Button>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="default"
-                onClick={() => {
-                   if (currentIdx < test.questions.length - 1) {
-                     setCurrentIdx(prev => prev + 1);
-                   } else {
-                     toast.info("This is the last question. You can review your answers or submit.");
-                   }
-                }}
-              >
-                Save & Next <ChevronRight className="h-4 w-4 ml-1" />
-              </Button>
-            </div>
-          </CardFooter>
-        </Card>
+          </div>
+        </main>
       </div>
 
       {/* Sidebar Palette */}
-      <div className="w-full md:w-80 bg-white border-l flex flex-col p-4">
-        <div className="flex-1">
-          <h3 className="font-bold mb-4">Question Palette</h3>
-          <div className="grid grid-cols-5 gap-2">
-            {test.questions.map((q: any, idx: number) => (
-              <button
-                key={q.id}
-                onClick={() => setCurrentIdx(idx)}
-                className={`h-10 w-10 rounded-md text-sm font-medium transition-all ${currentIdx === idx ? "ring-2 ring-primary ring-offset-2" : ""} ${getQuestionStatus(q.id)}`}
-              >
-                {idx + 1}
-              </button>
-            ))}
+      <aside className="w-full md:w-96 bg-white border-l flex flex-col shadow-2xl shrink-0 z-10">
+        <div className="p-6 flex-1 flex flex-col overflow-hidden">
+          <div className="mb-8">
+            <h3 className="text-xl font-black text-slate-800 tracking-tight mb-2">Question Palette</h3>
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Navigate quickly between sections</p>
           </div>
 
-          <div className="mt-8 space-y-2">
-            <h4 className="text-sm font-semibold mb-2 text-slate-500 uppercase">Legend</h4>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="flex items-center gap-2">
-                <div className="h-4 w-4 bg-green-500 rounded" /> <span>Answered</span>
+          <ScrollArea className="flex-1 -mx-2 px-2">
+            <div className="grid grid-cols-5 gap-3">
+              {test.questions.map((q: any, idx: number) => (
+                <button
+                  key={q.id}
+                  onClick={() => setCurrentIdx(idx)}
+                  className={`h-12 rounded-xl text-sm font-black transition-all duration-200 ${currentIdx === idx ? "ring-4 ring-primary ring-offset-2 scale-110 z-10" : ""} ${getQuestionStatus(q.id)}`}
+                >
+                  {idx + 1}
+                </button>
+              ))}
+            </div>
+          </ScrollArea>
+
+          <div className="mt-10 p-6 bg-slate-50 rounded-3xl border border-slate-100">
+            <h4 className="text-xs font-black mb-5 text-slate-400 uppercase tracking-widest">Performance Legend</h4>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="h-5 w-5 bg-emerald-600 rounded-lg shadow-sm" />
+                  <span className="text-sm font-bold text-slate-700">Answered</span>
+                </div>
+                <span className="text-xs font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">{Object.keys(answers).length}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="h-4 w-4 bg-purple-500 rounded" /> <span>Review</span>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="h-5 w-5 bg-purple-600 rounded-lg shadow-sm" />
+                  <span className="text-sm font-bold text-slate-700">Marked for Review</span>
+                </div>
+                <span className="text-xs font-black text-purple-600 bg-purple-50 px-2 py-0.5 rounded">{markedForReview.size}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="h-4 w-4 bg-slate-200 rounded" /> <span>Not Visited</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="h-4 w-4 ring-2 ring-primary rounded" /> <span>Current</span>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="h-5 w-5 bg-slate-100 rounded-lg shadow-sm" />
+                  <span className="text-sm font-bold text-slate-700">Not Visited</span>
+                </div>
+                <span className="text-xs font-black text-slate-400 bg-slate-100 px-2 py-0.5 rounded">{test.questions.length - Object.keys(answers).length}</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="pt-4 border-t">
+        <div className="p-6 bg-white border-t">
           <Button
-            className="w-full bg-green-600 hover:bg-green-700 h-12 text-lg"
+            className="w-full bg-emerald-600 hover:bg-emerald-700 h-16 text-xl font-black rounded-2xl shadow-xl shadow-emerald-100 transition-all active:scale-[0.98]"
             onClick={handleSubmit}
             disabled={isSubmitting}
           >
-            <Send className="h-5 w-5 mr-2" /> Submit Test
+            {isSubmitting ? "Submitting..." : <><Send className="h-6 w-6 mr-3" /> Submit Final Test</>}
           </Button>
+          <p className="text-center text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4">
+            Verify all questions before submitting
+          </p>
         </div>
-      </div>
+      </aside>
     </div>
   );
 };
