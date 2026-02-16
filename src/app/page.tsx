@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 import { ExamCategory } from "@prisma/client";
-import { BookOpen, Award, Clock, Users } from "lucide-react";
+import { BookOpen, Award, Clock, Users, AlertTriangle } from "lucide-react";
 
 const CATEGORIES = [
   { name: "UPSC", id: ExamCategory.UPSC, color: "bg-blue-500" },
@@ -14,11 +14,27 @@ const CATEGORIES = [
 ];
 
 export default async function HomePage() {
-  const testCount = await db.test.count();
-  const userCount = await db.user.count();
+  let testCount = 0;
+  let userCount = 0;
+  let error = null;
+
+  try {
+    testCount = await db.test.count();
+    userCount = await db.user.count();
+  } catch (e) {
+    console.error("Database connection error:", e);
+    error = "Unable to connect to the database. Please check if your DATABASE_URL is correct.";
+  }
 
   return (
     <div className="container mx-auto py-10 px-4">
+      {error && (
+        <div className="mb-8 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3 text-red-800">
+          <AlertTriangle className="h-5 w-5" />
+          <p>{error}</p>
+        </div>
+      )}
+
       {/* Hero Section */}
       <section className="text-center mb-16 py-12 bg-primary/5 rounded-3xl">
         <h1 className="text-5xl font-extrabold mb-4 tracking-tight">

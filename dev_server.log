@@ -28,3 +28,6 @@ https://next-auth.js.org/warnings#no_secret
 }
  GET /tests 500 in 1346ms (compile: 669ms, render: 677ms)
 ✓ Compiled in 832ms
+✓ Compiled in 562ms
+✓ Compiled in 1691ms
+✓ Compiled in 740ms
