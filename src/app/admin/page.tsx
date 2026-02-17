@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -55,8 +56,14 @@ export default async function AdminPage() {
             {tests.map((test) => (
               <TableRow key={test.id}>
                 <TableCell className="font-medium">{test.title}</TableCell>
-                <TableCell>{test.category}</TableCell>
-                <TableCell>{test.type}</TableCell>
+                <TableCell>
+                   <Badge variant="outline" className="font-bold">{test.category}</Badge>
+                </TableCell>
+                <TableCell>
+                   <Badge className={`font-bold ${test.type === "PYQ" ? "bg-orange-100 text-orange-700 hover:bg-orange-100" : ""}`}>
+                     {test.type.replace("_", " ")}
+                   </Badge>
+                </TableCell>
                 <TableCell>{test.duration} mins</TableCell>
                 <TableCell>
                   <Button variant="ghost" size="sm" asChild>

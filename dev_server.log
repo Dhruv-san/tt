@@ -40,3 +40,9 @@ If you want to write it to the DOM, pass a string instead: font-semibold="true" 
  GET / 200 in 3.9s (compile: 1470ms, render: 2.5s)
 [next-auth][warn][NEXTAUTH_URL]
 https://next-auth.js.org/warnings#nextauth_url
+○ Compiling /pyqs ...
+ GET /pyqs 200 in 8.9s (compile: 6.2s, render: 2.7s)
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url
+ GET /api/auth/session 200 in 1103ms (compile: 996ms, render: 106ms)
+[?25h

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
-import { GraduationCap, LogOut, LayoutDashboard, Trophy, BookOpen } from "lucide-react";
+import { GraduationCap, LogOut, LayoutDashboard, Trophy, BookOpen, History } from "lucide-react";
 
 export const Navbar = () => {
   const { data: session } = useSession();
@@ -20,6 +20,10 @@ export const Navbar = () => {
           <Link href="/tests" className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors">
             <BookOpen className="h-4 w-4" />
             Tests
+          </Link>
+          <Link href="/pyqs" className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors">
+            <History className="h-4 w-4" />
+            PYQs
           </Link>
           <Link href="/leaderboard" className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors">
             <Trophy className="h-4 w-4" />
@@ -46,10 +50,10 @@ export const Navbar = () => {
             </div>
           ) : (
             <div className="flex items-center space-x-2">
-              <Button variant="ghost" font-semibold asChild>
+              <Button variant="ghost" className="font-semibold" asChild>
                 <Link href="/login">Login</Link>
               </Button>
-              <Button font-semibold className="shadow-lg shadow-primary/20" asChild>
+              <Button className="font-semibold shadow-lg shadow-primary/20" asChild>
                 <Link href="/register">Register</Link>
               </Button>
             </div>
