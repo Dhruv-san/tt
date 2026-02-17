@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Clock, ChevronLeft, ChevronRight, Flag, Send, AlertCircle } from "lucide-react";
 import { submitAttempt } from "@/lib/actions/test-actions";
 import { toast } from "sonner";
+import Image from "next/image";
 
 export const TestInterface = ({ test, userId }: { test: any, userId: string }) => {
   const router = useRouter();
@@ -77,8 +78,6 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
 
   return (
     <div className="flex h-screen flex-col md:flex-row overflow-hidden bg-[#f4f7fa]">
-      {/* Sidebar Palette - Left on large screens, or collapsible? Let's keep it right for traditional layout but improved */}
-
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top bar */}
@@ -119,9 +118,21 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
 
               <ScrollArea className="flex-1 bg-white">
                 <div className="p-8 md:p-12">
-                  <div className="text-2xl font-bold leading-[1.4] text-slate-800 mb-10">
+                  <div className="text-2xl font-bold leading-[1.4] text-slate-800 mb-6">
                     {currentQuestion.text}
                   </div>
+
+                  {currentQuestion.imageUrl && (
+                    <div className="mb-8 rounded-2xl overflow-hidden border border-slate-100 shadow-lg relative h-[300px] w-full">
+                      <Image
+                        src={currentQuestion.imageUrl}
+                        alt="Question Diagram"
+                        fill
+                        className="object-contain"
+                        unoptimized
+                      />
+                    </div>
+                  )}
 
                   <RadioGroup
                     value={answers[currentQuestion.id]?.toString()}

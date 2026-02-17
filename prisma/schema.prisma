@@ -72,6 +72,7 @@ model Test {
   type        TestType
   duration    Int       // in minutes
   totalMarks  Int
+  pdfUrl      String?   // New field for PDF papers
   questions   Question[]
   attempts    Attempt[]
 
@@ -100,6 +101,7 @@ model Question {
   testId        String
   test          Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
   text          String
+  imageUrl      String?  // New field for diagrams
   options       String[] // Array of strings for MCQ options
   correctOption Int      // Index of the correct option (0-3)
   explanation   String?
