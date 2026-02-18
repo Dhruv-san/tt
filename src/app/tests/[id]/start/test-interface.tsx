@@ -61,7 +61,8 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
     if (isSubmitting) return;
     setIsSubmitting(true);
     try {
-      await submitAttempt(test.id, userId, answers, test.duration * 60 - timeLeft);
+      const durationUsed = test.duration * 60 - timeLeft;
+      await submitAttempt(test.id, userId, answers, durationUsed);
       toast.success("Test submitted successfully!");
       router.push("/tests/results");
     } catch (error) {
@@ -78,9 +79,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
 
   return (
     <div className="flex h-screen flex-col md:flex-row overflow-hidden bg-[#f4f7fa]">
-      {/* Main Content Area */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top bar */}
         <header className="h-16 bg-white border-b flex items-center justify-between px-8 shadow-sm shrink-0">
           <div className="flex items-center gap-4">
              <div className="px-3 py-1 rounded bg-blue-50 border border-blue-100 text-blue-700 font-bold text-sm">
@@ -135,17 +134,17 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
                   )}
 
                   <RadioGroup
-                    value={answers[currentQuestion.id]?.toString()}
+                    value={answers[currentQuestion.id]?.toString() || ""}
                     onValueChange={(val) => handleAnswer(parseInt(val))}
                     className="grid grid-cols-1 gap-4"
                   >
                     {currentQuestion.options.map((option: string, idx: number) => (
                       <Label
                         key={idx}
-                        htmlFor={`q-${idx}`}
+                        htmlFor={`q-${currentIdx}-${idx}`}
                         className={`flex items-center space-x-4 p-5 rounded-2xl border-2 cursor-pointer transition-all duration-200 ${answers[currentQuestion.id] === idx ? "border-primary bg-primary/5 ring-4 ring-primary/10" : "border-slate-100 hover:border-slate-300 hover:bg-slate-50"}`}
                       >
-                        <RadioGroupItem value={idx.toString()} id={`q-${idx}`} className="h-5 w-5 border-2 border-slate-300" />
+                        <RadioGroupItem value={idx.toString()} id={`q-${currentIdx}-${idx}`} className="h-5 w-5 border-2 border-slate-300" />
                         <span className="text-lg font-semibold text-slate-700">{option}</span>
                       </Label>
                     ))}
@@ -171,10 +170,19 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
                     onClick={toggleReview}
                   >
                     <Flag className="h-5 w-5 mr-2" />
-                    {markedForReview.has(currentQuestion.id) ? "Reviewed" : "Review Later"}
+                    {markedForReview.has(currentQuestion.id) ? "Reviewed" : "Review"}
                   </Button>
                 </div>
                 <div className="flex gap-3">
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    className="rounded-xl font-bold px-6"
+                    onClick={() => setCurrentIdx(prev => Math.min(test.questions.length - 1, prev + 1))}
+                    disabled={currentIdx === test.questions.length - 1}
+                  >
+                    Next <ChevronRight className="h-5 w-5 ml-1" />
+                  </Button>
                   <Button
                     size="lg"
                     className="rounded-xl font-bold px-8 shadow-lg shadow-primary/20"
@@ -182,7 +190,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
                        if (currentIdx < test.questions.length - 1) {
                          setCurrentIdx(prev => prev + 1);
                        } else {
-                         toast.info("Last question! Click 'Submit Test' in the side panel when finished.");
+                         toast.info("Last question!");
                        }
                     }}
                   >
@@ -199,12 +207,11 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
         </main>
       </div>
 
-      {/* Sidebar Palette */}
       <aside className="w-full md:w-96 bg-white border-l flex flex-col shadow-2xl shrink-0 z-10">
         <div className="p-6 flex-1 flex flex-col overflow-hidden">
           <div className="mb-8">
             <h3 className="text-xl font-black text-slate-800 tracking-tight mb-2">Question Palette</h3>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Navigate quickly between sections</p>
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Navigate quickly</p>
           </div>
 
           <ScrollArea className="flex-1 -mx-2 px-2">
@@ -222,7 +229,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
           </ScrollArea>
 
           <div className="mt-10 p-6 bg-slate-50 rounded-3xl border border-slate-100">
-            <h4 className="text-xs font-black mb-5 text-slate-400 uppercase tracking-widest">Performance Legend</h4>
+            <h4 className="text-xs font-black mb-5 text-slate-400 uppercase tracking-widest">Legend</h4>
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -234,7 +241,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="h-5 w-5 bg-purple-600 rounded-lg shadow-sm" />
-                  <span className="text-sm font-bold text-slate-700">Marked for Review</span>
+                  <span className="text-sm font-bold text-slate-700">Review</span>
                 </div>
                 <span className="text-xs font-black text-purple-600 bg-purple-50 px-2 py-0.5 rounded">{markedForReview.size}</span>
               </div>
@@ -255,11 +262,8 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
             onClick={handleSubmit}
             disabled={isSubmitting}
           >
-            {isSubmitting ? "Submitting..." : <><Send className="h-6 w-6 mr-3" /> Submit Final Test</>}
+            {isSubmitting ? "Submitting..." : <><Send className="h-6 w-6 mr-3" /> Submit Test</>}
           </Button>
-          <p className="text-center text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4">
-            Verify all questions before submitting
-          </p>
         </div>
       </aside>
     </div>

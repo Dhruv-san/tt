@@ -119,6 +119,9 @@ model Attempt {
   testId    String
   test      Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
   score     Float
+  correctCount   Int     @default(0)
+  incorrectCount Int     @default(0)
+  timeTaken      Int     @default(0) // in seconds
   answers   Json     // Stores user answers: { questionId: selectedOptionIndex }
   completed Boolean  @default(false)
   startedAt DateTime @default(now())

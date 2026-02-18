@@ -72,13 +72,18 @@ export async function submitAttempt(testId: string, userId: string, answers: Rec
   if (!test) throw new Error("Test not found");
 
   let score = 0;
+  let correctCount = 0;
+  let incorrectCount = 0;
+
   test.questions.forEach((q) => {
     const userAnswer = answers[q.id];
     if (userAnswer !== undefined) {
       if (userAnswer === q.correctOption) {
         score += q.marks;
+        correctCount++;
       } else {
         score -= q.negativeMarks;
+        incorrectCount++;
       }
     }
   });
@@ -88,6 +93,9 @@ export async function submitAttempt(testId: string, userId: string, answers: Rec
       testId,
       userId,
       score,
+      correctCount,
+      incorrectCount,
+      timeTaken: durationUsed,
       answers: answers as any,
       completed: true,
       endedAt: new Date(),
