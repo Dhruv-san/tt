@@ -4,7 +4,6 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { CheckCircle2, Clock, HelpCircle, Trophy, FileText, Download } from "lucide-react";
-import { getPresignedUrl } from "@/lib/s3";
 
 export default async function TestDetailPage({ params }: { params: { id: string } }) {
   const { id } = await params;
@@ -18,9 +17,6 @@ export default async function TestDetailPage({ params }: { params: { id: string 
   });
 
   if (!test) notFound();
-
-  // Generate presigned URL for PDF
-  const presignedPdfUrl = await getPresignedUrl(test.pdfUrl);
 
   return (
     <div className="container mx-auto py-10 max-w-4xl px-4 min-h-screen gradient-bg">
@@ -77,7 +73,7 @@ export default async function TestDetailPage({ params }: { params: { id: string 
               </ul>
             </div>
 
-            {presignedPdfUrl && (
+            {test.pdfUrl && (
               <div className="p-8 bg-blue-50 rounded-[2.5rem] border-2 border-blue-100 flex flex-col items-center text-center justify-center">
                 <div className="w-16 h-16 rounded-2xl bg-blue-500 flex items-center justify-center text-white mb-4 shadow-lg">
                   <FileText className="h-8 w-8" />
@@ -85,7 +81,7 @@ export default async function TestDetailPage({ params }: { params: { id: string 
                 <h4 className="text-xl font-black text-blue-900 mb-2">Question Paper PDF</h4>
                 <p className="text-sm font-medium text-blue-700/70 mb-6 px-4">Download the official question paper for offline practice.</p>
                 <Button variant="secondary" className="w-full rounded-xl font-bold bg-white text-blue-600 hover:bg-blue-100 border-none shadow-md" asChild>
-                   <a href={presignedPdfUrl} target="_blank" rel="noopener noreferrer">
+                   <a href={test.pdfUrl} target="_blank" rel="noopener noreferrer">
                      <Download className="mr-2 h-4 w-4" /> Download PDF
                    </a>
                 </Button>

@@ -1,6 +1,7 @@
 "use client";
+export const dynamic = "force-dynamic";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { addQuestion } from "@/lib/actions/test-actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,20 +14,33 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, ImagePlus } from "lucide-react";
+import { Plus, ImagePlus, CheckCircle, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
+import { CldUploadWidget } from 'next-cloudinary';
 
 export const QuestionForm = ({ testId }: { testId: string }) => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [imageUrl, setImageUrl] = useState<string>("");
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
     const formData = new FormData(e.currentTarget);
+
+    if (imageUrl) {
+      formData.append("imageUrl", imageUrl);
+    }
+
     try {
       await addQuestion(testId, formData);
       toast.success("Question added!");
+      setImageUrl(""); // Reset for next question
       setOpen(false);
     } catch (error) {
       toast.error("Failed to add question");
@@ -34,6 +48,8 @@ export const QuestionForm = ({ testId }: { testId: string }) => {
       setLoading(false);
     }
   }
+
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -53,11 +69,43 @@ export const QuestionForm = ({ testId }: { testId: string }) => {
           </div>
 
           <div className="space-y-2 p-4 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200">
-            <Label htmlFor="image" className="font-bold flex items-center gap-2 mb-2">
+            <Label className="font-bold flex items-center gap-2 mb-2">
               <ImagePlus className="h-4 w-4 text-primary" />
               Diagram/Image (Optional)
             </Label>
-            <Input id="image" name="image" type="file" accept="image/*" className="bg-white rounded-lg" />
+
+            {isMounted && cloudName ? (
+              <CldUploadWidget
+                uploadPreset="scorevault_unsigned"
+                onSuccess={(result: any) => {
+                  setImageUrl(result.info.secure_url);
+                  toast.success("Image uploaded!");
+                }}
+              >
+                {({ open }) => (
+                  <div className="flex items-center gap-4">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => open()}
+                      className="bg-white rounded-lg font-bold text-xs h-9"
+                    >
+                      {imageUrl ? "Change Image" : "Upload Image"}
+                    </Button>
+                    {imageUrl && (
+                      <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-1">
+                        <CheckCircle className="h-3 w-3" /> Ready
+                      </span>
+                    )}
+                  </div>
+                )}
+              </CldUploadWidget>
+            ) : (
+              <div className="flex items-center gap-2 text-amber-600 text-[10px] font-bold">
+                 <AlertTriangle className="h-3 w-3" />
+                 {!cloudName ? "Cloudinary name missing" : "Loading..."}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-4">

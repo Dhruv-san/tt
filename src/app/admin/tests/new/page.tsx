@@ -1,4 +1,5 @@
 "use client";
+export const dynamic = "force-dynamic";
 
 import { createTest } from "@/lib/actions/test-actions";
 import { Button } from "@/components/ui/button";
@@ -7,18 +8,30 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { FileUp } from "lucide-react";
+import { FileUp, CheckCircle, AlertTriangle } from "lucide-react";
+import { CldUploadWidget } from 'next-cloudinary';
 
 export default function NewTestPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState<string>("");
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
     const formData = new FormData(e.currentTarget);
+
+    if (pdfUrl) {
+      formData.append("pdfUrl", pdfUrl);
+    }
+
     try {
       const test = await createTest(formData);
       toast.success("Test created!");
@@ -29,6 +42,8 @@ export default function NewTestPage() {
       setLoading(false);
     }
   }
+
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
 
   return (
     <div className="container mx-auto py-10 max-w-2xl px-4">
@@ -44,12 +59,47 @@ export default function NewTestPage() {
         </div>
 
         <div className="space-y-2 p-6 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
-          <Label htmlFor="pdf" className="font-bold flex items-center gap-2 mb-2">
+          <Label className="font-bold flex items-center gap-2 mb-2">
             <FileUp className="h-4 w-4 text-primary" />
             Full Test PDF (Optional)
           </Label>
-          <Input id="pdf" name="pdf" type="file" accept="application/pdf" className="bg-white rounded-lg" />
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">Stored on Backblaze B2</p>
+
+          {isMounted && cloudName ? (
+            <CldUploadWidget
+              uploadPreset="scorevault_unsigned"
+              onSuccess={(result: any) => {
+                setPdfUrl(result.info.secure_url);
+                toast.success("PDF uploaded successfully!");
+              }}
+            >
+              {({ open }) => (
+                <div className="flex items-center gap-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => open()}
+                    className="bg-white rounded-xl font-bold"
+                  >
+                    {pdfUrl ? "Change PDF" : "Upload PDF"}
+                  </Button>
+                  {pdfUrl && (
+                    <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
+                      <CheckCircle className="h-3 w-3" /> Ready
+                    </span>
+                  )}
+                </div>
+              )}
+            </CldUploadWidget>
+          ) : (
+             <div className="flex items-center gap-2 text-amber-600 text-xs font-bold">
+               <AlertTriangle className="h-4 w-4" />
+               {!cloudName ? "Cloudinary Cloud Name missing in env" : "Initializing upload widget..."}
+             </div>
+          )}
+
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">
+            Powered by Cloudinary Free Storage
+          </p>
         </div>
 
         <div className="grid grid-cols-2 gap-4">

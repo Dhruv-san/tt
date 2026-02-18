@@ -3,7 +3,6 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { ExamCategory, TestType } from "@prisma/client";
-import { uploadToB2 } from "@/lib/s3";
 
 export async function createTest(formData: FormData) {
   const title = formData.get("title") as string;
@@ -12,12 +11,7 @@ export async function createTest(formData: FormData) {
   const type = formData.get("type") as TestType;
   const duration = parseInt(formData.get("duration") as string);
   const totalMarks = parseInt(formData.get("totalMarks") as string);
-  const pdfFile = formData.get("pdf") as File;
-
-  let pdfUrl = null;
-  if (pdfFile && pdfFile.size > 0) {
-    pdfUrl = await uploadToB2(pdfFile, "papers");
-  }
+  const pdfUrl = formData.get("pdfUrl") as string; // Receiving URL from Cloudinary widget
 
   const test = await db.test.create({
     data: {
@@ -27,7 +21,7 @@ export async function createTest(formData: FormData) {
       type,
       duration,
       totalMarks,
-      pdfUrl,
+      pdfUrl: pdfUrl || null,
     },
   });
 
@@ -41,12 +35,7 @@ export async function addQuestion(testId: string, formData: FormData) {
   const correctOption = parseInt(formData.get("correctOption") as string);
   const explanation = formData.get("explanation") as string;
   const marks = parseInt(formData.get("marks") as string);
-  const imageFile = formData.get("image") as File;
-
-  let imageUrl = null;
-  if (imageFile && imageFile.size > 0) {
-    imageUrl = await uploadToB2(imageFile, "diagrams");
-  }
+  const imageUrl = formData.get("imageUrl") as string; // Receiving URL from Cloudinary widget
 
   await db.question.create({
     data: {
@@ -56,7 +45,7 @@ export async function addQuestion(testId: string, formData: FormData) {
       correctOption,
       explanation,
       marks,
-      imageUrl,
+      imageUrl: imageUrl || null,
     },
   });
 
