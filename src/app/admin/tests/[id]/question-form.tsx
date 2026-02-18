@@ -17,7 +17,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, ImagePlus, CheckCircle, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
-import { CldUploadWidget } from 'next-cloudinary';
+import dynamicImport from 'next/dynamic';
+
+const CldUploadWidget = dynamicImport(
+  () => import('next-cloudinary').then((mod) => mod.CldUploadWidget),
+  { ssr: false }
+);
 
 export const QuestionForm = ({ testId }: { testId: string }) => {
   const [open, setOpen] = useState(false);

@@ -11,7 +11,12 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { FileUp, CheckCircle, AlertTriangle } from "lucide-react";
-import { CldUploadWidget } from 'next-cloudinary';
+import dynamicImport from 'next/dynamic';
+
+const CldUploadWidget = dynamicImport(
+  () => import('next-cloudinary').then((mod) => mod.CldUploadWidget),
+  { ssr: false }
+);
 
 export default function NewTestPage() {
   const router = useRouter();
