@@ -66,7 +66,7 @@ export default function NewTestPage() {
 
           {isMounted && cloudName ? (
             <CldUploadWidget
-              uploadPreset="scorevault_unsigned"
+              uploadPreset="gre_admin_uploads"
               onSuccess={(result: any) => {
                 setPdfUrl(result.info.secure_url);
                 toast.success("PDF uploaded successfully!");
