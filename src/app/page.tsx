@@ -114,7 +114,7 @@ export default async function HomePage() {
 
       <footer className="py-12 border-t bg-slate-50">
         <div className="container mx-auto px-6 text-center text-muted-foreground text-sm font-medium">
-          © {new Date().getFullYear()} TestPrep Platform. Built for success.
+          © {new Date().getFullYear()} ScoreVault Platform. Built for success.
         </div>
       </footer>
     </div>

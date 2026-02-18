@@ -13,7 +13,7 @@ export const Navbar = () => {
       <div className="container mx-auto flex h-16 items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-2 text-2xl font-black text-primary tracking-tighter">
           <GraduationCap className="h-8 w-8" />
-          <span>TEST<span className="text-orange-500">PREP</span></span>
+          <span>SCORE<span className="text-orange-500">VAULT</span></span>
         </Link>
 
         <div className="hidden md:flex items-center space-x-8">

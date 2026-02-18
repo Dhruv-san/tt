@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Testbook Clone - Exam Prep",
-  description: "Take mock tests, pyqs and rank among peers",
+  title: "ScoreVault - Exam Prep",
+  description: "ScoreVault - The ultimate mock test platform for UPSC, SSC, JEE and more.",
 };
 
 export default function RootLayout({
