@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { EXAM_CATEGORIES } from "@/lib/constants";
 import {
   Table,
   TableBody,
@@ -31,51 +32,62 @@ export default async function AdminPage() {
     <div className="container mx-auto py-10 px-4">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-          <p className="text-muted-foreground">Manage your tests and questions</p>
+          <h1 className="text-4xl font-black tracking-tight text-slate-800 uppercase">Admin Dashboard</h1>
+          <p className="text-muted-foreground font-medium uppercase tracking-widest text-[10px] mt-1">Manage your examination vault</p>
         </div>
-        <Button asChild>
+        <Button asChild className="rounded-xl font-bold shadow-lg shadow-primary/20">
           <Link href="/admin/tests/new">
-            <Plus className="mr-2 h-4 w-4" /> Create Test
+            <Plus className="mr-2 h-4 w-4" /> Create New Test
           </Link>
         </Button>
       </div>
 
-      <div className="border rounded-md">
+      <div className="border-none shadow-2xl rounded-[2rem] bg-white overflow-hidden">
         <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Title</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Duration</TableHead>
-              <TableHead>Actions</TableHead>
+          <TableHeader className="bg-slate-50">
+            <TableRow className="border-none">
+              <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 pl-8">Test Title</TableHead>
+              <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-center">Category</TableHead>
+              <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-center">Type</TableHead>
+              <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-center">Duration</TableHead>
+              <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-right pr-8">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {tests.map((test) => (
-              <TableRow key={test.id}>
-                <TableCell className="font-medium">{test.title}</TableCell>
-                <TableCell>
-                   <Badge variant="outline" className="font-bold">{test.category}</Badge>
-                </TableCell>
-                <TableCell>
-                   <Badge className={`font-bold ${test.type === "PYQ" ? "bg-orange-100 text-orange-700 hover:bg-orange-100" : ""}`}>
-                     {test.type.replace("_", " ")}
-                   </Badge>
-                </TableCell>
-                <TableCell>{test.duration} mins</TableCell>
-                <TableCell>
-                  <Button variant="ghost" size="sm" asChild>
-                    <Link href={`/admin/tests/${test.id}`}>Manage</Link>
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
+            {tests.map((test) => {
+              const cat = EXAM_CATEGORIES[test.category];
+              return (
+                <TableRow key={test.id} className="border-slate-50 hover:bg-slate-50/50 transition-colors">
+                  <TableCell className="font-bold text-slate-700 pl-8">{test.title}</TableCell>
+                  <TableCell className="text-center">
+                     <Badge variant="outline" className={`font-bold ${cat.accent} ${cat.bg} border-none px-3 py-1`}>
+                       {cat.name}
+                     </Badge>
+                  </TableCell>
+                  <TableCell className="text-center">
+                     <Badge className={`font-bold ${test.type === "PYQ" ? "bg-orange-100 text-orange-700 hover:bg-orange-100" : "bg-blue-100 text-blue-700 hover:bg-blue-100"} border-none px-3 py-1`}>
+                       {test.type.replace("_", " ")}
+                     </Badge>
+                  </TableCell>
+                  <TableCell className="text-center font-medium text-slate-500">{test.duration} mins</TableCell>
+                  <TableCell className="text-right pr-8">
+                    <Button variant="ghost" size="sm" asChild className="rounded-lg font-bold text-primary hover:bg-primary/5">
+                      <Link href={`/admin/tests/${test.id}`}>Manage</Link>
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
             {tests.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-10 text-muted-foreground">
-                  No tests found. Create your first test!
+                <TableCell colSpan={5} className="text-center py-24">
+                  <div className="flex flex-col items-center">
+                     <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4">
+                        <Badge variant="outline" className="opacity-20 border-slate-300 h-8 w-8 rounded-lg" />
+                     </div>
+                     <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">No tests found</p>
+                     <Button variant="link" asChild className="mt-2 font-bold"><Link href="/admin/tests/new">Create your first test</Link></Button>
+                  </div>
                 </TableCell>
               </TableRow>
             )}

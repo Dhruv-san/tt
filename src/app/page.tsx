@@ -3,16 +3,9 @@ import { db } from "@/lib/db";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { EXAM_CATEGORIES } from "@/lib/constants";
+import { Award, Clock, Users, ArrowRight, CheckCircle2 } from "lucide-react";
 import { ExamCategory } from "@prisma/client";
-import { BookOpen, Award, Clock, Users, ArrowRight, CheckCircle2 } from "lucide-react";
-
-const CATEGORIES = [
-  { name: "UPSC CSE", id: ExamCategory.UPSC, desc: "Civil Services Exam", color: "from-blue-500 to-indigo-600" },
-  { name: "SSC CGL", id: ExamCategory.SSC, desc: "Staff Selection Commission", color: "from-emerald-500 to-teal-600" },
-  { name: "SSC CHSL", id: ExamCategory.SSC_CHSL, desc: "Combined Higher Secondary", color: "from-orange-500 to-red-600" },
-  { name: "SSC MTS", id: ExamCategory.MTS, desc: "Multi-Tasking Staff", color: "from-pink-500 to-rose-600" },
-  { name: "JEE Main", id: ExamCategory.JEE, desc: "Engineering Entrance", color: "from-purple-500 to-violet-600" },
-];
 
 export default async function HomePage() {
   let testCount = 0;
@@ -56,20 +49,24 @@ export default async function HomePage() {
       {/* Categories Grid */}
       <section className="container mx-auto px-6 -mt-16 relative z-20">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
-          {CATEGORIES.map((cat) => (
-            <Link href={`/tests?category=${cat.id}`} key={cat.id} className="group">
-              <Card className="h-full border-none shadow-xl group-hover:-translate-y-2 transition-all duration-300 overflow-hidden rounded-3xl">
-                <div className={`h-2 w-full bg-gradient-to-r ${cat.color}`} />
-                <CardHeader className="p-6">
-                  <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-white mb-4 shadow-lg`}>
-                    <BookOpen className="h-6 w-6" />
-                  </div>
-                  <CardTitle className="text-xl font-black group-hover:text-primary transition-colors">{cat.name}</CardTitle>
-                  <CardDescription className="font-medium">{cat.desc}</CardDescription>
-                </CardHeader>
-              </Card>
-            </Link>
-          ))}
+          {[ExamCategory.UPSC, ExamCategory.SSC, ExamCategory.SSC_CHSL, ExamCategory.MTS, ExamCategory.JEE].map((id) => {
+            const cat = EXAM_CATEGORIES[id];
+            const Icon = cat.icon;
+            return (
+              <Link href={`/tests?category=${id}`} key={id} className="group">
+                <Card className="h-full border-none shadow-xl group-hover:-translate-y-2 transition-all duration-300 overflow-hidden rounded-3xl">
+                  <div className={`h-2 w-full bg-gradient-to-r ${cat.color}`} />
+                  <CardHeader className="p-6">
+                    <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-white mb-4 shadow-lg`}>
+                      <Icon className="h-6 w-6" />
+                    </div>
+                    <CardTitle className="text-xl font-black group-hover:text-primary transition-colors">{cat.name}</CardTitle>
+                    <CardDescription className="font-medium">{cat.desc}</CardDescription>
+                  </CardHeader>
+                </Card>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
