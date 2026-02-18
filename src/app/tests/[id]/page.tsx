@@ -3,18 +3,38 @@ import { notFound } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { CheckCircle2, Clock, HelpCircle, Trophy, FileText, Download } from "lucide-react";
+import { CheckCircle2, Clock, HelpCircle, Trophy, FileText, Download, AlertTriangle } from "lucide-react";
 
 export default async function TestDetailPage({ params }: { params: { id: string } }) {
   const { id } = await params;
-  const test = await db.test.findUnique({
-    where: { id },
-    include: {
-      _count: {
-        select: { questions: true },
+
+  let test = null;
+  let error = null;
+
+  try {
+    test = await db.test.findUnique({
+      where: { id },
+      include: {
+        _count: {
+          select: { questions: true },
+        },
       },
-    },
-  });
+    });
+  } catch (e) {
+    console.error("DB Error:", e);
+    error = "Unable to fetch test details. Please check your database connection.";
+  }
+
+  if (error) {
+    return (
+      <div className="container mx-auto py-20 px-6 text-center">
+        <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+        <h1 className="text-2xl font-bold text-slate-800 mb-2">Service Unavailable</h1>
+        <p className="text-slate-500">{error}</p>
+        <Button className="mt-8" asChild><Link href="/tests">Back to Tests</Link></Button>
+      </div>
+    );
+  }
 
   if (!test) notFound();
 

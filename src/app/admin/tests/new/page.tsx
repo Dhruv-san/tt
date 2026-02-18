@@ -8,25 +8,50 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { FileUp, CheckCircle, AlertTriangle } from "lucide-react";
-import dynamicImport from 'next/dynamic';
+import { FileUp, CheckCircle } from "lucide-react";
 
-const CldUploadWidget = dynamicImport(
-  () => import('next-cloudinary').then((mod) => mod.CldUploadWidget),
-  { ssr: false }
-);
+declare global {
+  interface Window {
+    cloudinary: any;
+  }
+}
 
 export default function NewTestPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string>("");
-  const [isMounted, setIsMounted] = useState(false);
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+  const handleUpload = () => {
+    if (!window.cloudinary) {
+      toast.error("Cloudinary widget not loaded yet. Please refresh.");
+      return;
+    }
+
+    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    if (!cloudName) {
+      toast.error("Cloudinary Cloud Name missing!");
+      return;
+    }
+
+    window.cloudinary.openUploadWidget(
+      {
+        cloudName: cloudName,
+        uploadPreset: "gre_admin_uploads",
+        sources: ["local", "url", "google_drive"],
+        multiple: false,
+        resourceType: "auto",
+        clientAllowedFormats: ["pdf"]
+      },
+      (error: any, result: any) => {
+        if (!error && result && result.event === "success") {
+          setPdfUrl(result.info.secure_url);
+          toast.success("PDF uploaded successfully!");
+        }
+      }
+    );
+  };
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -48,8 +73,6 @@ export default function NewTestPage() {
     }
   }
 
-  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-
   return (
     <div className="container mx-auto py-10 max-w-2xl px-4">
       <h1 className="text-3xl font-bold mb-8 tracking-tight">Create New Test</h1>
@@ -69,41 +92,24 @@ export default function NewTestPage() {
             Full Test PDF (Optional)
           </Label>
 
-          {isMounted && cloudName ? (
-            <CldUploadWidget
-              uploadPreset="gre_admin_uploads"
-              onSuccess={(result: any) => {
-                setPdfUrl(result.info.secure_url);
-                toast.success("PDF uploaded successfully!");
-              }}
+          <div className="flex items-center gap-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleUpload}
+              className="bg-white rounded-xl font-bold"
             >
-              {({ open }) => (
-                <div className="flex items-center gap-4">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => open()}
-                    className="bg-white rounded-xl font-bold"
-                  >
-                    {pdfUrl ? "Change PDF" : "Upload PDF"}
-                  </Button>
-                  {pdfUrl && (
-                    <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                      <CheckCircle className="h-3 w-3" /> Ready
-                    </span>
-                  )}
-                </div>
-              )}
-            </CldUploadWidget>
-          ) : (
-             <div className="flex items-center gap-2 text-amber-600 text-xs font-bold">
-               <AlertTriangle className="h-4 w-4" />
-               {!cloudName ? "Cloudinary Cloud Name missing in env" : "Initializing upload widget..."}
-             </div>
-          )}
+              {pdfUrl ? "Change PDF" : "Upload PDF"}
+            </Button>
+            {pdfUrl && (
+              <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
+                <CheckCircle className="h-3 w-3" /> Ready
+              </span>
+            )}
+          </div>
 
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">
-            Powered by Cloudinary Free Storage
+            Direct Cloud Upload
           </p>
         </div>
 

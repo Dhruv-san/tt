@@ -1,7 +1,7 @@
 "use client";
 export const dynamic = "force-dynamic";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { addQuestion } from "@/lib/actions/test-actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,24 +15,43 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, ImagePlus, CheckCircle, AlertTriangle } from "lucide-react";
+import { Plus, ImagePlus, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
-import dynamicImport from 'next/dynamic';
-
-const CldUploadWidget = dynamicImport(
-  () => import('next-cloudinary').then((mod) => mod.CldUploadWidget),
-  { ssr: false }
-);
 
 export const QuestionForm = ({ testId }: { testId: string }) => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string>("");
-  const [isMounted, setIsMounted] = useState(false);
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+  const handleUpload = () => {
+    if (!window.cloudinary) {
+      toast.error("Cloudinary widget not loaded yet. Please refresh.");
+      return;
+    }
+
+    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    if (!cloudName) {
+      toast.error("Cloudinary Cloud Name missing!");
+      return;
+    }
+
+    window.cloudinary.openUploadWidget(
+      {
+        cloudName: cloudName,
+        uploadPreset: "gre_admin_uploads",
+        sources: ["local", "url", "google_drive"],
+        multiple: false,
+        resourceType: "auto",
+        clientAllowedFormats: ["png", "jpg", "jpeg", "webp"]
+      },
+      (error: any, result: any) => {
+        if (!error && result && result.event === "success") {
+          setImageUrl(result.info.secure_url);
+          toast.success("Image uploaded!");
+        }
+      }
+    );
+  };
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -54,8 +73,6 @@ export const QuestionForm = ({ testId }: { testId: string }) => {
       setLoading(false);
     }
   }
-
-  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -83,38 +100,21 @@ export const QuestionForm = ({ testId }: { testId: string }) => {
               Diagram/Image (Optional)
             </Label>
 
-            {isMounted && cloudName ? (
-              <CldUploadWidget
-                uploadPreset="gre_admin_uploads"
-                onSuccess={(result: any) => {
-                  setImageUrl(result.info.secure_url);
-                  toast.success("Image uploaded!");
-                }}
+            <div className="flex items-center gap-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleUpload}
+                className="bg-white rounded-lg font-bold text-xs h-9"
               >
-                {({ open }) => (
-                  <div className="flex items-center gap-4">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => open()}
-                      className="bg-white rounded-lg font-bold text-xs h-9"
-                    >
-                      {imageUrl ? "Change Image" : "Upload Image"}
-                    </Button>
-                    {imageUrl && (
-                      <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-1">
-                        <CheckCircle className="h-3 w-3" /> Ready
-                      </span>
-                    )}
-                  </div>
-                )}
-              </CldUploadWidget>
-            ) : (
-              <div className="flex items-center gap-2 text-amber-600 text-[10px] font-bold">
-                 <AlertTriangle className="h-3 w-3" />
-                 {!cloudName ? "Cloudinary name missing" : "Loading..."}
-              </div>
-            )}
+                {imageUrl ? "Change Image" : "Upload Image"}
+              </Button>
+              {imageUrl && (
+                <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-1">
+                  <CheckCircle className="h-3 w-3" /> Ready
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
