@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -61,6 +62,9 @@ export const QuestionForm = ({ testId }: { testId: string }) => {
       <DialogContent className="max-w-2xl rounded-[2rem]">
         <DialogHeader>
           <DialogTitle className="text-2xl font-black tracking-tight">Add New Question</DialogTitle>
+          <DialogDescription>
+            Fill in the details below to add a new multiple-choice question to this test.
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">

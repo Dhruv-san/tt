@@ -82,6 +82,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
                 placeholder="John Doe"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
                 required
               />
             </div>
@@ -94,6 +95,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
               placeholder="email@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
               required
             />
           </div>
@@ -104,6 +106,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete={type === "login" ? "current-password" : "new-password"}
               required
             />
           </div>
