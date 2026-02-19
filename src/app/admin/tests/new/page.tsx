@@ -165,25 +165,6 @@ export default function NewTestPage() {
             </Select>
           </div>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="subject" className="font-bold">Subject (For Practice Tests)</Label>
-          <Select name="subject">
-            <SelectTrigger className="rounded-xl">
-              <SelectValue placeholder="Select Subject" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="General">General</SelectItem>
-              <SelectItem value="Mathematics">Mathematics</SelectItem>
-              <SelectItem value="Science">Science</SelectItem>
-              <SelectItem value="History">History</SelectItem>
-              <SelectItem value="Geography">Geography</SelectItem>
-              <SelectItem value="Polity">Polity</SelectItem>
-              <SelectItem value="Economics">Economics</SelectItem>
-              <SelectItem value="English">English</SelectItem>
-              <SelectItem value="Reasoning">Reasoning</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor="duration" className="font-bold">Duration (Minutes)</Label>

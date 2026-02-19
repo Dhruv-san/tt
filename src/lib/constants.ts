@@ -1,12 +1,13 @@
 import { ExamCategory } from "@prisma/client";
-import { Landmark, Briefcase, FileText, Users, Atom, GraduationCap } from "lucide-react";
+import { UPSCLogo, SSCLogo, JEELogo } from "@/components/icons";
+import { FileCheck, Users, GraduationCap } from "lucide-react";
 
 export const EXAM_CATEGORIES = {
   [ExamCategory.UPSC]: {
     name: "UPSC CSE",
     desc: "Civil Services Examination",
     color: "from-blue-600 to-indigo-700",
-    icon: Landmark,
+    icon: UPSCLogo,
     accent: "text-blue-600",
     bg: "bg-blue-50"
   },
@@ -14,7 +15,7 @@ export const EXAM_CATEGORIES = {
     name: "SSC CGL",
     desc: "Combined Graduate Level",
     color: "from-emerald-600 to-teal-700",
-    icon: Briefcase,
+    icon: SSCLogo,
     accent: "text-emerald-600",
     bg: "bg-emerald-50"
   },
@@ -22,7 +23,7 @@ export const EXAM_CATEGORIES = {
     name: "SSC CHSL",
     desc: "Combined Higher Secondary",
     color: "from-orange-500 to-red-600",
-    icon: FileText,
+    icon: FileCheck,
     accent: "text-orange-600",
     bg: "bg-orange-50"
   },
@@ -38,7 +39,7 @@ export const EXAM_CATEGORIES = {
     name: "JEE Mains",
     desc: "Engineering Entrance",
     color: "from-purple-600 to-violet-700",
-    icon: Atom,
+    icon: JEELogo,
     accent: "text-purple-600",
     bg: "bg-purple-50"
   },
