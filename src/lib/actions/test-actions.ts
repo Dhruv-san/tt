@@ -12,6 +12,7 @@ export async function createTest(formData: FormData) {
   const duration = parseInt(formData.get("duration") as string);
   const totalMarks = parseInt(formData.get("totalMarks") as string);
   const pdfUrl = formData.get("pdfUrl") as string;
+  const subject = formData.get("subject") as string;
 
   const test = await db.test.create({
     data: {
@@ -22,6 +23,7 @@ export async function createTest(formData: FormData) {
       duration,
       totalMarks,
       pdfUrl: pdfUrl || null,
+      subject: subject || null,
     },
   });
 

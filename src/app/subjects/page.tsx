@@ -32,7 +32,7 @@ export default async function SubjectsPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {subjects.map((s) => (
-            <Link href={`/tests?type=SUBJECT_PRACTICE`} key={s.name} className="group">
+            <Link href={`/subjects/${s.name}`} key={s.name} className="group">
               <Card className="h-full border-none shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden rounded-[2.5rem] bg-white group-hover:-translate-y-2">
                 <div className={`h-3 w-full bg-gradient-to-r ${s.color}`} />
                 <CardHeader className="p-8">

@@ -41,6 +41,11 @@ export default async function ManageTestPage({ params }: { params: { id: string 
             </Badge>
             <Badge className="font-black text-[10px] uppercase tracking-widest bg-slate-100 text-slate-500 border-none">
               {test.type.replace("_", " ")}
+            {test.subject && (
+              <Badge className="font-black text-[10px] uppercase tracking-widest bg-primary/10 text-primary border-none">
+                {test.subject}
+              </Badge>
+            )}
             </Badge>
           </div>
           <h1 className="text-4xl font-black tracking-tight text-slate-800">{test.title}</h1>
