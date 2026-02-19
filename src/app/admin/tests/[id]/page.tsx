@@ -6,7 +6,7 @@ import { QuestionForm } from "./question-form";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, BookOpen } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -20,7 +20,7 @@ export default async function ManageTestPage({ params }: { params: { id: string 
   const { id } = await params;
   const test = await db.test.findUnique({
     where: { id },
-    include: { questions: true },
+    include: { questions: { orderBy: { createdAt: 'asc' } } },
   });
 
   if (!test) notFound();
@@ -54,7 +54,7 @@ export default async function ManageTestPage({ params }: { params: { id: string 
           <TableHeader className="bg-slate-50">
             <TableRow className="border-none">
               <TableHead className="w-[80px] text-center font-black text-xs uppercase tracking-widest text-slate-400 py-6 pl-8">#</TableHead>
-              <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6">Question Text</TableHead>
+              <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6">Subject & Question</TableHead>
               <TableHead className="text-center font-black text-xs uppercase tracking-widest text-slate-400 py-6">Marks</TableHead>
               <TableHead className="text-right font-black text-xs uppercase tracking-widest text-slate-400 py-6 pr-8">Actions</TableHead>
             </TableRow>
@@ -64,14 +64,17 @@ export default async function ManageTestPage({ params }: { params: { id: string 
               <TableRow key={q.id} className="border-slate-50 hover:bg-slate-50/50 transition-colors">
                 <TableCell className="text-center font-black text-slate-400 pl-8">{index + 1}</TableCell>
                 <TableCell className="max-w-[500px]">
+                   <div className="flex items-center gap-2 mb-1">
+                      <div className="px-2 py-0.5 rounded-md bg-slate-100 text-[9px] font-black text-slate-500 uppercase tracking-tighter">
+                        {q.subject}
+                      </div>
+                   </div>
                    <div className="font-bold text-slate-700 truncate">{q.text}</div>
                    {q.imageUrl && <div className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mt-1 italic flex items-center gap-1">• Has Diagram</div>}
                 </TableCell>
                 <TableCell className="text-center font-black text-primary font-mono">{q.marks}</TableCell>
                 <TableCell className="text-right pr-8">
-                  <Button variant="ghost" size="sm" className="rounded-lg font-bold text-slate-400 hover:text-primary">
-                    Edit
-                  </Button>
+                  <QuestionForm testId={test.id} initialData={q} />
                 </TableCell>
               </TableRow>
             ))}

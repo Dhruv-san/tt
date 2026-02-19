@@ -11,7 +11,7 @@ export async function createTest(formData: FormData) {
   const type = formData.get("type") as TestType;
   const duration = parseInt(formData.get("duration") as string);
   const totalMarks = parseInt(formData.get("totalMarks") as string);
-  const pdfUrl = formData.get("pdfUrl") as string; // Receiving URL from Cloudinary widget
+  const pdfUrl = formData.get("pdfUrl") as string;
 
   const test = await db.test.create({
     data: {
@@ -31,16 +31,18 @@ export async function createTest(formData: FormData) {
 
 export async function addQuestion(testId: string, formData: FormData) {
   const text = formData.get("text") as string;
+  const subject = formData.get("subject") as string;
   const options = formData.getAll("options") as string[];
   const correctOption = parseInt(formData.get("correctOption") as string);
   const explanation = formData.get("explanation") as string;
   const marks = parseInt(formData.get("marks") as string);
-  const imageUrl = formData.get("imageUrl") as string; // Receiving URL from Cloudinary widget
+  const imageUrl = formData.get("imageUrl") as string;
 
   await db.question.create({
     data: {
       testId,
       text,
+      subject: subject || "General",
       options,
       correctOption,
       explanation,
@@ -49,6 +51,38 @@ export async function addQuestion(testId: string, formData: FormData) {
     },
   });
 
+  revalidatePath(`/admin/tests/${testId}`);
+}
+
+export async function updateQuestion(questionId: string, testId: string, formData: FormData) {
+  const text = formData.get("text") as string;
+  const subject = formData.get("subject") as string;
+  const options = formData.getAll("options") as string[];
+  const correctOption = parseInt(formData.get("correctOption") as string);
+  const explanation = formData.get("explanation") as string;
+  const marks = parseInt(formData.get("marks") as string);
+  const imageUrl = formData.get("imageUrl") as string;
+
+  await db.question.update({
+    where: { id: questionId },
+    data: {
+      text,
+      subject: subject || "General",
+      options,
+      correctOption,
+      explanation,
+      marks,
+      imageUrl: imageUrl || null,
+    },
+  });
+
+  revalidatePath(`/admin/tests/${testId}`);
+}
+
+export async function deleteQuestion(questionId: string, testId: string) {
+  await db.question.delete({
+    where: { id: questionId }
+  });
   revalidatePath(`/admin/tests/${testId}`);
 }
 

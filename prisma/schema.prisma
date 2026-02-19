@@ -101,6 +101,7 @@ model Question {
   testId        String
   test          Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
   text          String
+  subject       String   @default("General") // New field for question subject
   imageUrl      String?  // New field for diagrams
   options       String[] // Array of strings for MCQ options
   correctOption Int      // Index of the correct option (0-3)

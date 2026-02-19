@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
-import { GraduationCap, LogOut, LayoutDashboard, Trophy, BookOpen, History } from "lucide-react";
+import { GraduationCap, LogOut, LayoutDashboard, Trophy, BookOpen, History, Tags } from "lucide-react";
 
 export const Navbar = () => {
   const { data: session } = useSession();
@@ -20,7 +20,7 @@ export const Navbar = () => {
           </span>
         </Link>
 
-        <div className="hidden md:flex items-center space-x-10">
+        <div className="hidden lg:flex items-center space-x-10">
           <Link href="/tests" className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-primary transition-colors">
             <BookOpen className="h-4 w-4" />
             Tests
@@ -32,6 +32,10 @@ export const Navbar = () => {
           <Link href="/leaderboard" className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-primary transition-colors">
             <Trophy className="h-4 w-4" />
             Rankings
+          </Link>
+          <Link href="/subjects" className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-primary transition-colors">
+            <Tags className="h-4 w-4" />
+            Subjects
           </Link>
           {session?.user && (session.user as any).role === "ADMIN" && (
             <Link href="/admin" className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-red-500 hover:text-red-600 transition-colors">
