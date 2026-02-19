@@ -48,6 +48,13 @@ export const Navbar = () => {
         <div className="flex items-center space-x-4">
           {session ? (
             <div className="flex items-center space-x-4">
+              <Link
+                href="/dashboard"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-600 hover:bg-primary hover:text-white transition-all duration-300"
+              >
+                <LayoutDashboard className="h-4 w-4" />
+                <span className="hidden md:inline">Dashboard</span>
+              </Link>
               <div className="flex flex-col items-end hidden sm:flex">
                 <span className="text-sm font-black text-slate-800 leading-none">{session.user?.name}</span>
                 <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">{(session.user as any).role} Account</span>
@@ -63,6 +70,13 @@ export const Navbar = () => {
             </div>
           ) : (
             <div className="flex items-center space-x-2">
+              <Link
+                href="/dashboard"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-600 hover:bg-primary hover:text-white transition-all duration-300 mr-2"
+              >
+                <LayoutDashboard className="h-4 w-4" />
+                <span className="hidden md:inline">Dashboard</span>
+              </Link>
               <Button variant="ghost" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-6" asChild>
                 <Link href="/login">Login</Link>
               </Button>
