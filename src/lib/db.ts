@@ -1,64 +1,46 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaNeon } from "@prisma/adapter-neon";
-import { neonConfig } from "@neondatabase/serverless";
+import { Pool, neonConfig } from "@neondatabase/serverless";
 import ws from "ws";
 
-declare global {
-  var prisma: PrismaClient | undefined;
+// Set up for Neon serverless in Node.js
+if (typeof window === "undefined") {
+  neonConfig.webSocketConstructor = ws;
 }
 
-const connectionString = process.env.DATABASE_URL;
+const createPrismaClient = () => {
+  const connectionString = process.env.DATABASE_URL;
 
-function isValidUrl(url: string) {
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "postgres:" || parsed.protocol === "postgresql:";
-  } catch (e) {
-    return false;
-  }
-}
-
-function createPrismaClient() {
   if (!connectionString) {
-    console.error("❌ DATABASE_URL is missing!");
-    return createErrorProxy("DATABASE_URL is missing. Please set it in Render Environment Variables.");
-  }
-
-  if (!isValidUrl(connectionString)) {
-    console.error("❌ DATABASE_URL is invalid:", connectionString);
-    return createErrorProxy("DATABASE_URL is invalid. It should start with postgresql:// or postgres://");
+    console.warn("⚠️ DATABASE_URL is not defined. Prisma client will fail on first query.");
+    // Return a proxy that throws descriptive error on access
+    return new Proxy({} as PrismaClient, {
+      get: (target, prop) => {
+        if (prop === "then") return undefined;
+        return () => {
+          throw new Error(
+            "PrismaClient was initialized without DATABASE_URL. Please set the environment variable."
+          );
+        };
+      },
+    });
   }
 
   try {
-    // Required for Neon serverless in Node.js
-    if (typeof window === "undefined") {
-      neonConfig.webSocketConstructor = ws;
-    }
-
-    const adapter = new PrismaNeon({ connectionString });
-    return new PrismaClient({ adapter });
+     const pool = new Pool({ connectionString });
+     const adapter = new PrismaNeon(pool);
+     return new PrismaClient({ adapter: adapter as any });
   } catch (error) {
     console.error("❌ Failed to initialize Prisma with Neon adapter:", error);
-    // If adapter fails, try falling back to standard client (might work in some environments)
-    try {
-      return new PrismaClient();
-    } catch (e) {
-      return createErrorProxy("Failed to connect to database. Please check your connection string.");
-    }
+     // Fallback to standard client
+     return new PrismaClient();
   }
-}
+};
 
-function createErrorProxy(message: string) {
-  return new Proxy({} as PrismaClient, {
-    get: (target, prop) => {
-      if (prop === "then") return undefined;
-      return (...args: any[]) => {
-        throw new Error(message);
-      };
-    }
-  });
-}
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined;
+};
 
-export const db = globalThis.prisma || createPrismaClient();
+export const db = globalForPrisma.prisma ?? createPrismaClient();
 
-if (process.env.NODE_ENV !== "production") globalThis.prisma = db;
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;

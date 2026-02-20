@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { CheckCircle2, Clock, HelpCircle, Trophy, FileText, Download, AlertTriangle } from "lucide-react";
 
-export default async function TestDetailPage({ params }: { params: { id: string } }) {
+export default async function TestDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   let test = null;

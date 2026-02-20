@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
 import { ChevronLeft, GraduationCap, Clock, Award } from "lucide-react";
 
-export default async function SubjectTestsPage({ params }: { params: { subject: string } }) {
+export default async function SubjectTestsPage({ params }: { params: Promise<{ subject: string }> }) {
   const { subject } = await params;
   const decodedSubject = decodeURIComponent(subject);
 

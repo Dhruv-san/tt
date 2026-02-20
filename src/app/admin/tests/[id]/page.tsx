@@ -16,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-export default async function ManageTestPage({ params }: { params: { id: string } }) {
+export default async function ManageTestPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const test = await db.test.findUnique({
     where: { id },

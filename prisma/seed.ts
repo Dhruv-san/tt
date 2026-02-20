@@ -1,11 +1,13 @@
 import { PrismaClient, ExamCategory, TestType, Role } from '@prisma/client'
 import { PrismaNeon } from '@prisma/adapter-neon'
+import { Pool } from '@neondatabase/serverless'
 import bcrypt from 'bcryptjs'
 import 'dotenv/config'
 
 const connectionString = process.env.DATABASE_URL!
-const adapter = new PrismaNeon({ connectionString })
-const prisma = new PrismaClient({ adapter })
+const pool = new Pool({ connectionString })
+const adapter = new PrismaNeon(pool)
+const prisma = new PrismaClient({ adapter: adapter as any })
 
 async function main() {
   const hashedPassword = await bcrypt.hash('admin123', 10)

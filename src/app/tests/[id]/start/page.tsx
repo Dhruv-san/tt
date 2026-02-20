@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 
-export default async function StartTestPage({ params }: { params: { id: string } }) {
+export default async function StartTestPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session || !session.user) {
     redirect("/login");

@@ -10,7 +10,7 @@ import { EXAM_CATEGORIES } from "@/lib/constants";
 export default async function TestsPage({
   searchParams,
 }: {
-  searchParams: { category?: string; type?: string };
+  searchParams: Promise<{ category?: string; type?: string }>;
 }) {
   const { category, type } = await searchParams;
 
