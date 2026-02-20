@@ -1,13 +1,12 @@
 import { ExamCategory } from "@prisma/client";
-import { UPSCLogo, SSCLogo, JEELogo } from "@/components/icons";
-import { FileCheck, Users, GraduationCap } from "lucide-react";
+import { LogoUPSC, LogoSSC, LogoJEE, HistoryIcon, ScienceIcon, GeneralIcon } from "@/components/icons";
 
 export const EXAM_CATEGORIES = {
   [ExamCategory.UPSC]: {
     name: "UPSC CSE",
     desc: "Civil Services Examination",
     color: "from-blue-600 to-indigo-700",
-    icon: UPSCLogo,
+    icon: LogoUPSC,
     accent: "text-blue-600",
     bg: "bg-blue-50"
   },
@@ -15,7 +14,7 @@ export const EXAM_CATEGORIES = {
     name: "SSC CGL",
     desc: "Combined Graduate Level",
     color: "from-emerald-600 to-teal-700",
-    icon: SSCLogo,
+    icon: LogoSSC,
     accent: "text-emerald-600",
     bg: "bg-emerald-50"
   },
@@ -23,7 +22,7 @@ export const EXAM_CATEGORIES = {
     name: "SSC CHSL",
     desc: "Combined Higher Secondary",
     color: "from-orange-500 to-red-600",
-    icon: FileCheck,
+    icon: HistoryIcon,
     accent: "text-orange-600",
     bg: "bg-orange-50"
   },
@@ -31,7 +30,7 @@ export const EXAM_CATEGORIES = {
     name: "SSC MTS",
     desc: "Multi-Tasking Staff",
     color: "from-pink-500 to-rose-600",
-    icon: Users,
+    icon: GeneralIcon,
     accent: "text-pink-600",
     bg: "bg-pink-50"
   },
@@ -39,7 +38,7 @@ export const EXAM_CATEGORIES = {
     name: "JEE Mains",
     desc: "Engineering Entrance",
     color: "from-purple-600 to-violet-700",
-    icon: JEELogo,
+    icon: LogoJEE,
     accent: "text-purple-600",
     bg: "bg-purple-50"
   },
@@ -47,7 +46,7 @@ export const EXAM_CATEGORIES = {
     name: "Others",
     desc: "Various other exams",
     color: "from-slate-600 to-slate-700",
-    icon: GraduationCap,
+    icon: ScienceIcon,
     accent: "text-slate-600",
     bg: "bg-slate-50"
   }

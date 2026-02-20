@@ -1,9 +1,9 @@
 export const dynamic = "force-dynamic";
-import { db } from "@/lib/db";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import Link from "next/link";
-import { Tags, ChevronRight, Globe } from "lucide-react";
+import { Tags, ChevronRight } from "lucide-react";
 import {
+  GeneralIcon,
   MathIcon,
   ScienceIcon,
   HistoryIcon,
@@ -16,7 +16,7 @@ import {
 
 export default async function SubjectsPage() {
   const subjects = [
-    { name: "General", desc: "Current affairs and general knowledge", color: "from-slate-500 to-slate-600", icon: Globe },
+    { name: "General", desc: "Current affairs and general knowledge", color: "from-slate-500 to-slate-600", icon: GeneralIcon },
     { name: "Mathematics", desc: "Quantitative aptitude and advanced math", color: "from-blue-500 to-indigo-600", icon: MathIcon },
     { name: "Science", desc: "Physics, Chemistry, and Biology", color: "from-emerald-500 to-teal-600", icon: ScienceIcon },
     { name: "History", desc: "Ancient, Medieval, and Modern history", color: "from-orange-500 to-red-600", icon: HistoryIcon },
