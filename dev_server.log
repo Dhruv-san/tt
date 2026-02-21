@@ -1,0 +1,20 @@
+
+> web@0.1.0 dev
+> next dev
+
+   ▲ Next.js 15.1.7
+   - Local:        http://localhost:3005
+   - Network:      http://192.168.0.2:3005
+   - Environments: .env
+
+ ✓ Starting...
+ ✓ Ready in 2.8s
+ ○ Compiling / ...
+ ✓ Compiled / in 5.3s (1058 modules)
+[TypeError: bufferUtil.mask is not a function]
+ ⨯ uncaughtException: [TypeError: bufferUtil.mask is not a function]
+ ⨯ uncaughtException:  [TypeError: bufferUtil.mask is not a function]
+ GET / 200 in 21315ms
+ ○ Compiling /api/auth/[...nextauth] ...
+ ✓ Compiled /api/auth/[...nextauth] in 1954ms (1292 modules)
+ GET /api/auth/session 200 in 2357ms

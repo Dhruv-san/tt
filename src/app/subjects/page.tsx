@@ -1,5 +1,4 @@
 export const dynamic = "force-dynamic";
-import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import Link from "next/link";
 import { Tags, ChevronRight } from "lucide-react";
 import {
@@ -36,10 +35,10 @@ export default async function SubjectsPage() {
              <div className="absolute inset-0 logo-pattern rounded-[2.5rem]" />
              <Tags className="h-10 w-10 text-primary relative z-10 group-hover:scale-110 transition-transform duration-500" />
           </div>
-          <h1 className="text-6xl md:text-7xl font-black text-slate-800 mb-6 tracking-tighter uppercase leading-none">
+          <h1 className="text-6xl md:text-7xl font-black text-slate-800 mb-6 tracking-tighter uppercase leading-none text-center">
             Subject <span className="text-primary italic">Vault.</span>
           </h1>
-          <p className="text-slate-500 text-xl font-medium max-w-2xl mx-auto leading-relaxed">
+          <p className="text-slate-500 text-xl font-medium max-w-2xl mx-auto leading-relaxed text-center">
             Focus your preparation on specific topics. Master each subject individually with our specialized practice modules.
           </p>
         </div>
@@ -49,27 +48,27 @@ export default async function SubjectsPage() {
             const Icon = s.icon;
             return (
               <Link href={`/subjects/${s.name}`} key={s.name} className="group">
-                <Card className="h-full border-none shadow-xl hover:shadow-2xl transition-all duration-500 overflow-hidden rounded-[3rem] bg-white/80 backdrop-blur-md relative group-hover:-translate-y-3">
+                <div className="h-full shadow-xl group-hover:shadow-2xl transition-all duration-500 overflow-hidden rounded-[3rem] bg-white/80 backdrop-blur-md relative group-hover:-translate-y-3 border border-white/50 flex flex-col">
                   <div className="absolute inset-0 logo-pattern opacity-0 group-hover:opacity-10 transition-opacity" />
                   <div className={`h-3 w-full bg-gradient-to-r ${s.color}`} />
-                  <CardHeader className="p-10 relative z-10">
+                  <div className="p-10 relative z-10 flex flex-col flex-1">
                     <div className={`w-20 h-20 rounded-[2rem] bg-gradient-to-br ${s.color} flex items-center justify-center text-white mb-8 shadow-2xl rotate-6 group-hover:rotate-0 transition-all duration-500`}>
-                      <Icon className="h-10 w-10" />
+                      <Icon className="h-10 w-10 block" />
                     </div>
-                    <CardTitle className="text-3xl font-black text-slate-800 mb-3 group-hover:text-primary transition-colors tracking-tight">
+                    <div className="text-3xl font-black text-slate-800 mb-3 group-hover:text-primary transition-colors tracking-tight leading-none">
                       {s.name}
-                    </CardTitle>
-                    <CardDescription className="text-base font-bold text-slate-400 mb-10 leading-relaxed">
+                    </div>
+                    <div className="text-base font-bold text-slate-400 mb-10 leading-relaxed">
                       {s.desc}
-                    </CardDescription>
-                    <div className="flex items-center justify-between">
+                    </div>
+                    <div className="mt-auto flex items-center justify-between">
                        <div className="flex items-center text-primary font-black text-xs uppercase tracking-[0.2em] gap-2">
                          Start Practice <ChevronRight className="h-4 w-4 group-hover:translate-x-2 transition-transform" />
                        </div>
                        <div className="sv-logo-css scale-75 opacity-20 group-hover:opacity-100 transition-all" />
                     </div>
-                  </CardHeader>
-                </Card>
+                  </div>
+                </div>
               </Link>
             );
           })}

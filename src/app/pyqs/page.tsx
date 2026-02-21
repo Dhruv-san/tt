@@ -1,5 +1,4 @@
 export const dynamic = "force-dynamic";
-import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import Link from "next/link";
 import { ExamCategory } from "@prisma/client";
 import { ChevronRight, History } from "lucide-react";
@@ -15,48 +14,50 @@ export default function PYQsPage() {
   ];
 
   return (
-    <div className="min-h-screen gradient-bg py-20 px-6">
+    <div className="min-h-screen gradient-bg container-dots py-20 px-6">
       <div className="container mx-auto max-w-5xl">
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-primary shadow-2xl shadow-primary/20 mb-8">
-            <History className="h-10 w-10 text-white" />
+        <div className="text-center mb-16 relative">
+          <div className="inline-flex items-center justify-center w-24 h-24 rounded-[2.5rem] bg-white shadow-2xl mb-8 relative group">
+             <div className="absolute inset-0 logo-pattern rounded-[2.5rem]" />
+             <History className="h-10 w-10 text-primary relative z-10 group-hover:scale-110 transition-transform duration-500" />
           </div>
-          <h1 className="text-5xl md:text-6xl font-black text-slate-800 mb-4 tracking-tighter">Previous Year Papers</h1>
-          <p className="text-slate-500 text-xl font-medium max-w-2xl mx-auto">
+          <h1 className="text-5xl md:text-6xl font-black text-slate-800 mb-4 tracking-tighter uppercase">Previous Year Papers</h1>
+          <p className="text-slate-500 text-xl font-medium max-w-2xl mx-auto leading-relaxed">
             Access authentic question papers from previous years to understand the actual exam pattern and difficulty.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {categories.map((id) => {
-            const cat = EXAM_CATEGORIES[id];
+            const cat = EXAM_CATEGORIES[id as keyof typeof EXAM_CATEGORIES];
             const Icon = cat.icon;
             return (
               <Link href={`/tests?type=PYQ&category=${id}`} key={id} className="group">
-                <Card className="h-full border-none shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden rounded-[2.5rem] bg-white group-hover:-translate-y-2">
+                <div className="h-full shadow-xl hover:shadow-2xl transition-all duration-500 overflow-hidden rounded-[3rem] bg-white relative flex flex-col border border-white/50 group-hover:-translate-y-2">
+                  <div className="absolute inset-0 logo-pattern opacity-0 group-hover:opacity-10 transition-opacity" />
                   <div className={`h-3 w-full bg-gradient-to-r ${cat.color}`} />
-                  <CardHeader className="p-8">
-                    <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-white mb-6 shadow-lg rotate-3 group-hover:rotate-0 transition-transform`}>
-                      <Icon className="h-7 w-7" />
+                  <div className="p-10 relative z-10 flex flex-col flex-1">
+                    <div className={`w-20 h-20 rounded-[2rem] bg-gradient-to-br ${cat.color} flex items-center justify-center text-white mb-8 shadow-lg rotate-3 group-hover:rotate-0 transition-transform`}>
+                      <Icon className="h-10 w-10 block" />
                     </div>
-                    <CardTitle className="text-2xl font-black text-slate-800 mb-2 group-hover:text-primary transition-colors">
+                    <div className="text-3xl font-black text-slate-800 mb-2 group-hover:text-primary transition-colors tracking-tight">
                       {cat.name}
-                    </CardTitle>
-                    <CardDescription className="text-base font-medium text-slate-400 mb-6 leading-relaxed">
-                      {cat.desc}
-                    </CardDescription>
-                    <div className="flex items-center text-primary font-black text-sm uppercase tracking-widest gap-2">
-                      Explore Papers <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                     </div>
-                  </CardHeader>
-                </Card>
+                    <div className="text-base font-medium text-slate-400 mb-10 leading-relaxed">
+                      {cat.desc}
+                    </div>
+                    <div className="mt-auto flex items-center text-primary font-black text-xs uppercase tracking-[0.2em] gap-2">
+                      Explore Papers <ChevronRight className="h-4 w-4 group-hover:translate-x-2 transition-transform" />
+                    </div>
+                  </div>
+                </div>
               </Link>
             );
           })}
         </div>
 
-        <div className="mt-20 p-10 bg-white/50 backdrop-blur-sm rounded-[3rem] border-2 border-dashed border-slate-200 text-center">
-          <h3 className="text-xl font-bold text-slate-400">More categories coming soon...</h3>
+        <div className="mt-20 p-12 bg-white/40 backdrop-blur-sm rounded-[4rem] border-4 border-dashed border-white/60 text-center shadow-inner">
+          <h3 className="text-2xl font-black text-slate-400 tracking-tight uppercase">More categories coming soon...</h3>
         </div>
       </div>
     </div>

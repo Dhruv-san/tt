@@ -1,6 +1,5 @@
 export const dynamic = "force-dynamic";
 import { db } from "@/lib/db";
-import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { EXAM_CATEGORIES } from "@/lib/constants";
@@ -56,7 +55,7 @@ export default async function HomePage() {
                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.5em]">Supported Examinations</p>
                <div className="flex flex-wrap justify-center gap-12 opacity-30 grayscale hover:grayscale-0 transition-all duration-1000">
                   {FEATURED_EXAMS.map(id => {
-                    const cat = EXAM_CATEGORIES[id];
+                    const cat = EXAM_CATEGORIES[id as keyof typeof EXAM_CATEGORIES];
                     const Icon = cat.icon;
                     return (
                       <div key={id} className="flex items-center gap-3">
@@ -85,25 +84,27 @@ export default async function HomePage() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           {FEATURED_EXAMS.map((id) => {
-            const cat = EXAM_CATEGORIES[id];
+            const cat = EXAM_CATEGORIES[id as keyof typeof EXAM_CATEGORIES];
             const Icon = cat.icon;
             return (
               <Link href={`/tests?category=${id}`} key={id} className="group">
-                <Card className="h-full border-none shadow-2xl group-hover:-translate-y-4 transition-all duration-700 overflow-hidden rounded-[3.5rem] bg-white relative">
+                <div className="h-full shadow-2xl group-hover:-translate-y-4 transition-all duration-700 overflow-hidden rounded-[3.5rem] bg-white relative flex flex-col">
                   <div className="absolute inset-0 logo-pattern opacity-0 group-hover:opacity-10 transition-opacity" />
                   <div className={`h-4 w-full bg-gradient-to-r ${cat.color}`} />
-                  <CardHeader className="p-12 flex flex-col items-center text-center relative z-10">
+                  <div className="p-12 flex flex-col items-center text-center relative z-10 flex-1">
                     <div className={`w-24 h-24 rounded-[2.5rem] bg-gradient-to-br ${cat.color} flex items-center justify-center text-white mb-10 shadow-2xl rotate-6 group-hover:rotate-0 transition-all duration-700`}>
-                      <Icon className="h-12 w-12" />
+                      <Icon className="h-12 w-12 block" />
                     </div>
-                    <CardTitle className="text-3xl font-black group-hover:text-primary transition-colors tracking-tighter mb-3 leading-none">{cat.name}</CardTitle>
-                    <CardDescription className="font-bold text-slate-400 text-sm leading-relaxed">{cat.desc}</CardDescription>
+                    <div className="text-3xl font-black group-hover:text-primary transition-colors tracking-tighter mb-3 leading-none text-slate-800">{cat.name}</div>
+                    <div className="font-bold text-slate-400 text-sm leading-relaxed">{cat.desc}</div>
 
-                    <div className="mt-12 p-4 rounded-[1.5rem] bg-slate-50 group-hover:bg-primary transition-all duration-500 shadow-inner group-hover:shadow-lg group-hover:shadow-primary/20">
-                       <ArrowRight className="h-6 w-6 text-slate-300 group-hover:text-white" />
+                    <div className="mt-auto pt-12">
+                      <div className="p-4 rounded-[1.5rem] bg-slate-50 group-hover:bg-primary transition-all duration-500 shadow-inner group-hover:shadow-lg group-hover:shadow-primary/20">
+                         <ArrowRight className="h-6 w-6 text-slate-300 group-hover:text-white" />
+                      </div>
                     </div>
-                  </CardHeader>
-                </Card>
+                  </div>
+                </div>
               </Link>
             );
           })}
