@@ -3,20 +3,26 @@ import { db } from "@/lib/db";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card } from "@/components/ui/card";
 import { Trophy, Medal, Star, Flame, Target } from "lucide-react";
+import { ErrorState } from "@/components/error-state";
 
 export default async function LeaderboardPage() {
-  const topUsers = await db.user.findMany({
-    orderBy: { cumulativeScore: "desc" },
-    take: 50,
-    select: {
-      id: true,
-      name: true,
-      cumulativeScore: true,
-      _count: {
-        select: { attempts: true },
+  let topUsers: any[] = [];
+  try {
+    topUsers = await db.user.findMany({
+      orderBy: { cumulativeScore: "desc" },
+      take: 50,
+      select: {
+        id: true,
+        name: true,
+        cumulativeScore: true,
+        _count: {
+          select: { attempts: true },
+        },
       },
-    },
-  });
+    });
+  } catch (e) {
+    return <div className="min-h-screen gradient-bg flex items-center justify-center"><ErrorState title="Leaderboard Unavailable" /></div>;
+  }
 
   return (
     <div className="min-h-screen gradient-bg py-16 px-6">
@@ -25,14 +31,14 @@ export default async function LeaderboardPage() {
           <div className="inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-yellow-400 shadow-2xl shadow-yellow-200 mb-8 rotate-3">
             <Trophy className="h-12 w-12 text-white" />
           </div>
-          <h1 className="text-5xl md:text-6xl font-black text-slate-800 mb-4 tracking-tighter">Hall of Fame</h1>
+          <h1 className="text-5xl md:text-6xl font-black text-slate-800 mb-4 tracking-tighter uppercase">Hall of Fame</h1>
           <p className="text-slate-500 text-xl font-medium max-w-xl mx-auto">Top performers across all competitive exam categories on ScoreVault.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
            {topUsers.slice(0, 3).map((user, idx) => (
              <Card key={user.id} className={`p-8 border-none shadow-2xl relative overflow-hidden rounded-[2.5rem] flex flex-col items-center text-center ${idx === 0 ? "md:-mt-4 bg-white border-4 border-yellow-400" : "bg-white/80 backdrop-blur-sm mt-4"}`}>
-               {idx === 0 && <div className="absolute top-0 right-0 bg-yellow-400 text-white px-6 py-2 rounded-bl-3xl font-black text-xs uppercase tracking-widest">Champion</div>}
+               {idx === 0 && <div className="absolute top-0 right-0 bg-yellow-400 text-white px-6 py-2 rounded-bl-3xl font-black text-[10px] uppercase tracking-widest">Champion</div>}
                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-4 text-3xl font-black ${idx === 0 ? "bg-yellow-100 text-yellow-600" : idx === 1 ? "bg-slate-100 text-slate-600" : "bg-orange-100 text-orange-600"}`}>
                   {idx + 1}
                </div>

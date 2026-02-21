@@ -101,3 +101,41 @@
     background: oklch(0.8 0.01 250);
   }
 }
+
+.logo-pattern {
+  background-image: radial-gradient(var(--primary) 0.5px, transparent 0.5px);
+  background-size: 24px 24px;
+  background-color: transparent;
+  opacity: 0.05;
+}
+
+.card-glossy {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.sv-logo-css {
+  width: 40px;
+  height: 40px;
+  position: relative;
+  background: var(--primary);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 20px -5px var(--primary);
+}
+
+.sv-logo-css::after {
+  content: 'SV';
+  color: white;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: -1px;
+}
+
+.container-dots {
+  background-image: radial-gradient(oklch(0.2 0.02 240 / 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}

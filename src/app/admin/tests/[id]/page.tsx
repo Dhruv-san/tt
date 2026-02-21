@@ -6,7 +6,7 @@ import { QuestionForm } from "./question-form";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
 import Link from "next/link";
-import { ChevronLeft, BookOpen } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -15,17 +15,24 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ErrorState } from "@/components/error-state";
 
 export default async function ManageTestPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const test = await db.test.findUnique({
-    where: { id },
-    include: { questions: { orderBy: { createdAt: 'asc' } } },
-  });
+
+  let test: any = null;
+  try {
+    test = await db.test.findUnique({
+      where: { id },
+      include: { questions: { orderBy: { createdAt: 'asc' } } },
+    });
+  } catch (e) {
+    return <div className="p-10"><ErrorState title="Admin DB Error" message="Could not load test management data." /></div>;
+  }
 
   if (!test) notFound();
 
-  const cat = EXAM_CATEGORIES[test.category];
+  const cat = EXAM_CATEGORIES[test.category as keyof typeof EXAM_CATEGORIES];
 
   return (
     <div className="container mx-auto py-10 px-4">
@@ -41,12 +48,12 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
             </Badge>
             <Badge className="font-black text-[10px] uppercase tracking-widest bg-slate-100 text-slate-500 border-none">
               {test.type.replace("_", " ")}
+            </Badge>
             {test.subject && (
               <Badge className="font-black text-[10px] uppercase tracking-widest bg-primary/10 text-primary border-none">
                 {test.subject}
               </Badge>
             )}
-            </Badge>
           </div>
           <h1 className="text-4xl font-black tracking-tight text-slate-800">{test.title}</h1>
           <p className="text-slate-400 font-medium mt-1">{test.duration} Minutes • {test.totalMarks} Total Marks</p>
@@ -65,7 +72,7 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
             </TableRow>
           </TableHeader>
           <TableBody>
-            {test.questions.map((q, index) => (
+            {test.questions.map((q: any, index: number) => (
               <TableRow key={q.id} className="border-slate-50 hover:bg-slate-50/50 transition-colors">
                 <TableCell className="text-center font-black text-slate-400 pl-8">{index + 1}</TableCell>
                 <TableCell className="max-w-[500px]">

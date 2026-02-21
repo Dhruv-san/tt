@@ -6,22 +6,28 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
 import { ChevronLeft, GraduationCap, Clock, Award } from "lucide-react";
+import { ErrorState } from "@/components/error-state";
 
 export default async function SubjectTestsPage({ params }: { params: Promise<{ subject: string }> }) {
   const { subject } = await params;
   const decodedSubject = decodeURIComponent(subject);
 
-  const tests = await db.test.findMany({
-    where: {
-      subject: decodedSubject,
-    },
-    include: {
-      _count: {
-        select: { questions: true },
+  let tests: any[] = [];
+  try {
+    tests = await db.test.findMany({
+      where: {
+        subject: decodedSubject,
       },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+      include: {
+        _count: {
+          select: { questions: true },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+  } catch (e) {
+    return <div className="min-h-screen gradient-bg flex items-center justify-center"><ErrorState title="Database Error" message="Could not fetch practice tests for this subject." /></div>;
+  }
 
   return (
     <div className="min-h-screen gradient-bg py-12 px-4">
@@ -47,7 +53,7 @@ export default async function SubjectTestsPage({ params }: { params: Promise<{ s
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {tests.map((test) => {
-            const cat = EXAM_CATEGORIES[test.category];
+            const cat = EXAM_CATEGORIES[test.category as keyof typeof EXAM_CATEGORIES];
             const Icon = cat.icon;
             return (
               <Card key={test.id} className="group border-none shadow-xl rounded-[3rem] overflow-hidden hover:shadow-2xl transition-all duration-500 bg-white/80 backdrop-blur-sm">

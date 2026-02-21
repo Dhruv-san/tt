@@ -1,55 +1,34 @@
+export const dynamic = "force-dynamic";
 import { db } from "@/lib/db";
 import { notFound, redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { TestInterface } from "./test-interface";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { AlertTriangle } from "lucide-react";
+import { ErrorState } from "@/components/error-state";
 
 export default async function StartTestPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
-  if (!session || !session.user) {
-    redirect("/login");
+  if (!session) {
+    const { id } = await params;
+    redirect(`/login?callbackUrl=/tests/${id}/start`);
   }
 
   const { id } = await params;
 
-  let test = null;
-  let error = null;
-
+  let test: any = null;
   try {
     test = await db.test.findUnique({
       where: { id },
-      include: {
-        questions: {
-          orderBy: { createdAt: "asc" },
-        },
-      },
+      include: { questions: { orderBy: { createdAt: 'asc' } } },
     });
   } catch (e) {
-    console.error("DB Error:", e);
-    error = "Failed to load test questions. Please check your connection.";
-  }
-
-  if (error) {
-    return (
-      <div className="flex items-center justify-center h-screen gradient-bg p-6">
-        <div className="bg-white p-10 rounded-[2.5rem] shadow-2xl text-center max-w-md">
-          <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-slate-800 mb-2">Error</h1>
-          <p className="text-slate-500 mb-8">{error}</p>
-          <Button className="w-full" asChild><Link href="/tests">Back to Tests</Link></Button>
-        </div>
-      </div>
-    );
+    return <div className="min-h-screen gradient-bg flex items-center justify-center"><ErrorState title="System Error" message="Failed to load examination environment." /></div>;
   }
 
   if (!test) notFound();
+  if (test.questions.length === 0) {
+    return <div className="min-h-screen gradient-bg flex items-center justify-center"><ErrorState title="Test Empty" message="This test doesn't have any questions yet." /></div>;
+  }
 
-  return (
-    <div className="h-screen overflow-hidden">
-      <TestInterface test={test} userId={(session.user as any).id} />
-    </div>
-  );
+  return <TestInterface test={test} userId={(session.user as any).id} />;
 }

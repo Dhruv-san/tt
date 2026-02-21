@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ErrorState } from "@/components/error-state";
 
 export default async function AdminPage() {
   const session = await getServerSession(authOptions);
@@ -24,9 +25,14 @@ export default async function AdminPage() {
     redirect("/");
   }
 
-  const tests = await db.test.findMany({
-    orderBy: { createdAt: "desc" },
-  });
+  let tests: any[] = [];
+  try {
+    tests = await db.test.findMany({
+      orderBy: { createdAt: "desc" },
+    });
+  } catch (e) {
+    return <div className="p-10"><ErrorState title="Database Error" message="Could not fetch management data from the vault." /></div>;
+  }
 
   return (
     <div className="container mx-auto py-10 px-4">
@@ -55,7 +61,7 @@ export default async function AdminPage() {
           </TableHeader>
           <TableBody>
             {tests.map((test) => {
-              const cat = EXAM_CATEGORIES[test.category];
+              const cat = EXAM_CATEGORIES[test.category as keyof typeof EXAM_CATEGORIES];
               return (
                 <TableRow key={test.id} className="border-slate-50 hover:bg-slate-50/50 transition-colors">
                   <TableCell className="font-bold text-slate-700 pl-8">{test.title}</TableCell>
