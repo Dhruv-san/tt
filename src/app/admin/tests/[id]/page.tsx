@@ -17,16 +17,24 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ErrorState } from "@/components/error-state";
+import { getSubjects } from "@/lib/actions/subject-actions";
 
 export default async function ManageTestPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   let test: any = null;
+  let availableSubjects: string[] = [];
   try {
     test = await db.test.findUnique({
       where: { id },
       include: { questions: { orderBy: { createdAt: 'asc' } } },
     });
+
+    const dbSubjects = await getSubjects();
+    availableSubjects = dbSubjects.length > 0
+      ? dbSubjects.map(s => s.name)
+      : ["General", "Mathematics", "Science", "History", "Geography", "Polity", "Economics", "English", "Reasoning"];
+
   } catch (e) {
     return <div className="p-10"><ErrorState title="Admin DB Error" message="Could not load test management data." /></div>;
   }
@@ -59,7 +67,7 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
           <h1 className="text-4xl font-black tracking-tight text-slate-800">{test.title}</h1>
           <p className="text-slate-400 font-medium mt-1">{test.duration} Minutes • {test.totalMarks} Total Marks</p>
         </div>
-        <QuestionForm testId={test.id} />
+        <QuestionForm testId={test.id} availableSubjects={availableSubjects} />
       </div>
 
       <div className="border-none shadow-2xl rounded-[2rem] bg-white overflow-hidden">
@@ -87,7 +95,7 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
                 </TableCell>
                 <TableCell className="text-center font-black text-primary font-mono">{q.marks}</TableCell>
                 <TableCell className="text-right pr-8">
-                  <div className="flex justify-end gap-2 items-center"><QuestionForm testId={test.id} initialData={q} /><DeleteQuestionButton questionId={q.id} testId={test.id} /></div>
+                  <div className="flex justify-end gap-2 items-center"><QuestionForm testId={test.id} initialData={q} availableSubjects={availableSubjects} /><DeleteQuestionButton questionId={q.id} testId={test.id} /></div>
                 </TableCell>
               </TableRow>
             ))}

@@ -12,6 +12,7 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { FileUp, CheckCircle } from "lucide-react";
 import { ExamCategory } from "@prisma/client";
+import { getSubjects } from "@/lib/actions/subject-actions";
 
 declare global {
   interface Window {
@@ -23,36 +24,15 @@ export default function NewTestPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string>("");
+  const [subjects, setSubjects] = useState<string[]>(["General", "Mathematics", "Science", "History", "Geography", "Polity", "Economics", "English", "Reasoning"]);
 
-  const handleUpload = () => {
-    if (!window.cloudinary) {
-      toast.error("Cloudinary widget not loaded yet. Please refresh.");
-      return;
-    }
-
-    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-    if (!cloudName) {
-      toast.error("Cloudinary Cloud Name missing!");
-      return;
-    }
-
-    window.cloudinary.openUploadWidget(
-      {
-        cloudName: cloudName,
-        uploadPreset: "gre_admin_uploads",
-        sources: ["local", "url", "google_drive"],
-        multiple: false,
-        resourceType: "auto",
-        clientAllowedFormats: ["pdf"]
-      },
-      (error: any, result: any) => {
-        if (!error && result && result.event === "success") {
-          setPdfUrl(result.info.secure_url);
-          toast.success("PDF uploaded successfully!");
-        }
+  useEffect(() => {
+    getSubjects().then(dbSubjects => {
+      if (dbSubjects.length > 0) {
+        setSubjects(dbSubjects.map(s => s.name));
       }
-    );
-  };
+    });
+  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -116,20 +96,14 @@ export default function NewTestPage() {
 
         <div className="space-y-2">
           <Label htmlFor="subject" className="font-bold">Subject (For Practice Tests)</Label>
-          <Select name="subject">
+          <Select name="subject" defaultValue={subjects[0]}>
             <SelectTrigger className="rounded-xl">
               <SelectValue placeholder="Select Subject" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="General">General</SelectItem>
-              <SelectItem value="Mathematics">Mathematics</SelectItem>
-              <SelectItem value="Science">Science</SelectItem>
-              <SelectItem value="History">History</SelectItem>
-              <SelectItem value="Geography">Geography</SelectItem>
-              <SelectItem value="Polity">Polity</SelectItem>
-              <SelectItem value="Economics">Economics</SelectItem>
-              <SelectItem value="English">English</SelectItem>
-              <SelectItem value="Reasoning">Reasoning</SelectItem>
+              {subjects.map(s => (
+                <SelectItem key={s} value={s}>{s}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
@@ -169,10 +143,6 @@ export default function NewTestPage() {
             </Select>
           </div>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="year" className="font-bold">Exam Year (e.g., 2024)</Label>
-          <Input id="year" name="year" type="number" placeholder="2024" className="rounded-xl" />
-        </div>
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor="duration" className="font-bold">Duration (Minutes)</Label>
@@ -192,4 +162,34 @@ export default function NewTestPage() {
       </form>
     </div>
   );
+
+  function handleUpload() {
+    if (!window.cloudinary) {
+      toast.error("Cloudinary widget not loaded yet. Please refresh.");
+      return;
+    }
+
+    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    if (!cloudName) {
+      toast.error("Cloudinary Cloud Name missing!");
+      return;
+    }
+
+    window.cloudinary.openUploadWidget(
+      {
+        cloudName: cloudName,
+        uploadPreset: "gre_admin_uploads",
+        sources: ["local", "url", "google_drive"],
+        multiple: false,
+        resourceType: "auto",
+        clientAllowedFormats: ["pdf"]
+      },
+      (error: any, result: any) => {
+        if (!error && result && result.event === "success") {
+          setPdfUrl(result.info.secure_url);
+          toast.success("PDF uploaded successfully!");
+        }
+      }
+    );
+  }
 }

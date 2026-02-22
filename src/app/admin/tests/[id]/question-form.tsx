@@ -25,13 +25,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const SUBJECTS = ["General", "Mathematics", "Science", "History", "Geography", "Polity", "Economics", "English", "Reasoning"];
-
-export const QuestionForm = ({ testId, initialData }: { testId: string, initialData?: any }) => {
+export const QuestionForm = ({
+  testId,
+  initialData,
+  availableSubjects = ["General", "Mathematics", "Science", "History", "Geography", "Polity", "Economics", "English", "Reasoning"]
+}: {
+  testId: string,
+  initialData?: any,
+  availableSubjects?: string[]
+}) => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string>(initialData?.imageUrl || "");
-  const [subject, setSubject] = useState<string>(initialData?.subject || "General");
+  const [subject, setSubject] = useState<string>(initialData?.subject || availableSubjects[0] || "General");
 
   const handleUpload = () => {
     if (!window.cloudinary) {
@@ -108,7 +114,7 @@ export const QuestionForm = ({ testId, initialData }: { testId: string, initialD
                 <SelectValue placeholder="Select Subject" />
               </SelectTrigger>
               <SelectContent>
-                {SUBJECTS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                {availableSubjects.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

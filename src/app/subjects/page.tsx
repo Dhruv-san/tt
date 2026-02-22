@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 import Link from "next/link";
-import { Tags, ChevronRight } from "lucide-react";
+import { Tags, ChevronRight, BookOpen } from "lucide-react";
+import { getSubjects } from "@/lib/actions/subject-actions";
 import {
   GeneralIcon,
   MathIcon,
@@ -18,31 +19,73 @@ import {
   LawIcon
 } from "@/components/icons";
 
-export default async function SubjectsPage() {
-  const subjects = [
-    { name: "General", desc: "Current affairs and general knowledge", color: "from-slate-500 to-slate-600", icon: GeneralIcon },
-    { name: "Mathematics", desc: "Quantitative aptitude and advanced math", color: "from-blue-500 to-indigo-600", icon: MathIcon },
-    { name: "Science", desc: "Physics, Chemistry, and Biology", color: "from-emerald-500 to-teal-600", icon: ScienceIcon },
-    { name: "History", desc: "Ancient, Medieval, and Modern history", color: "from-orange-500 to-red-600", icon: HistoryIcon },
-    { name: "Geography", desc: "Physical and political geography", color: "from-cyan-500 to-blue-600", icon: GeographyIcon },
-    { name: "Polity", desc: "Indian constitution and political systems", color: "from-rose-500 to-pink-600", icon: PolityIcon },
-    { name: "Economics", desc: "Macro and micro economics", color: "from-amber-500 to-yellow-600", icon: EconomicsIcon },
-    { name: "English", desc: "Grammar, vocabulary, and comprehension", color: "from-purple-500 to-violet-600", icon: EnglishIcon },
-    { name: "Reasoning", desc: "Logical and analytical reasoning", color: "from-teal-500 to-emerald-600", icon: ReasoningIcon },
+const ICON_MAP: Record<string, any> = {
+  "General": GeneralIcon,
+  "Mathematics": MathIcon,
+  "Science": ScienceIcon,
+  "History": HistoryIcon,
+  "Geography": GeographyIcon,
+  "Polity": PolityIcon,
+  "Economics": EconomicsIcon,
+  "English": EnglishIcon,
+  "Reasoning": ReasoningIcon,
+  "E-commerce": BusinessIcon,
+  "Logistics": BusinessIcon,
+  "CRM": ManagementIcon,
+  "IR Management": ManagementIcon,
+  "Role Play": GeneralIcon,
+  "Org Behaviour": ManagementIcon,
+  "Managerial Econ": EconomicsIcon,
+  "Accounting": AccountingIcon,
+  "Business Env": BusinessIcon,
+  "Constitution": LawIcon,
+  "Communication": CommunicationIcon,
+};
 
-    // New Subjects
-    { name: "E-commerce", desc: "Digital markets, online trading and platforms", color: "from-indigo-500 to-blue-700", icon: BusinessIcon },
-    { name: "Logistics", desc: "Supply chain management and distribution", color: "from-orange-400 to-amber-600", icon: BusinessIcon },
-    { name: "CRM", desc: "Customer relationship management strategies", color: "from-pink-500 to-purple-600", icon: ManagementIcon },
-    { name: "IR Management", desc: "Industrial relations and labor management", color: "from-slate-600 to-gray-800", icon: ManagementIcon },
-    { name: "Role Play", desc: "Simulations and behavioral role play", color: "from-violet-500 to-indigo-600", icon: GeneralIcon },
-    { name: "Org Behaviour", desc: "Study of human behavior in organizations", color: "from-cyan-600 to-teal-700", icon: ManagementIcon },
-    { name: "Managerial Econ", desc: "Economics for business decision making", color: "from-emerald-600 to-green-700", icon: EconomicsIcon },
-    { name: "Accounting", desc: "Cost and management accounting principles", color: "from-blue-700 to-indigo-800", icon: AccountingIcon },
-    { name: "Business Env", desc: "Social, political and legal business context", color: "from-rose-600 to-red-700", icon: BusinessIcon },
-    { name: "Constitution", desc: "Indian Constitution and legal framework", color: "from-amber-600 to-orange-700", icon: LawIcon },
-    { name: "Communication", desc: "Resume writing and corporate communication", color: "from-teal-500 to-emerald-600", icon: CommunicationIcon },
+const COLOR_MAP: Record<string, string> = {
+  "General": "from-slate-500 to-slate-600",
+  "Mathematics": "from-blue-500 to-indigo-600",
+  "Science": "from-emerald-500 to-teal-600",
+  "History": "from-orange-500 to-red-600",
+  "Geography": "from-cyan-500 to-blue-600",
+  "Polity": "from-rose-500 to-pink-600",
+  "Economics": "from-amber-500 to-yellow-600",
+  "English": "from-purple-500 to-violet-600",
+  "Reasoning": "from-teal-500 to-emerald-600",
+};
+
+const DEFAULT_COLOR = "from-primary to-primary/80";
+
+export default async function SubjectsPage() {
+  const dbSubjects = await getSubjects();
+
+  // Combine defaults with DB subjects
+  const defaultSubjects = [
+    { name: "General", desc: "Current affairs and general knowledge" },
+    { name: "Mathematics", desc: "Quantitative aptitude and advanced math" },
+    { name: "Science", desc: "Physics, Chemistry, and Biology" },
+    { name: "History", desc: "Ancient, Medieval, and Modern history" },
+    { name: "Geography", desc: "Physical and political geography" },
+    { name: "Polity", desc: "Indian constitution and political systems" },
+    { name: "Economics", desc: "Macro and micro economics" },
+    { name: "English", desc: "Grammar, vocabulary, and comprehension" },
+    { name: "Reasoning", desc: "Logical and analytical reasoning" },
   ];
+
+  // Map DB subjects to the format expected by UI
+  const mappedDbSubjects = dbSubjects.map(s => ({
+    name: s.name,
+    desc: s.description || "Specialized practice module",
+    isDb: true
+  }));
+
+  // Deduplicate: if DB has a subject with same name as default, DB version wins (though unlikely)
+  const allSubjects = [...mappedDbSubjects];
+  defaultSubjects.forEach(ds => {
+    if (!allSubjects.find(s => s.name === ds.name)) {
+      allSubjects.push(ds);
+    }
+  });
 
   return (
     <div className="min-h-screen gradient-bg container-dots py-20 px-6">
@@ -62,15 +105,16 @@ export default async function SubjectsPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-          {subjects.map((s) => {
-            const Icon = s.icon;
+          {allSubjects.map((s) => {
+            const Icon = ICON_MAP[s.name] || BookOpen;
+            const color = COLOR_MAP[s.name] || DEFAULT_COLOR;
             return (
               <Link href={`/subjects/${s.name}`} key={s.name} className="group">
                 <div className="h-full shadow-xl group-hover:shadow-2xl transition-all duration-500 overflow-hidden rounded-[3rem] bg-white/80 backdrop-blur-md relative group-hover:-translate-y-3 border border-white/50 flex flex-col">
                   <div className="absolute inset-0 logo-pattern opacity-0 group-hover:opacity-10 transition-opacity" />
-                  <div className={`h-3 w-full bg-gradient-to-r ${s.color}`} />
+                  <div className={`h-3 w-full bg-gradient-to-r ${color}`} />
                   <div className="p-10 relative z-10 flex flex-col flex-1">
-                    <div className={`w-20 h-20 rounded-[2rem] bg-gradient-to-br ${s.color} flex items-center justify-center text-white mb-8 shadow-2xl rotate-6 group-hover:rotate-0 transition-all duration-500`}>
+                    <div className={`w-20 h-20 rounded-[2rem] bg-gradient-to-br ${color} flex items-center justify-center text-white mb-8 shadow-2xl rotate-6 group-hover:rotate-0 transition-all duration-500`}>
                       <Icon className="h-10 w-10 block" />
                     </div>
                     <div className="text-3xl font-black text-slate-800 mb-3 group-hover:text-primary transition-colors tracking-tight leading-none">

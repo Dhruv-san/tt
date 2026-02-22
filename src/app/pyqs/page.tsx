@@ -32,7 +32,7 @@ export default function PYQsPage() {
             const cat = EXAM_CATEGORIES[id as keyof typeof EXAM_CATEGORIES];
             const Icon = cat.icon;
             return (
-              <Link href={`/tests?type=PYQ&category=${id}`} key={id} className="group">
+              <Link href={`/tests/${id}?type=PYQ`} key={id} className="group">
                 <div className="h-full shadow-xl hover:shadow-2xl transition-all duration-500 overflow-hidden rounded-[3rem] bg-white relative flex flex-col border border-white/50 group-hover:-translate-y-2">
                   <div className="absolute inset-0 logo-pattern opacity-0 group-hover:opacity-10 transition-opacity" />
                   <div className={`h-3 w-full bg-gradient-to-r ${cat.color}`} />

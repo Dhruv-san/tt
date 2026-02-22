@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { db } from "@/lib/db";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
@@ -42,11 +42,18 @@ export default async function AdminPage() {
           <h1 className="text-4xl font-black tracking-tight text-slate-800 uppercase">Admin Dashboard</h1>
           <p className="text-muted-foreground font-medium uppercase tracking-widest text-[10px] mt-1">Manage your examination vault</p>
         </div>
-        <Button asChild className="rounded-xl font-bold shadow-lg shadow-primary/20">
-          <Link href="/admin/tests/new">
-            <Plus className="mr-2 h-4 w-4" /> Create New Test
-          </Link>
-        </Button>
+        <div className="flex gap-4">
+          <Button asChild variant="outline" className="rounded-xl font-bold border-2 border-slate-100 hover:bg-slate-50">
+            <Link href="/admin/subjects" className="flex items-center gap-2">
+              <BookOpen className="h-4 w-4" /> Manage Subjects
+            </Link>
+          </Button>
+          <Button asChild className="rounded-xl font-bold shadow-lg shadow-primary/20">
+            <Link href="/admin/tests/new">
+              <Plus className="mr-2 h-4 w-4" /> Create New Test
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <div className="border-none shadow-2xl rounded-[2rem] bg-white overflow-hidden">
@@ -76,7 +83,7 @@ export default async function AdminPage() {
                        {test.type.replace("_", " ")}
                      </Badge>
                   </TableCell>
-                  <TableCell className="text-center font-medium text-slate-500\">{test.duration} mins</TableCell>
+                  <TableCell className="text-center font-medium text-slate-500">{test.duration} mins</TableCell>
                   <TableCell className="text-right pr-8">
                     <div className="flex justify-end gap-2 items-center">
                       <Button variant="ghost" size="sm" asChild className="rounded-lg font-bold text-primary hover:bg-primary/5">

@@ -6,16 +6,19 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
 import { Clock, BookOpen, GraduationCap, ChevronLeft, Calendar } from "lucide-react";
-import { ExamCategory } from "@prisma/client";
+import { ExamCategory, TestType } from "@prisma/client";
 import { ErrorState } from "@/components/error-state";
 import { notFound } from "next/navigation";
 
 export default async function CategoryTestsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ category: string }>;
+  searchParams: Promise<{ type?: string }>;
 }) {
   const { category } = await params;
+  const { type } = await searchParams;
 
   if (!Object.keys(EXAM_CATEGORIES).includes(category)) {
     notFound();
@@ -26,10 +29,16 @@ export default async function CategoryTestsPage({
 
   let tests: any[] = [];
   try {
+    const whereClause: any = {
+      category: category as ExamCategory,
+    };
+
+    if (type) {
+      whereClause.type = type as TestType;
+    }
+
     tests = await db.test.findMany({
-      where: {
-        category: category as ExamCategory,
-      },
+      where: whereClause,
       include: {
         _count: {
           select: { questions: true },
@@ -67,7 +76,7 @@ export default async function CategoryTestsPage({
               <Icon className="h-10 w-10" />
             </div>
             <div>
-              <h1 className="text-5xl font-black text-slate-800 tracking-tighter uppercase">{cat.name}</h1>
+              <h1 className="text-5xl font-black text-slate-800 tracking-tighter uppercase">{cat.name} {type === 'PYQ' ? 'PYQs' : 'Tests'}</h1>
               <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">{cat.desc}</p>
             </div>
           </div>
@@ -137,7 +146,7 @@ export default async function CategoryTestsPage({
             <div className="w-20 h-20 bg-slate-100 rounded-3xl flex items-center justify-center mx-auto mb-6">
               <GraduationCap className="h-10 w-10 text-slate-300" />
             </div>
-            <h3 className="text-2xl font-black text-slate-800 mb-2">No Papers for {cat.name}</h3>
+            <h3 className="text-2xl font-black text-slate-800 mb-2">No {type === 'PYQ' ? 'PYQs' : 'Mock Tests'} for {cat.name}</h3>
             <p className="text-slate-500 font-medium max-w-sm mx-auto">We are currently updating our database with the latest papers. Check back soon!</p>
           </div>
         )}
