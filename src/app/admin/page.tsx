@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ErrorState } from "@/components/error-state";
+import { DeleteTestButton } from "./delete-test-button";
 
 export default async function AdminPage() {
   const session = await getServerSession(authOptions);
@@ -75,11 +76,14 @@ export default async function AdminPage() {
                        {test.type.replace("_", " ")}
                      </Badge>
                   </TableCell>
-                  <TableCell className="text-center font-medium text-slate-500">{test.duration} mins</TableCell>
+                  <TableCell className="text-center font-medium text-slate-500\">{test.duration} mins</TableCell>
                   <TableCell className="text-right pr-8">
-                    <Button variant="ghost" size="sm" asChild className="rounded-lg font-bold text-primary hover:bg-primary/5">
-                      <Link href={`/admin/tests/${test.id}`}>Manage</Link>
-                    </Button>
+                    <div className="flex justify-end gap-2 items-center">
+                      <Button variant="ghost" size="sm" asChild className="rounded-lg font-bold text-primary hover:bg-primary/5">
+                        <Link href={`/admin/tests/${test.id}`}>Manage</Link>
+                      </Button>
+                      <DeleteTestButton testId={test.id} />
+                    </div>
                   </TableCell>
                 </TableRow>
               );

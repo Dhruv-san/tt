@@ -1,15 +1,22 @@
 
 > web@0.1.0 dev
-> next dev
+> next dev -p 3000
 
- ⨯ Failed to start server
-Error: listen EADDRINUSE: address already in use :::3007
-    at <unknown> (Error: listen EADDRINUSE: address already in use :::3007)
-    at new Promise (<anonymous>) {
-  code: 'EADDRINUSE',
-  errno: -98,
-  syscall: 'listen',
-  address: '::',
-  port: 3007
-}
-[?25h
+   ▲ Next.js 15.1.7
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.2:3000
+   - Environments: .env
+
+ ✓ Starting...
+ ✓ Ready in 4s
+ ○ Compiling /tests ...
+ ✓ Compiled /tests in 5.4s (1027 modules)
+ ✓ Compiled in 1107ms (468 modules)
+ GET /tests 200 in 6670ms
+ ○ Compiling /api/auth/[...nextauth] ...
+ ✓ Compiled /api/auth/[...nextauth] in 1619ms (1298 modules)
+ GET /api/auth/session 200 in 2873ms
+ ○ Compiling /tests/[category] ...
+ ✓ Compiled /tests/[category] in 820ms (1322 modules)
+ GET /tests/SSC 200 in 2326ms
+ GET /api/auth/session 200 in 142ms

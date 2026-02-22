@@ -1,5 +1,5 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
   previewFeatures = ["driverAdapters"]
 }
 
@@ -9,43 +9,36 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String?   @unique
-  emailVerified DateTime?
-  image         String?
-  password      String?
-  role          Role      @default(STUDENT)
-  cumulativeScore Float   @default(0)
-  rank          Int?
-  attempts      Attempt[]
-  accounts      Account[]
-  sessions      Session[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-enum Role {
-  STUDENT
-  ADMIN
+  id              String    @id @default(cuid())
+  name            String?
+  email           String?   @unique
+  emailVerified   DateTime?
+  image           String?
+  password        String?
+  role            Role      @default(STUDENT)
+  cumulativeScore Float     @default(0)
+  rank            Int?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  accounts        Account[]
+  attempts        Attempt[]
+  sessions        Session[]
 }
 
 model Account {
-  id                 String  @id @default(cuid())
-  userId             String
-  type               String
-  provider           String
-  providerAccountId  String
-  refresh_token      String?  @db.Text
-  access_token       String?  @db.Text
-  expires_at         Int?
-  token_type         String?
-  scope              String?
-  id_token           String?  @db.Text
-  session_state      String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
 }
@@ -67,20 +60,58 @@ model VerificationToken {
 }
 
 model Test {
-  id          String    @id @default(cuid())
+  id          String       @id @default(cuid())
   title       String
   description String?
   category    ExamCategory
   type        TestType
-  duration    Int       // in minutes
+  duration    Int
   totalMarks  Int
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  pdfUrl      String?
   subject     String?
-  pdfUrl      String?   // New field for PDF papers
-  questions   Question[]
+  year        Int?
   attempts    Attempt[]
+  questions   Question[]
+}
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+model Question {
+  id            String   @id @default(cuid())
+  testId        String
+  text          String
+  options       String[]
+  correctOption Int
+  explanation   String?
+  marks         Int      @default(1)
+  negativeMarks Float    @default(0.25)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  imageUrl      String?
+  subject       String   @default("General")
+  test          Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
+}
+
+model Attempt {
+  id             String    @id @default(cuid())
+  userId         String
+  testId         String
+  score          Float
+  answers        Json
+  completed      Boolean   @default(false)
+  startedAt      DateTime  @default(now())
+  endedAt        DateTime?
+  createdAt      DateTime  @default(now())
+  correctCount   Int       @default(0)
+  incorrectCount Int       @default(0)
+  timeTaken      Int       @default(0)
+  test           Test      @relation(fields: [testId], references: [id], onDelete: Cascade)
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum Role {
+  STUDENT
+  ADMIN
 }
 
 enum ExamCategory {
@@ -97,39 +128,4 @@ enum TestType {
   MOCK_TEST
   PYQ
   SUBJECT_PRACTICE
-}
-
-model Question {
-  id            String   @id @default(cuid())
-  testId        String
-  test          Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
-  text          String
-  subject       String   @default("General") // New field for question subject
-  imageUrl      String?  // New field for diagrams
-  options       String[] // Array of strings for MCQ options
-  correctOption Int      // Index of the correct option (0-3)
-  explanation   String?
-  marks         Int      @default(1)
-  negativeMarks Float    @default(0.25)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model Attempt {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  testId    String
-  test      Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
-  score     Float
-  correctCount   Int     @default(0)
-  incorrectCount Int     @default(0)
-  timeTaken      Int     @default(0) // in seconds
-  answers   Json     // Stores user answers: { questionId: selectedOptionIndex }
-  completed Boolean  @default(false)
-  startedAt DateTime @default(now())
-  endedAt   DateTime?
-
-  createdAt DateTime @default(now())
 }

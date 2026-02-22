@@ -84,7 +84,7 @@ export default async function TestDetailPage({ params }: { params: Promise<{ id:
 
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button size="lg" className="h-16 px-10 rounded-2xl font-black text-xl shadow-2xl shadow-primary/30 flex-1" asChild>
-                    <Link href={`/tests/${test.id}/start`}>
+                    <Link href={`/tests/paper/${test.id}/start`}>
                       <Play className="mr-2 h-6 w-6 fill-current" /> Start Examination
                     </Link>
                   </Button>

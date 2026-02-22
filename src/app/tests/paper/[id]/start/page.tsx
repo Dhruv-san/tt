@@ -10,7 +10,7 @@ export default async function StartTestPage({ params }: { params: Promise<{ id: 
   const session = await getServerSession(authOptions);
   if (!session) {
     const { id } = await params;
-    redirect(`/login?callbackUrl=/tests/${id}/start`);
+    redirect(`/login?callbackUrl=/tests/paper/${id}/start`);
   }
 
   const { id } = await params;

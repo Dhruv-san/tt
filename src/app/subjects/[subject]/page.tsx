@@ -95,7 +95,7 @@ export default async function SubjectTestsPage({ params }: { params: Promise<{ s
 
                 <CardFooter className="px-10 pb-10">
                   <Button className="w-full h-14 rounded-2xl font-black text-lg shadow-lg shadow-primary/20 group-hover:translate-y-[-2px] transition-all" asChild>
-                    <Link href={`/tests/${test.id}`}>
+                    <Link href={`/tests/paper/${test.id}`}>
                       <Award className="mr-2 h-5 w-5" /> Start Practice
                     </Link>
                   </Button>

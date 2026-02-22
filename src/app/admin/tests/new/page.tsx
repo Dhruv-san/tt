@@ -133,6 +133,10 @@ export default function NewTestPage() {
             </SelectContent>
           </Select>
         </div>
+        <div className="space-y-2">
+          <Label htmlFor="year" className="font-bold">Exam Year (e.g., 2024)</Label>
+          <Input id="year" name="year" type="number" placeholder="2024" className="rounded-xl" />
+        </div>
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor="category" className="font-bold">Category</Label>
@@ -164,6 +168,10 @@ export default function NewTestPage() {
               </SelectContent>
             </Select>
           </div>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="year" className="font-bold">Exam Year (e.g., 2024)</Label>
+          <Input id="year" name="year" type="number" placeholder="2024" className="rounded-xl" />
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">

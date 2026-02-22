@@ -63,7 +63,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
       const durationUsed = test.duration * 60 - timeLeft;
       await submitAttempt(test.id, userId, answers, durationUsed);
       toast.success("Test submitted successfully!");
-      router.push("/tests/results");
+      router.push("/tests/paper/results");
     } catch (error) {
       toast.error("Failed to submit test");
       setIsSubmitting(false);

@@ -11,6 +11,7 @@ export async function createTest(formData: FormData) {
   const type = formData.get("type") as TestType;
   const duration = parseInt(formData.get("duration") as string);
   const totalMarks = parseInt(formData.get("totalMarks") as string);
+  const year = formData.get("year") ? parseInt(formData.get("year") as string) : null;
   const pdfUrl = formData.get("pdfUrl") as string;
   const subject = formData.get("subject") as string;
 
@@ -22,6 +23,7 @@ export async function createTest(formData: FormData) {
       type,
       duration,
       totalMarks,
+      year,
       pdfUrl: pdfUrl || null,
       subject: subject || null,
     },
@@ -29,6 +31,13 @@ export async function createTest(formData: FormData) {
 
   revalidatePath("/admin");
   return test;
+}
+
+export async function deleteTest(id: string) {
+  await db.test.delete({
+    where: { id }
+  });
+  revalidatePath("/admin");
 }
 
 export async function addQuestion(testId: string, formData: FormData) {
