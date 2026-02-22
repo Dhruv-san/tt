@@ -48,6 +48,15 @@ export const Navbar = () => {
         </Link>
 
         <div className="hidden lg:flex items-center space-x-4">
+          {session?.user && (session.user as any).role === "ADMIN" && (
+            <Link
+              href="/admin"
+              className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-primary bg-primary/5 hover:bg-primary/10 px-3 py-2 rounded-lg border border-primary/10 transition-all shadow-sm"
+            >
+              <LayoutDashboard className="h-4 w-4" />
+              Admin
+            </Link>
+          )}
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -79,6 +88,7 @@ export const Navbar = () => {
       {isMobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-[90] bg-white pt-24 px-6 pb-10 flex flex-col">
           <div className="flex flex-col space-y-4">
+            {session?.user && (session.user as any).role === "ADMIN" && (<Link href="/admin" className="p-4 bg-primary/10 text-primary rounded-xl font-bold flex items-center gap-2" onClick={() => setIsMobileMenuOpen(false)}><LayoutDashboard className="h-5 w-5" /> ADMIN PANEL</Link>)}
             <Link href="/tests" className="p-4 bg-slate-100 rounded-xl text-slate-800 font-bold" onClick={() => setIsMobileMenuOpen(false)}>TEST SERIES</Link>
             <Link href="/pyqs" className="p-4 bg-slate-100 rounded-xl text-slate-800 font-bold" onClick={() => setIsMobileMenuOpen(false)}>PREVIOUS YEARS</Link>
             <Link href="/leaderboard" className="p-4 bg-slate-100 rounded-xl text-slate-800 font-bold" onClick={() => setIsMobileMenuOpen(false)}>LEADERBOARD</Link>

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { QuestionForm } from "./question-form";
+import { DeleteQuestionButton } from "./delete-question-button";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
 import Link from "next/link";
@@ -86,7 +87,7 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
                 </TableCell>
                 <TableCell className="text-center font-black text-primary font-mono">{q.marks}</TableCell>
                 <TableCell className="text-right pr-8">
-                  <QuestionForm testId={test.id} initialData={q} />
+                  <div className="flex justify-end gap-2 items-center"><QuestionForm testId={test.id} initialData={q} /><DeleteQuestionButton questionId={q.id} testId={test.id} /></div>
                 </TableCell>
               </TableRow>
             ))}
