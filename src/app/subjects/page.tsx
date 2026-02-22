@@ -10,7 +10,12 @@ import {
   PolityIcon,
   EconomicsIcon,
   EnglishIcon,
-  ReasoningIcon
+  ReasoningIcon,
+  BusinessIcon,
+  ManagementIcon,
+  AccountingIcon,
+  CommunicationIcon,
+  LawIcon
 } from "@/components/icons";
 
 export default async function SubjectsPage() {
@@ -24,6 +29,19 @@ export default async function SubjectsPage() {
     { name: "Economics", desc: "Macro and micro economics", color: "from-amber-500 to-yellow-600", icon: EconomicsIcon },
     { name: "English", desc: "Grammar, vocabulary, and comprehension", color: "from-purple-500 to-violet-600", icon: EnglishIcon },
     { name: "Reasoning", desc: "Logical and analytical reasoning", color: "from-teal-500 to-emerald-600", icon: ReasoningIcon },
+
+    // New Subjects
+    { name: "E-commerce", desc: "Digital markets, online trading and platforms", color: "from-indigo-500 to-blue-700", icon: BusinessIcon },
+    { name: "Logistics", desc: "Supply chain management and distribution", color: "from-orange-400 to-amber-600", icon: BusinessIcon },
+    { name: "CRM", desc: "Customer relationship management strategies", color: "from-pink-500 to-purple-600", icon: ManagementIcon },
+    { name: "IR Management", desc: "Industrial relations and labor management", color: "from-slate-600 to-gray-800", icon: ManagementIcon },
+    { name: "Role Play", desc: "Simulations and behavioral role play", color: "from-violet-500 to-indigo-600", icon: GeneralIcon },
+    { name: "Org Behaviour", desc: "Study of human behavior in organizations", color: "from-cyan-600 to-teal-700", icon: ManagementIcon },
+    { name: "Managerial Econ", desc: "Economics for business decision making", color: "from-emerald-600 to-green-700", icon: EconomicsIcon },
+    { name: "Accounting", desc: "Cost and management accounting principles", color: "from-blue-700 to-indigo-800", icon: AccountingIcon },
+    { name: "Business Env", desc: "Social, political and legal business context", color: "from-rose-600 to-red-700", icon: BusinessIcon },
+    { name: "Constitution", desc: "Indian Constitution and legal framework", color: "from-amber-600 to-orange-700", icon: LawIcon },
+    { name: "Communication", desc: "Resume writing and corporate communication", color: "from-teal-500 to-emerald-600", icon: CommunicationIcon },
   ];
 
   return (

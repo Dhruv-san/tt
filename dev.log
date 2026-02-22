@@ -20,3 +20,14 @@
  ✓ Compiled /tests/[category] in 820ms (1322 modules)
  GET /tests/SSC 200 in 2326ms
  GET /api/auth/session 200 in 142ms
+ ✓ Compiled in 9.3s (1103 modules)
+ ✓ Compiled in 1935ms (483 modules)
+ ✓ Compiled in 683ms (483 modules)
+ ✓ Compiled in 243ms (483 modules)
+ ○ Compiling /subjects ...
+ ✓ Compiled /subjects in 1196ms (1097 modules)
+ GET /subjects 200 in 1789ms
+ GET /subjects 200 in 279ms
+ ○ Compiling /api/auth/[...nextauth] ...
+ ✓ Compiled /api/auth/[...nextauth] in 1601ms (860 modules)
+ GET /api/auth/session 200 in 2388ms

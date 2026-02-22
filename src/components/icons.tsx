@@ -113,3 +113,46 @@ export const ReasoningIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <line x1="12" y1="17" x2="12.01" y2="17" />
   </svg>
 );
+
+export const BusinessIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z" />
+    <path d="M9 22V12h6v10" />
+    <path d="M8 5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v4H8V5Z" />
+  </svg>
+);
+
+export const ManagementIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+  </svg>
+);
+
+export const AccountingIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <rect x="4" y="2" width="16" height="20" rx="2" ry="2" />
+    <line x1="8" y1="6" x2="16" y2="6" />
+    <line x1="8" y1="10" x2="16" y2="10" />
+    <line x1="8" y1="14" x2="16" y2="14" />
+    <line x1="8" y1="18" x2="16" y2="18" />
+  </svg>
+);
+
+export const CommunicationIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+  </svg>
+);
+
+export const LawIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="m6 3 3 1" />
+    <path d="m15 4 3-1" />
+    <path d="M12 3v13" />
+    <path d="M12 16a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6" />
+    <path d="M12 16a3 3 0 0 0 3 3h3a3 3 0 0 0 3-3V6" />
+  </svg>
+);
