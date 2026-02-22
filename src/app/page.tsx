@@ -27,7 +27,7 @@ export default async function HomePage() {
     <div className="flex flex-col min-h-screen container-dots">
       {/* Hero Section */}
       <section className="relative pt-24 pb-40 overflow-hidden gradient-bg">
-        <div className="absolute inset-0 logo-pattern opacity-10" />
+        <div className="absolute inset-0 logo-pattern opacity-20" />
         <div className="container mx-auto px-6 relative z-10">
           <div className="max-w-4xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-white shadow-xl text-primary text-[10px] font-black uppercase tracking-[0.3em] mb-12 border border-slate-100 animate-bounce">
@@ -38,7 +38,7 @@ export default async function HomePage() {
               India's <span className="text-primary italic">Best</span> <br />
               Exam Vault.
             </h1>
-            <p className="text-2xl text-slate-500 mb-16 max-w-2xl mx-auto font-semibold leading-relaxed">
+            <p className="text-2xl text-slate-600 mb-16 max-w-2xl mx-auto font-semibold leading-relaxed">
               Unlock your potential with ScoreVault. The most authentic mock test experience for UPSC, SSC, JEE and other national competitive exams.
             </p>
             <div className="flex flex-wrap justify-center gap-8 mb-24">
@@ -53,7 +53,7 @@ export default async function HomePage() {
             {/* Exam Logo Cloud */}
             <div className="space-y-8">
                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.5em]">Supported Examinations</p>
-               <div className="flex flex-wrap justify-center gap-12 opacity-30 grayscale hover:grayscale-0 transition-all duration-1000">
+               <div className="flex flex-wrap justify-center gap-12 opacity-70 transition-all duration-1000">
                   {FEATURED_EXAMS.map(id => {
                     const cat = EXAM_CATEGORIES[id as keyof typeof EXAM_CATEGORIES];
                     const Icon = cat.icon;
@@ -88,8 +88,8 @@ export default async function HomePage() {
             const Icon = cat.icon;
             return (
               <Link href={`/tests?category=${id}`} key={id} className="group">
-                <div className="h-full shadow-2xl group-hover:-translate-y-4 transition-all duration-700 overflow-hidden rounded-[3.5rem] bg-white relative flex flex-col">
-                  <div className="absolute inset-0 logo-pattern opacity-0 group-hover:opacity-10 transition-opacity" />
+                <div className="h-full shadow-2xl group-hover:-translate-y-4 transition-all duration-700 overflow-hidden rounded-[3.5rem] bg-white shadow-xl relative flex flex-col">
+                  <div className="absolute inset-0 logo-pattern opacity-0 group-hover:opacity-20 transition-opacity" />
                   <div className={`h-4 w-full bg-gradient-to-r ${cat.color}`} />
                   <div className="p-12 flex flex-col items-center text-center relative z-10 flex-1">
                     <div className={`w-24 h-24 rounded-[2.5rem] bg-gradient-to-br ${cat.color} flex items-center justify-center text-white mb-10 shadow-2xl rotate-6 group-hover:rotate-0 transition-all duration-700`}>
@@ -112,7 +112,7 @@ export default async function HomePage() {
       </section>
 
       {/* Feature Showcase */}
-      <section className="py-40 bg-white relative overflow-hidden border-y border-slate-50">
+      <section className="py-40 bg-white shadow-xl relative overflow-hidden border-y border-slate-50">
         <div className="absolute top-0 right-0 w-1/2 h-full logo-pattern opacity-5" />
         <div className="container mx-auto px-6 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-20">
@@ -145,20 +145,20 @@ export default async function HomePage() {
 
       {/* Footer Branding CTA */}
       <section className="relative py-40 overflow-hidden bg-slate-950">
-        <div className="absolute inset-0 logo-pattern opacity-10" />
+        <div className="absolute inset-0 logo-pattern opacity-20" />
         <div className="container mx-auto px-6 relative z-10 text-center">
           <div className="sv-logo-css mx-auto mb-12 scale-150 shadow-primary/50" />
           <h2 className="text-6xl md:text-8xl font-black mb-10 tracking-tighter text-white leading-none uppercase">
             Join the <span className="text-orange-500 italic">Winners.</span>
           </h2>
           <p className="text-slate-400 text-2xl font-bold mb-16 max-w-2xl mx-auto leading-relaxed">Join India's fastest growing student community for competitive exam prep.</p>
-          <Button size="lg" variant="secondary" className="h-20 px-16 text-2xl font-black rounded-[2rem] bg-white text-slate-900 hover:bg-slate-100 shadow-2xl active:scale-[0.95] transition-all" asChild>
+          <Button size="lg" variant="secondary" className="h-20 px-16 text-2xl font-black rounded-[2rem] bg-white shadow-xl text-slate-900 hover:bg-slate-100 shadow-2xl active:scale-[0.95] transition-all" asChild>
             <Link href="/register">Create Your Account</Link>
           </Button>
         </div>
       </section>
 
-      <footer className="py-20 border-t bg-white">
+      <footer className="py-20 border-t bg-white shadow-xl">
         <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-12">
           <div className="flex items-center gap-4 text-3xl font-black text-slate-800 tracking-tighter uppercase">
             <div className="sv-logo-css" />

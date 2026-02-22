@@ -48,24 +48,24 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.99 0 0);
-  --foreground: oklch(0.2 0.02 240);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 240);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 240);
-  --primary: oklch(0.55 0.2 250); /* Professional Blue */
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.96 0.01 250);
-  --secondary-foreground: oklch(0.2 0.05 250);
-  --muted: oklch(0.96 0.01 250);
-  --muted-foreground: oklch(0.4 0.02 250);
-  --accent: oklch(0.92 0.02 250);
-  --accent-foreground: oklch(0.2 0.05 250);
-  --destructive: oklch(0.6 0.2 25);
-  --border: oklch(0.9 0.01 250);
-  --input: oklch(0.9 0.01 250);
-  --ring: oklch(0.55 0.2 250);
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #2563eb; /* Stable Blue */
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #1e293b;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #f1f5f9;
+  --accent-foreground: #1e293b;
+  --destructive: #dc2626;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #2563eb;
 }
 
 @layer base {
@@ -78,12 +78,12 @@
 }
 
 .glass {
-  @apply bg-white/70 backdrop-blur-md border-b sticky top-0 z-50;
+  @apply bg-white/80 backdrop-blur-md border-b sticky top-0 z-50;
 }
 
 .gradient-bg {
-  background: radial-gradient(circle at top left, oklch(0.95 0.05 250), transparent),
-              radial-gradient(circle at bottom right, oklch(0.95 0.05 200), transparent);
+  background: radial-gradient(circle at top left, #dbeafe, transparent),
+              radial-gradient(circle at bottom right, #fef3c7, transparent);
 }
 
 @layer utilities {
@@ -94,23 +94,23 @@
     background: transparent;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: oklch(0.9 0.01 250);
+    background: #e2e8f0;
     border-radius: 10px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: oklch(0.8 0.01 250);
+    background: #cbd5e1;
   }
 }
 
 .logo-pattern {
-  background-image: radial-gradient(var(--primary) 0.5px, transparent 0.5px);
+  background-image: radial-gradient(#2563eb 0.5px, transparent 0.5px);
   background-size: 24px 24px;
   background-color: transparent;
-  opacity: 0.05;
+  opacity: 0.1;
 }
 
 .card-glossy {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.85));
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.5);
 }
@@ -119,12 +119,12 @@
   width: 40px;
   height: 40px;
   position: relative;
-  background: var(--primary);
+  background: #2563eb;
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 20px -5px var(--primary);
+  box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.5);
 }
 
 .sv-logo-css::after {
@@ -136,6 +136,6 @@
 }
 
 .container-dots {
-  background-image: radial-gradient(oklch(0.2 0.02 240 / 0.05) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
   background-size: 40px 40px;
 }
