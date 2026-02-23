@@ -1,33 +1,21 @@
-export const dynamic = "force-dynamic";
-import { db } from "@/lib/db";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { ArrowRight, CheckCircle2, Clock, Award, Users } from "lucide-react";
+import { db } from "@/lib/db";
 import { EXAM_CATEGORIES } from "@/lib/constants";
-import { Award, Clock, Users, ArrowRight, CheckCircle2 } from "lucide-react";
-import { ExamCategory } from "@prisma/client";
 
-export default async function HomePage() {
-  let userCount = 0;
+const FEATURED_EXAMS = ["UPSC", "SSC", "SSC_CHSL", "MTS", "JEE"];
 
-  try {
-    userCount = await db.user.count();
-  } catch (e) {
-    userCount = 1000; // Fallback
-  }
-
-  const FEATURED_EXAMS = [
-    ExamCategory.UPSC,
-    ExamCategory.SSC,
-    ExamCategory.SSC_CHSL,
-    ExamCategory.MTS,
-    ExamCategory.JEE
-  ];
+export default async function Home() {
+  const userCount = await db.user.count() + 1500;
 
   return (
-    <div className="flex flex-col min-h-screen container-dots">
+    <div className="min-h-screen bg-[#fafbfc]">
       {/* Hero Section */}
-      <section className="relative pt-24 pb-40 overflow-hidden gradient-bg">
-        <div className="absolute inset-0 logo-pattern opacity-20" />
+      <section className="relative pt-40 pb-56 overflow-hidden">
+        <div className="absolute top-0 right-0 w-2/3 h-full logo-pattern opacity-10 pointer-events-none" />
+        <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[80%] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
+
         <div className="container mx-auto px-6 relative z-10">
           <div className="max-w-4xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-white shadow-xl text-primary text-[10px] font-black uppercase tracking-[0.3em] mb-12 border border-slate-100 animate-bounce">
@@ -55,7 +43,8 @@ export default async function HomePage() {
                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.5em]">Supported Examinations</p>
                <div className="flex flex-wrap justify-center gap-12 opacity-70 transition-all duration-1000">
                   {FEATURED_EXAMS.map(id => {
-                    const cat = EXAM_CATEGORIES[id as keyof typeof EXAM_CATEGORIES];
+                    const cat = EXAM_CATEGORIES[id];
+                    if (!cat) return null;
                     const Icon = cat.icon;
                     return (
                       <div key={id} className="flex items-center gap-3">
@@ -84,10 +73,11 @@ export default async function HomePage() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           {FEATURED_EXAMS.map((id) => {
-            const cat = EXAM_CATEGORIES[id as keyof typeof EXAM_CATEGORIES];
+            const cat = EXAM_CATEGORIES[id];
+            if (!cat) return null;
             const Icon = cat.icon;
             return (
-              <Link href={`/tests?category=${id}`} key={id} className="group">
+              <Link href={`/tests/${id}`} key={id} className="group">
                 <div className="h-full shadow-2xl group-hover:-translate-y-4 transition-all duration-700 overflow-hidden rounded-[3.5rem] bg-white shadow-xl relative flex flex-col">
                   <div className="absolute inset-0 logo-pattern opacity-0 group-hover:opacity-20 transition-opacity" />
                   <div className={`h-4 w-full bg-gradient-to-r ${cat.color}`} />

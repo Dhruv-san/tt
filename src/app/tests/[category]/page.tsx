@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
 import { Clock, BookOpen, GraduationCap, ChevronLeft, Calendar } from "lucide-react";
-import { ExamCategory, TestType } from "@prisma/client";
+import { TestType } from "@prisma/client";
 import { ErrorState } from "@/components/error-state";
 import { notFound } from "next/navigation";
 
@@ -24,13 +24,13 @@ export default async function CategoryTestsPage({
     notFound();
   }
 
-  const cat = EXAM_CATEGORIES[category as keyof typeof EXAM_CATEGORIES];
+  const cat = EXAM_CATEGORIES[category];
   const Icon = cat.icon;
 
   let tests: any[] = [];
   try {
     const whereClause: any = {
-      category: category as ExamCategory,
+      category: category,
     };
 
     if (type) {

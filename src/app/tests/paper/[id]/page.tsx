@@ -28,7 +28,13 @@ export default async function TestDetailPage({ params }: { params: Promise<{ id:
 
   if (!test) notFound();
 
-  const cat = EXAM_CATEGORIES[test.category as keyof typeof EXAM_CATEGORIES];
+  const cat = EXAM_CATEGORIES[test.category] || {
+    name: test.category || test.subject,
+    color: "from-slate-600 to-slate-700",
+    icon: FileText,
+    accent: "text-slate-600",
+    bg: "bg-slate-50"
+  };
   const Icon = cat.icon;
 
   return (

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
-import { ChevronLeft, GraduationCap, Clock, Award } from "lucide-react";
+import { ChevronLeft, GraduationCap, Clock, Award, FileText } from "lucide-react";
 import { ErrorState } from "@/components/error-state";
 
 export default async function SubjectTestsPage({ params }: { params: Promise<{ subject: string }> }) {
@@ -53,7 +53,13 @@ export default async function SubjectTestsPage({ params }: { params: Promise<{ s
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {tests.map((test) => {
-            const cat = EXAM_CATEGORIES[test.category as keyof typeof EXAM_CATEGORIES];
+            const cat = EXAM_CATEGORIES[test.category] || {
+              name: test.category || test.subject,
+              color: "from-slate-600 to-slate-700",
+              icon: FileText,
+              accent: "text-slate-600",
+              bg: "bg-slate-50"
+            };
             const Icon = cat.icon;
             return (
               <Card key={test.id} className="group border-none shadow-xl rounded-[3rem] overflow-hidden hover:shadow-2xl transition-all duration-500 bg-white/80 backdrop-blur-sm">

@@ -2,12 +2,12 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { ExamCategory, TestType } from "@prisma/client";
+import { TestType } from "@prisma/client";
 
 export async function createTest(formData: FormData) {
   const title = formData.get("title") as string;
   const description = formData.get("description") as string;
-  const category = formData.get("category") as ExamCategory;
+  const category = formData.get("category") as string;
   const type = formData.get("type") as TestType;
   const duration = parseInt(formData.get("duration") as string);
   const totalMarks = parseInt(formData.get("totalMarks") as string);
@@ -30,6 +30,8 @@ export async function createTest(formData: FormData) {
   });
 
   revalidatePath("/admin");
+  revalidatePath("/tests");
+  revalidatePath("/pyqs");
   return test;
 }
 

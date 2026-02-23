@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { db } from "@/lib/db";
 import { Button } from "@/components/ui/button";
-import { Plus, BookOpen } from "lucide-react";
+import { Plus, BookOpen, Trophy } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
@@ -37,18 +37,23 @@ export default async function AdminPage() {
 
   return (
     <div className="container mx-auto py-10 px-4">
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-12">
         <div>
           <h1 className="text-4xl font-black tracking-tight text-slate-800 uppercase">Admin Dashboard</h1>
           <p className="text-muted-foreground font-medium uppercase tracking-widest text-[10px] mt-1">Manage your examination vault</p>
         </div>
-        <div className="flex gap-4">
-          <Button asChild variant="outline" className="rounded-xl font-bold border-2 border-slate-100 hover:bg-slate-50">
-            <Link href="/admin/subjects" className="flex items-center gap-2">
-              <BookOpen className="h-4 w-4" /> Manage Subjects
+        <div className="flex flex-wrap gap-3">
+          <Button asChild variant="outline" className="rounded-xl font-bold border-2 border-slate-100 hover:bg-slate-50 h-12">
+            <Link href="/admin/exams" className="flex items-center gap-2">
+              <Trophy className="h-4 w-4 text-orange-500" /> Manage Exams
             </Link>
           </Button>
-          <Button asChild className="rounded-xl font-bold shadow-lg shadow-primary/20">
+          <Button asChild variant="outline" className="rounded-xl font-bold border-2 border-slate-100 hover:bg-slate-50 h-12">
+            <Link href="/admin/subjects" className="flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-primary" /> Manage Subjects
+            </Link>
+          </Button>
+          <Button asChild className="rounded-xl font-bold shadow-lg shadow-primary/20 h-12 px-6">
             <Link href="/admin/tests/new">
               <Plus className="mr-2 h-4 w-4" /> Create New Test
             </Link>
@@ -56,12 +61,12 @@ export default async function AdminPage() {
         </div>
       </div>
 
-      <div className="border-none shadow-2xl rounded-[2rem] bg-white overflow-hidden">
+      <div className="border-none shadow-2xl rounded-[2.5rem] bg-white overflow-hidden">
         <Table>
           <TableHeader className="bg-slate-50">
             <TableRow className="border-none">
               <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 pl-8">Test Title</TableHead>
-              <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-center">Category</TableHead>
+              <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-center">Category/Subject</TableHead>
               <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-center">Type</TableHead>
               <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-center">Duration</TableHead>
               <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-right pr-8">Actions</TableHead>
@@ -69,7 +74,11 @@ export default async function AdminPage() {
           </TableHeader>
           <TableBody>
             {tests.map((test) => {
-              const cat = EXAM_CATEGORIES[test.category as keyof typeof EXAM_CATEGORIES];
+              const cat = EXAM_CATEGORIES[test.category] || {
+                name: test.category || test.subject,
+                accent: "text-slate-600",
+                bg: "bg-slate-50"
+              };
               return (
                 <TableRow key={test.id} className="border-slate-50 hover:bg-slate-50/50 transition-colors">
                   <TableCell className="font-bold text-slate-700 pl-8">{test.title}</TableCell>
@@ -100,7 +109,7 @@ export default async function AdminPage() {
                 <TableCell colSpan={5} className="text-center py-24">
                   <div className="flex flex-col items-center">
                      <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4">
-                        <Badge variant="outline" className="opacity-20 border-slate-300 h-8 w-8 rounded-lg" />
+                        <BookOpen className="opacity-20 text-slate-300 h-8 w-8" />
                      </div>
                      <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">No tests found</p>
                      <Button variant="link" asChild className="mt-2 font-bold"><Link href="/admin/tests/new">Create your first test</Link></Button>

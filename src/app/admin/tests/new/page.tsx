@@ -10,9 +10,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { FileUp, CheckCircle } from "lucide-react";
-import { ExamCategory } from "@prisma/client";
+import { FileUp, CheckCircle, GraduationCap } from "lucide-react";
 import { getSubjects } from "@/lib/actions/subject-actions";
+import { getExams } from "@/lib/actions/exam-actions";
 
 declare global {
   interface Window {
@@ -20,18 +20,20 @@ declare global {
   }
 }
 
+type TestType = "MOCK_TEST" | "PYQ" | "SUBJECT_PRACTICE" | "LIVE_TEST";
+
 export default function NewTestPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string>("");
-  const [subjects, setSubjects] = useState<string[]>(["General", "Mathematics", "Science", "History", "Geography", "Polity", "Economics", "English", "Reasoning"]);
+  const [testType, setTestType] = useState<TestType>("MOCK_TEST");
+
+  const [subjects, setSubjects] = useState<{name: string, id: string}[]>([]);
+  const [exams, setExams] = useState<{name: string, id: string, slug: string}[]>([]);
 
   useEffect(() => {
-    getSubjects().then(dbSubjects => {
-      if (dbSubjects.length > 0) {
-        setSubjects(dbSubjects.map(s => s.name));
-      }
-    });
+    getSubjects().then(setSubjects);
+    getExams().then(setExams);
   }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -56,107 +58,107 @@ export default function NewTestPage() {
 
   return (
     <div className="container mx-auto py-10 max-w-2xl px-4">
-      <h1 className="text-3xl font-bold mb-8 tracking-tight">Create New Test</h1>
-      <form onSubmit={handleSubmit} className="space-y-6 border p-8 rounded-[2rem] bg-white shadow-xl">
-        <div className="space-y-2">
-          <Label htmlFor="title" className="font-bold">Test Title</Label>
-          <Input id="title" name="title" placeholder="SSC CGL Mock Test 1" className="rounded-xl" required />
+      <div className="flex items-center gap-4 mb-8">
+        <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+          <GraduationCap className="h-6 w-6" />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="description" className="font-bold">Description</Label>
-          <Textarea id="description" name="description" placeholder="Full length mock test for SSC CGL" className="rounded-xl" />
+        <h1 className="text-4xl font-black tracking-tight text-slate-900">Create New Test</h1>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-8 bg-white p-10 rounded-[2.5rem] shadow-2xl shadow-slate-200 border border-slate-100">
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="title" className="text-sm font-bold text-slate-700 uppercase tracking-wider ml-1">Test Title</Label>
+            <Input id="title" name="title" placeholder="e.g., SSC CGL Full Length Mock 01" className="rounded-xl h-12 border-slate-200 focus:ring-primary" required />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="description" className="text-sm font-bold text-slate-700 uppercase tracking-wider ml-1">Description</Label>
+            <Textarea id="description" name="description" placeholder="Briefly describe what this test covers..." className="rounded-xl border-slate-200 focus:ring-primary min-h-[100px]" />
+          </div>
         </div>
 
-        <div className="space-y-2 p-6 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
-          <Label className="font-bold flex items-center gap-2 mb-2">
-            <FileUp className="h-4 w-4 text-primary" />
+        <div className="p-6 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 group hover:bg-slate-100 transition-colors">
+          <Label className="font-bold flex items-center gap-2 mb-3 text-slate-700">
+            <FileUp className="h-5 w-5 text-primary" />
             Full Test PDF (Optional)
           </Label>
-
           <div className="flex items-center gap-4">
             <Button
               type="button"
               variant="outline"
               onClick={handleUpload}
-              className="bg-white rounded-xl font-bold"
+              className="bg-white rounded-xl font-bold h-12 px-6 border-slate-200 hover:border-primary transition-all"
             >
-              {pdfUrl ? "Change PDF" : "Upload PDF"}
+              {pdfUrl ? "Change PDF File" : "Choose PDF File"}
             </Button>
             {pdfUrl && (
-              <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                <CheckCircle className="h-3 w-3" /> Ready
-              </span>
+              <div className="px-4 py-2 bg-emerald-50 text-emerald-600 rounded-lg text-xs font-bold flex items-center gap-2 animate-in fade-in slide-in-from-left-2">
+                <CheckCircle className="h-4 w-4" /> PDF READY FOR UPLOAD
+              </div>
             )}
           </div>
-
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">
-            Direct Cloud Upload
-          </p>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="subject" className="font-bold">Subject (For Practice Tests)</Label>
-          <Select name="subject" defaultValue={subjects[0]}>
-            <SelectTrigger className="rounded-xl">
-              <SelectValue placeholder="Select Subject" />
-            </SelectTrigger>
-            <SelectContent>
-              {subjects.map(s => (
-                <SelectItem key={s} value={s}>{s}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="year" className="font-bold">Exam Year (e.g., 2024)</Label>
-          <Input id="year" name="year" type="number" placeholder="2024" className="rounded-xl" />
-        </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-8 bg-slate-50/50 rounded-[2rem] border border-slate-100">
           <div className="space-y-2">
-            <Label htmlFor="category" className="font-bold">Category</Label>
-            <Select name="category" defaultValue="SSC">
-              <SelectTrigger className="rounded-xl">
-                <SelectValue placeholder="Select Category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ExamCategory.UPSC}>UPSC CSE</SelectItem>
-                <SelectItem value={ExamCategory.SSC}>SSC CGL</SelectItem>
-                <SelectItem value={ExamCategory.SSC_CHSL}>SSC CHSL</SelectItem>
-                <SelectItem value={ExamCategory.MTS}>SSC MTS</SelectItem>
-                <SelectItem value={ExamCategory.JEE}>JEE Mains</SelectItem>
-                <SelectItem value={ExamCategory.OTHERS}>Others</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="type" className="font-bold">Test Type</Label>
-            <Select name="type" defaultValue="MOCK_TEST">
-              <SelectTrigger className="rounded-xl">
+            <Label className="text-sm font-bold text-slate-700 uppercase tracking-wider ml-1">Test Type</Label>
+            <Select name="type" value={testType} onValueChange={(v) => setTestType(v as TestType)}>
+              <SelectTrigger className="rounded-xl h-12 bg-white border-slate-200">
                 <SelectValue placeholder="Select Type" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="LIVE_TEST">Live Test</SelectItem>
+              <SelectContent className="rounded-xl border-none shadow-2xl">
                 <SelectItem value="MOCK_TEST">Mock Test</SelectItem>
                 <SelectItem value="PYQ">Previous Year Paper</SelectItem>
                 <SelectItem value="SUBJECT_PRACTICE">Subject Practice</SelectItem>
+                <SelectItem value="LIVE_TEST">Live Test</SelectItem>
               </SelectContent>
             </Select>
           </div>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
+
           <div className="space-y-2">
-            <Label htmlFor="duration" className="font-bold">Duration (Minutes)</Label>
-            <Input id="duration" name="duration" type="number" defaultValue="60" className="rounded-xl" required />
+            <Label className="text-sm font-bold text-slate-700 uppercase tracking-wider ml-1">
+              {testType === "SUBJECT_PRACTICE" ? "Select Subject" : "Select Competitive Exam"}
+            </Label>
+            <Select name="category" required>
+              <SelectTrigger className="rounded-xl h-12 bg-white border-slate-200">
+                <SelectValue placeholder={`Choose ${testType === "SUBJECT_PRACTICE" ? "Subject" : "Exam"}`} />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl border-none shadow-2xl">
+                {testType === "SUBJECT_PRACTICE" ? (
+                  subjects.map(s => (
+                    <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>
+                  ))
+                ) : (
+                  exams.map(e => (
+                    <SelectItem key={e.id} value={e.slug}>{e.name}</SelectItem>
+                  ))
+                )}
+              </SelectContent>
+            </Select>
           </div>
+
+          {testType === "PYQ" && (
+            <div className="space-y-2 animate-in fade-in zoom-in-95">
+              <Label htmlFor="year" className="text-sm font-bold text-slate-700 uppercase tracking-wider ml-1">Exam Year</Label>
+              <Input id="year" name="year" type="number" placeholder="e.g., 2024" className="rounded-xl h-12 bg-white border-slate-200" required />
+            </div>
+          )}
+
           <div className="space-y-2">
-            <Label htmlFor="totalMarks" className="font-bold">Total Marks</Label>
-            <Input id="totalMarks" name="totalMarks" type="number" defaultValue="100" className="rounded-xl" required />
+            <Label htmlFor="duration" className="text-sm font-bold text-slate-700 uppercase tracking-wider ml-1">Duration (Mins)</Label>
+            <Input id="duration" name="duration" type="number" defaultValue="60" className="rounded-xl h-12 bg-white border-slate-200" required />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="totalMarks" className="text-sm font-bold text-slate-700 uppercase tracking-wider ml-1">Total Marks</Label>
+            <Input id="totalMarks" name="totalMarks" type="number" defaultValue="100" className="rounded-xl h-12 bg-white border-slate-200" required />
           </div>
         </div>
-        <div className="flex justify-end space-x-4 pt-4">
-          <Button type="button" variant="outline" onClick={() => router.back()} className="rounded-xl font-bold">Cancel</Button>
-          <Button type="submit" disabled={loading} className="rounded-xl font-bold px-8 shadow-lg shadow-primary/20">
-            {loading ? "Creating..." : "Create Test"}
+
+        <div className="flex justify-end gap-4 pt-4">
+          <Button type="button" variant="ghost" onClick={() => router.back()} className="rounded-xl font-bold h-12 px-6">Cancel</Button>
+          <Button type="submit" disabled={loading} className="rounded-xl font-bold h-12 px-10 shadow-xl shadow-primary/20">
+            {loading ? "Creating Vault..." : "Create Test Vault"}
           </Button>
         </div>
       </form>

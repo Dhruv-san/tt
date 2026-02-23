@@ -8,57 +8,104 @@
    - Environments: .env
 
  ✓ Starting...
- ✓ Ready in 3.9s
+ ✓ Ready in 2.1s
  ○ Compiling / ...
- ✓ Compiled / in 9.5s (1098 modules)
- GET / 200 in 11737ms
+ ✓ Compiled / in 7.3s (1098 modules)
+ GET / 200 in 8994ms
  ○ Compiling /login ...
- ✓ Compiled /login in 1968ms (997 modules)
- GET /login 200 in 2270ms
+ ✓ Compiled /login in 1403ms (1096 modules)
+ GET /login 200 in 1667ms
  ○ Compiling /api/auth/[...nextauth] ...
- ✓ Compiled /api/auth/[...nextauth] in 867ms (1255 modules)
- GET /api/auth/session 200 in 2889ms
- GET /api/auth/providers 200 in 35ms
- GET /api/auth/csrf 200 in 30ms
- POST /api/auth/callback/credentials 200 in 449ms
- GET /api/auth/session 200 in 17ms
- ✓ Compiled / in 362ms (841 modules)
- GET / 200 in 825ms
- GET / 200 in 242ms
- GET /login 200 in 174ms
- GET /api/auth/session 200 in 159ms
- GET /api/auth/providers 200 in 28ms
- GET /api/auth/csrf 200 in 12ms
- POST /api/auth/callback/credentials 200 in 315ms
- GET /api/auth/session 200 in 39ms
- GET / 200 in 159ms
- GET / 200 in 306ms
- ○ Compiling /admin/subjects ...
- ✓ Compiled /admin/subjects in 1914ms (1364 modules)
- GET /admin/subjects 200 in 2383ms
- GET /api/auth/session 200 in 86ms
- GET /login 200 in 112ms
- GET /api/auth/session 200 in 51ms
- GET /api/auth/providers 200 in 14ms
+ ✓ Compiled /api/auth/[...nextauth] in 937ms (1316 modules)
+ GET /api/auth/session 200 in 2040ms
+ GET /api/auth/providers 200 in 31ms
  GET /api/auth/csrf 200 in 16ms
- POST /api/auth/callback/credentials 200 in 364ms
- GET /api/auth/session 200 in 50ms
- GET / 200 in 141ms
- GET / 200 in 195ms
- GET /admin/subjects 200 in 136ms
- GET /api/auth/session 200 in 53ms
- GET /login 200 in 46ms
- GET /api/auth/session 200 in 42ms
- GET /api/auth/providers 200 in 27ms
- GET /api/auth/csrf 200 in 10ms
- POST /api/auth/callback/credentials 200 in 282ms
- GET /api/auth/session 200 in 47ms
- GET / 200 in 197ms
- GET / 200 in 229ms
- GET /admin/subjects 200 in 407ms
- GET /api/auth/session 200 in 51ms
- POST /admin/subjects 200 in 228ms
- ○ Compiling /subjects ...
- ✓ Compiled /subjects in 1312ms (1372 modules)
- GET /subjects 200 in 1665ms
- GET /api/auth/session 200 in 162ms
+ POST /api/auth/callback/credentials 200 in 232ms
+ GET /api/auth/session 200 in 12ms
+ GET / 200 in 157ms
+ GET / 200 in 179ms
+ ○ Compiling /admin ...
+ ✓ Compiled /admin in 1144ms (1460 modules)
+ GET /admin 200 in 1639ms
+ GET /api/auth/session 200 in 58ms
+ ○ Compiling /admin/exams ...
+ ✓ Compiled /admin/exams in 1017ms (1497 modules)
+ GET /admin/exams 200 in 1429ms
+ GET /api/auth/session 200 in 106ms
+ POST /admin/exams 200 in 184ms
+ ○ Compiling /admin/tests/new ...
+ ✓ Compiled /admin/tests/new in 3.6s (1525 modules)
+ GET /admin/tests/new 200 in 4028ms
+ GET /api/auth/session 200 in 108ms
+ POST /admin/tests/new 200 in 153ms
+ POST /admin/tests/new 200 in 77ms
+ GET /login 200 in 55ms
+ GET /api/auth/session 200 in 56ms
+ GET /api/auth/providers 200 in 26ms
+ GET /api/auth/csrf 200 in 12ms
+ POST /api/auth/callback/credentials 200 in 317ms
+ GET /api/auth/session 200 in 56ms
+ GET / 200 in 144ms
+ GET / 200 in 227ms
+ GET /admin 200 in 202ms
+ GET /api/auth/session 200 in 41ms
+ GET /admin/exams 200 in 189ms
+ GET /api/auth/session 200 in 21ms
+ ⨯ Error [PrismaClientKnownRequestError]:
+Invalid `prisma.exam.create()` invocation:
+
+
+Unique constraint failed on the fields: (`name`)
+    at async createExam (src/lib/actions/exam-actions.ts:17:2)
+  15 |   const slug = name.toLowerCase().replace(/\s+/g, "-");
+  16 |
+> 17 |   await db.exam.create({
+     |  ^
+  18 |     data: {
+  19 |       name,
+  20 |       description, {
+  code: 'P2002',
+  clientVersion: '6.2.1',
+  meta: [Object],
+  digest: '355984191'
+}
+ POST /admin/exams 500 in 924ms
+ GET /admin/tests/new 200 in 81ms
+ GET /api/auth/session 200 in 58ms
+ POST /admin/tests/new 200 in 66ms
+ POST /admin/tests/new 200 in 122ms
+ GET /login 200 in 34ms
+ GET /api/auth/session 200 in 40ms
+ GET /api/auth/providers 200 in 11ms
+ GET /api/auth/csrf 200 in 11ms
+ POST /api/auth/callback/credentials 200 in 271ms
+ GET /api/auth/session 200 in 29ms
+ GET / 200 in 125ms
+ GET / 200 in 127ms
+ GET /admin 200 in 180ms
+ GET /api/auth/session 200 in 49ms
+ GET /admin/exams 200 in 124ms
+ GET /api/auth/session 200 in 18ms
+ ⨯ Error [PrismaClientKnownRequestError]:
+Invalid `prisma.exam.create()` invocation:
+
+
+Unique constraint failed on the fields: (`name`)
+    at async createExam (src/lib/actions/exam-actions.ts:17:2)
+  15 |   const slug = name.toLowerCase().replace(/\s+/g, "-");
+  16 |
+> 17 |   await db.exam.create({
+     |  ^
+  18 |     data: {
+  19 |       name,
+  20 |       description, {
+  code: 'P2002',
+  clientVersion: '6.2.1',
+  meta: [Object],
+  digest: '355984191'
+}
+ POST /admin/exams 500 in 472ms
+ GET /admin/tests/new 200 in 502ms
+ GET /api/auth/session 200 in 55ms
+ POST /admin/tests/new 200 in 161ms
+ POST /admin/tests/new 200 in 54ms
