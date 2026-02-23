@@ -1,0 +1,64 @@
+
+> web@0.1.0 dev
+> next dev -p 3005
+
+   ▲ Next.js 15.1.7
+   - Local:        http://localhost:3005
+   - Network:      http://192.168.0.2:3005
+   - Environments: .env
+
+ ✓ Starting...
+ ✓ Ready in 3.9s
+ ○ Compiling / ...
+ ✓ Compiled / in 9.5s (1098 modules)
+ GET / 200 in 11737ms
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1968ms (997 modules)
+ GET /login 200 in 2270ms
+ ○ Compiling /api/auth/[...nextauth] ...
+ ✓ Compiled /api/auth/[...nextauth] in 867ms (1255 modules)
+ GET /api/auth/session 200 in 2889ms
+ GET /api/auth/providers 200 in 35ms
+ GET /api/auth/csrf 200 in 30ms
+ POST /api/auth/callback/credentials 200 in 449ms
+ GET /api/auth/session 200 in 17ms
+ ✓ Compiled / in 362ms (841 modules)
+ GET / 200 in 825ms
+ GET / 200 in 242ms
+ GET /login 200 in 174ms
+ GET /api/auth/session 200 in 159ms
+ GET /api/auth/providers 200 in 28ms
+ GET /api/auth/csrf 200 in 12ms
+ POST /api/auth/callback/credentials 200 in 315ms
+ GET /api/auth/session 200 in 39ms
+ GET / 200 in 159ms
+ GET / 200 in 306ms
+ ○ Compiling /admin/subjects ...
+ ✓ Compiled /admin/subjects in 1914ms (1364 modules)
+ GET /admin/subjects 200 in 2383ms
+ GET /api/auth/session 200 in 86ms
+ GET /login 200 in 112ms
+ GET /api/auth/session 200 in 51ms
+ GET /api/auth/providers 200 in 14ms
+ GET /api/auth/csrf 200 in 16ms
+ POST /api/auth/callback/credentials 200 in 364ms
+ GET /api/auth/session 200 in 50ms
+ GET / 200 in 141ms
+ GET / 200 in 195ms
+ GET /admin/subjects 200 in 136ms
+ GET /api/auth/session 200 in 53ms
+ GET /login 200 in 46ms
+ GET /api/auth/session 200 in 42ms
+ GET /api/auth/providers 200 in 27ms
+ GET /api/auth/csrf 200 in 10ms
+ POST /api/auth/callback/credentials 200 in 282ms
+ GET /api/auth/session 200 in 47ms
+ GET / 200 in 197ms
+ GET / 200 in 229ms
+ GET /admin/subjects 200 in 407ms
+ GET /api/auth/session 200 in 51ms
+ POST /admin/subjects 200 in 228ms
+ ○ Compiling /subjects ...
+ ✓ Compiled /subjects in 1312ms (1372 modules)
+ GET /subjects 200 in 1665ms
+ GET /api/auth/session 200 in 162ms
