@@ -115,26 +115,38 @@ export default function NewTestPage() {
             </Select>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2" key={testType}>
             <Label className="text-sm font-bold text-slate-700 uppercase tracking-wider ml-1">
               {testType === "SUBJECT_PRACTICE" ? "Select Subject" : "Select Competitive Exam"}
             </Label>
-            <Select name="category" required>
-              <SelectTrigger className="rounded-xl h-12 bg-white border-slate-200">
-                <SelectValue placeholder={`Choose ${testType === "SUBJECT_PRACTICE" ? "Subject" : "Exam"}`} />
-              </SelectTrigger>
-              <SelectContent className="rounded-xl border-none shadow-2xl">
-                {testType === "SUBJECT_PRACTICE" ? (
-                  subjects.map(s => (
-                    <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>
-                  ))
-                ) : (
-                  exams.map(e => (
+            {testType === "SUBJECT_PRACTICE" ? (
+              <>
+                <Select name="subject" required>
+                  <SelectTrigger className="rounded-xl h-12 bg-white border-slate-200">
+                    <SelectValue placeholder="Choose Subject" />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-xl border-none shadow-2xl">
+                    {subjects.map(s => (
+                      <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>
+                    ))}
+                    {subjects.length === 0 && <SelectItem value="General" disabled>No subjects found</SelectItem>}
+                  </SelectContent>
+                </Select>
+                <input type="hidden" name="category" value="SUBJECT" />
+              </>
+            ) : (
+              <Select name="category" required>
+                <SelectTrigger className="rounded-xl h-12 bg-white border-slate-200">
+                  <SelectValue placeholder="Choose Exam" />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl border-none shadow-2xl">
+                  {exams.map(e => (
                     <SelectItem key={e.id} value={e.slug}>{e.name}</SelectItem>
-                  ))
-                )}
-              </SelectContent>
-            </Select>
+                  ))}
+                  {exams.length === 0 && <SelectItem value="OTHERS" disabled>No exams found</SelectItem>}
+                </SelectContent>
+              </Select>
+            )}
           </div>
 
           {testType === "PYQ" && (

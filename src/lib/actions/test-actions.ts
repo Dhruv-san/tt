@@ -19,7 +19,7 @@ export async function createTest(formData: FormData) {
     data: {
       title,
       description,
-      category,
+      category: category || "OTHERS",
       type,
       duration,
       totalMarks,

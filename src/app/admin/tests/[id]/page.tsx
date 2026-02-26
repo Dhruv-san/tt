@@ -41,7 +41,11 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
 
   if (!test) notFound();
 
-  const cat = EXAM_CATEGORIES[test.category as keyof typeof EXAM_CATEGORIES];
+  const cat = EXAM_CATEGORIES[test.category as keyof typeof EXAM_CATEGORIES] || {
+    name: test.category === "SUBJECT" ? (test.subject || "Subject Practice") : test.category,
+    accent: "text-slate-600",
+    bg: "bg-slate-50"
+  };
 
   return (
     <div className="container mx-auto py-10 px-4">

@@ -1,16 +1,17 @@
+import { GraduationCap } from "lucide-react";
 export const dynamic = "force-dynamic";
 import Link from "next/link";
-import { ExamCategory } from "@prisma/client";
+
 import { ChevronRight, History } from "lucide-react";
 import { EXAM_CATEGORIES } from "@/lib/constants";
 
 export default function PYQsPage() {
   const categories = [
-    ExamCategory.UPSC,
-    ExamCategory.SSC,
-    ExamCategory.SSC_CHSL,
-    ExamCategory.MTS,
-    ExamCategory.JEE
+    "UPSC",
+    "SSC",
+    "SSC_CHSL",
+    "MTS",
+    "JEE"
   ];
 
   return (
@@ -29,7 +30,12 @@ export default function PYQsPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {categories.map((id) => {
-            const cat = EXAM_CATEGORIES[id as keyof typeof EXAM_CATEGORIES];
+            const cat = EXAM_CATEGORIES[id as keyof typeof EXAM_CATEGORIES] || {
+              name: id,
+              desc: "Previous year papers for " + id,
+              icon: GraduationCap,
+              color: "from-slate-400 to-slate-600"
+            };
             const Icon = cat.icon;
             return (
               <Link href={`/tests/${id}?type=PYQ`} key={id} className="group">

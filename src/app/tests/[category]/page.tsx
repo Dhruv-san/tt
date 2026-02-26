@@ -20,11 +20,22 @@ export default async function CategoryTestsPage({
   const { category } = await params;
   const { type } = await searchParams;
 
-  if (!Object.keys(EXAM_CATEGORIES).includes(category)) {
-    notFound();
+  // Check both hardcoded and dynamic exams
+  const isHardcoded = Object.keys(EXAM_CATEGORIES).includes(category);
+  let dynamicExam = null;
+  if (!isHardcoded) {
+    dynamicExam = await db.exam.findFirst({ where: { slug: category } });
+    if (!dynamicExam) notFound();
   }
 
-  const cat = EXAM_CATEGORIES[category];
+  const cat = isHardcoded ? EXAM_CATEGORIES[category] : {
+    name: dynamicExam.name,
+    desc: dynamicExam.description,
+    icon: GraduationCap,
+    bg: "bg-primary/10",
+    accent: "text-primary",
+    color: "from-primary to-blue-600"
+  };
   const Icon = cat.icon;
 
   let tests: any[] = [];
