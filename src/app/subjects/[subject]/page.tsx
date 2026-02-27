@@ -10,15 +10,15 @@ import { ErrorState } from "@/components/error-state";
 
 export default async function SubjectTestsPage({ params }: { params: Promise<{ subject: string }> }) {
   const { subject } = await params;
-  const decodedSubject = decodeURIComponent(subject);
+  const decodedSubject = decodeURIComponent(subject).trim();
 
   let tests: any[] = [];
   try {
     tests = await db.test.findMany({
       where: {
         OR: [
-          { subject: decodedSubject },
-          { category: decodedSubject }
+          { subject: { equals: decodedSubject, mode: 'insensitive' } },
+          { category: { equals: decodedSubject, mode: 'insensitive' } }
         ]
       },
       include: {
@@ -42,7 +42,7 @@ export default async function SubjectTestsPage({ params }: { params: Promise<{ s
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
           <div>
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-primary/10 text-primary font-black text-xs uppercase tracking-widest mb-4">
-              <GraduationCap className="h-4 w-4" />
+              < GraduationCap className="h-4 w-4" />
               Subject Specialization
             </div>
             <h1 className="text-5xl md:text-6xl font-black tracking-tighter text-slate-800 uppercase">{decodedSubject} Practice</h1>
@@ -116,7 +116,7 @@ export default async function SubjectTestsPage({ params }: { params: Promise<{ s
           {tests.length === 0 && (
             <div className="col-span-full py-32 text-center bg-white/40 backdrop-blur-sm rounded-[4rem] border-4 border-dashed border-white/60">
               <div className="w-20 h-20 bg-slate-100 rounded-3xl flex items-center justify-center mx-auto mb-6">
-                <GraduationCap className="h-10 w-10 text-slate-300" />
+                < GraduationCap className="h-10 w-10 text-slate-300" />
               </div>
               <h3 className="text-2xl font-black text-slate-800 mb-2">No Practice Sets Yet</h3>
               <p className="text-slate-500 font-medium mb-8 max-w-sm mx-auto">We are currently preparing specialized sets for {decodedSubject}. Check back soon!</p>

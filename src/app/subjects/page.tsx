@@ -29,7 +29,7 @@ const ICON_MAP: Record<string, any> = {
   "Economics": EconomicsIcon,
   "English": EnglishIcon,
   "Reasoning": ReasoningIcon,
-  "E-commerce": BusinessIcon,
+  "E-Commerce": BusinessIcon,
   "Logistics": BusinessIcon,
   "CRM": ManagementIcon,
   "IR Management": ManagementIcon,
@@ -79,10 +79,10 @@ export default async function SubjectsPage() {
     isDb: true
   }));
 
-  // Deduplicate: if DB has a subject with same name as default, DB version wins (though unlikely)
+  // Deduplicate case-insensitively
   const allSubjects = [...mappedDbSubjects];
   defaultSubjects.forEach(ds => {
-    if (!allSubjects.find(s => s.name === ds.name)) {
+    if (!allSubjects.find(s => s.name.toLowerCase() === ds.name.toLowerCase())) {
       allSubjects.push(ds);
     }
   });
@@ -106,7 +106,7 @@ export default async function SubjectsPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {allSubjects.map((s) => {
-            const Icon = ICON_MAP[s.name] || BookOpen;
+            const Icon = ICON_MAP[s.name] || ICON_MAP[s.name.replace("-", " ")] || BookOpen;
             const color = COLOR_MAP[s.name] || DEFAULT_COLOR;
             return (
               <Link href={`/subjects/${s.name}`} key={s.name} className="group">

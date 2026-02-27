@@ -12,7 +12,8 @@ import {
   History,
   Tags,
   Menu,
-  X
+  X,
+  LogIn
 } from "lucide-react";
 import { useState, useEffect } from "react";
 
@@ -69,12 +70,30 @@ export const Navbar = () => {
           ))}
         </div>
 
-        <div className="flex items-center space-x-4 relative z-[110]">
-          <Button className="font-black text-[10px] uppercase tracking-widest rounded-xl px-6" asChild>
-            <Link href={session ? "/dashboard" : "/register"}>
-              {session ? "Dashboard" : "Join Free"}
-            </Link>
-          </Button>
+        <div className="flex items-center space-x-2 relative z-[110]">
+          {!session ? (
+            <>
+              <Button variant="ghost" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4 hidden sm:flex" asChild>
+                <Link href="/login">
+                  <LogIn className="h-4 w-4 mr-2" /> Login
+                </Link>
+              </Button>
+              <Button className="font-black text-[10px] uppercase tracking-widest rounded-xl px-6" asChild>
+                <Link href="/register">Join Free</Link>
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="ghost" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4 hidden sm:flex" asChild>
+                <Link href="/dashboard">
+                  <LayoutDashboard className="h-4 w-4 mr-2" /> Dashboard
+                </Link>
+              </Button>
+              <Button variant="outline" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4 border-slate-200" onClick={() => signOut()}>
+                <LogOut className="h-4 w-4 sm:mr-2" /> <span className="hidden sm:inline">Logout</span>
+              </Button>
+            </>
+          )}
 
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -93,6 +112,11 @@ export const Navbar = () => {
             <Link href="/pyqs" className="p-4 bg-slate-100 rounded-xl text-slate-800 font-bold" onClick={() => setIsMobileMenuOpen(false)}>PREVIOUS YEARS</Link>
             <Link href="/leaderboard" className="p-4 bg-slate-100 rounded-xl text-slate-800 font-bold" onClick={() => setIsMobileMenuOpen(false)}>LEADERBOARD</Link>
             <Link href="/subjects" className="p-4 bg-slate-100 rounded-xl text-slate-800 font-bold" onClick={() => setIsMobileMenuOpen(false)}>SUBJECTS</Link>
+            {!session ? (
+              <Link href="/login" className="p-4 bg-primary text-white rounded-xl font-bold text-center" onClick={() => setIsMobileMenuOpen(false)}>LOGIN</Link>
+            ) : (
+              <button onClick={() => { signOut(); setIsMobileMenuOpen(false); }} className="p-4 bg-slate-800 text-white rounded-xl font-bold text-center">LOGOUT</button>
+            )}
           </div>
         </div>
       )}
