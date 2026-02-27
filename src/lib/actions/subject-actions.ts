@@ -15,8 +15,8 @@ export async function getSubjects() {
 }
 
 export async function createSubject(formData: FormData) {
-  const name = formData.get("name") as string;
-  const description = formData.get("description") as string;
+  const name = (formData.get("name") as string).trim();
+  const description = (formData.get("description") as string).trim();
   const icon = formData.get("icon") as string;
   const slug = name.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
 
@@ -30,7 +30,9 @@ export async function createSubject(formData: FormData) {
       },
     });
     revalidatePath("/admin/subjects");
+    revalidatePath("/admin/tests/new");
     revalidatePath("/subjects");
+    revalidatePath("/");
     return { success: true, subject };
   } catch (error) {
     console.error("Failed to create subject:", error);
@@ -44,7 +46,9 @@ export async function deleteSubject(id: string) {
       where: { id },
     });
     revalidatePath("/admin/subjects");
+    revalidatePath("/admin/tests/new");
     revalidatePath("/subjects");
+    revalidatePath("/");
     return { success: true };
   } catch (error) {
     console.error("Failed to delete subject:", error);

@@ -5,9 +5,27 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
 import { ArrowRight, GraduationCap } from "lucide-react";
-import { ExamCategory } from "@prisma/client";
+import { getExams } from "@/lib/actions/exam-actions";
 
-export default function TestsPage() {
+export default async function TestsPage() {
+  const dbExams = await getExams();
+
+  // Combine hardcoded and dynamic exams
+  const allExamMap: Record<string, any> = { ...EXAM_CATEGORIES };
+
+  dbExams.forEach(exam => {
+    if (!allExamMap[exam.slug]) {
+      allExamMap[exam.slug] = {
+        name: exam.name,
+        desc: exam.description || "National level competitive examination",
+        icon: GraduationCap,
+        bg: "bg-primary/10",
+        accent: "text-primary",
+        color: "from-primary to-blue-600"
+      };
+    }
+  });
+
   return (
     <div className="min-h-screen gradient-bg py-20 px-6">
       <div className="container mx-auto max-w-6xl">
@@ -24,7 +42,7 @@ export default function TestsPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {Object.entries(EXAM_CATEGORIES).map(([key, cat]) => {
+          {Object.entries(allExamMap).map(([key, cat]) => {
             const Icon = cat.icon;
             return (
               <Card key={key} className="group border-none shadow-xl rounded-[3rem] overflow-hidden hover:shadow-2xl transition-all duration-500 bg-white">

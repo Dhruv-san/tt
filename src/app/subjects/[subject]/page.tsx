@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 import { db } from "@/lib/db";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +16,10 @@ export default async function SubjectTestsPage({ params }: { params: Promise<{ s
   try {
     tests = await db.test.findMany({
       where: {
-        subject: decodedSubject,
+        OR: [
+          { subject: decodedSubject },
+          { category: decodedSubject }
+        ]
       },
       include: {
         _count: {

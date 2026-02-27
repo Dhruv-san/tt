@@ -32,14 +32,23 @@ export async function createTest(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath("/tests");
   revalidatePath("/pyqs");
+  revalidatePath(`/tests/${category}`);
+  if (subject) revalidatePath(`/subjects/${subject}`);
   return test;
 }
 
 export async function deleteTest(id: string) {
+  const test = await db.test.findUnique({ where: { id } });
   await db.test.delete({
     where: { id }
   });
   revalidatePath("/admin");
+  revalidatePath("/tests");
+  revalidatePath("/pyqs");
+  if (test) {
+    revalidatePath(`/tests/${test.category}`);
+    if (test.subject) revalidatePath(`/subjects/${test.subject}`);
+  }
 }
 
 export async function addQuestion(testId: string, formData: FormData) {
@@ -64,7 +73,14 @@ export async function addQuestion(testId: string, formData: FormData) {
     },
   });
 
+  const test = await db.test.findUnique({ where: { id: testId } });
+
   revalidatePath(`/admin/tests/${testId}`);
+  revalidatePath(`/tests/paper/${testId}`);
+  if (test) {
+    revalidatePath(`/tests/${test.category}`);
+    if (test.subject) revalidatePath(`/subjects/${test.subject}`);
+  }
 }
 
 export async function updateQuestion(questionId: string, testId: string, formData: FormData) {
@@ -89,14 +105,29 @@ export async function updateQuestion(questionId: string, testId: string, formDat
     },
   });
 
+  const test = await db.test.findUnique({ where: { id: testId } });
+
   revalidatePath(`/admin/tests/${testId}`);
+  revalidatePath(`/tests/paper/${testId}`);
+  if (test) {
+    revalidatePath(`/tests/${test.category}`);
+    if (test.subject) revalidatePath(`/subjects/${test.subject}`);
+  }
 }
 
 export async function deleteQuestion(questionId: string, testId: string) {
   await db.question.delete({
     where: { id: questionId }
   });
+
+  const test = await db.test.findUnique({ where: { id: testId } });
+
   revalidatePath(`/admin/tests/${testId}`);
+  revalidatePath(`/tests/paper/${testId}`);
+  if (test) {
+    revalidatePath(`/tests/${test.category}`);
+    if (test.subject) revalidatePath(`/subjects/${test.subject}`);
+  }
 }
 
 export async function submitAttempt(testId: string, userId: string, answers: Record<string, number>, durationUsed: number) {
@@ -147,6 +178,9 @@ export async function submitAttempt(testId: string, userId: string, answers: Rec
       },
     },
   });
+
+  revalidatePath("/leaderboard");
+  revalidatePath("/dashboard");
 
   return attempt;
 }

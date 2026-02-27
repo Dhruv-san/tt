@@ -107,17 +107,7 @@ export const QuestionForm = ({
           <DialogDescription>Fill in the details to save your question.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="subject" className="font-bold">Question Subject / Topic</Label>
-            <Select value={subject} onValueChange={setSubject}>
-              <SelectTrigger className="rounded-xl">
-                <SelectValue placeholder="Select Subject" />
-              </SelectTrigger>
-              <SelectContent>
-                {availableSubjects.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
+
 
           <div className="space-y-2">
             <Label htmlFor="text" className="font-bold">Question Text</Label>

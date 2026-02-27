@@ -10,8 +10,8 @@ export async function getExams() {
 }
 
 export async function createExam(formData: FormData) {
-  const name = formData.get("name") as string;
-  const description = formData.get("description") as string;
+  const name = (formData.get("name") as string).trim();
+  const description = (formData.get("description") as string).trim();
   const slug = name.toLowerCase().replace(/\s+/g, "-");
 
   await db.exam.create({
@@ -23,6 +23,9 @@ export async function createExam(formData: FormData) {
   });
 
   revalidatePath("/admin/exams");
+  revalidatePath("/admin/tests/new");
+  revalidatePath("/tests");
+  revalidatePath("/pyqs");
   revalidatePath("/");
 }
 
@@ -32,5 +35,8 @@ export async function deleteExam(id: string) {
   });
 
   revalidatePath("/admin/exams");
+  revalidatePath("/admin/tests/new");
+  revalidatePath("/tests");
+  revalidatePath("/pyqs");
   revalidatePath("/");
 }

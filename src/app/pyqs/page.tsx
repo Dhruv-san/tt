@@ -1,18 +1,15 @@
-import { GraduationCap } from "lucide-react";
 export const dynamic = "force-dynamic";
 import Link from "next/link";
-
-import { ChevronRight, History } from "lucide-react";
+import { ChevronRight, History, GraduationCap } from "lucide-react";
 import { EXAM_CATEGORIES } from "@/lib/constants";
+import { getExams } from "@/lib/actions/exam-actions";
 
-export default function PYQsPage() {
-  const categories = [
-    "UPSC",
-    "SSC",
-    "SSC_CHSL",
-    "MTS",
-    "JEE"
-  ];
+export default async function PYQsPage() {
+  const dbExams = await getExams();
+
+  // Combine hardcoded defaults with dynamic exams
+  const defaultKeys = ["UPSC", "SSC", "SSC_CHSL", "MTS", "JEE"];
+  const allExamSlugs = new Set([...defaultKeys, ...dbExams.map(e => e.slug)]);
 
   return (
     <div className="min-h-screen gradient-bg container-dots py-20 px-6">
@@ -29,9 +26,9 @@ export default function PYQsPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-          {categories.map((id) => {
+          {Array.from(allExamSlugs).map((id) => {
             const cat = EXAM_CATEGORIES[id as keyof typeof EXAM_CATEGORIES] || {
-              name: id,
+              name: dbExams.find(e => e.slug === id)?.name || id,
               desc: "Previous year papers for " + id,
               icon: GraduationCap,
               color: "from-slate-400 to-slate-600"
