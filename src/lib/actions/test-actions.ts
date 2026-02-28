@@ -130,6 +130,29 @@ export async function deleteQuestion(questionId: string, testId: string) {
   }
 }
 
+
+export async function bulkAddQuestions(testId: string, questions: any[]) {
+  await db.question.createMany({
+    data: questions.map(q => ({
+      testId,
+      text: q.text,
+      subject: q.subject || "General",
+      options: q.options,
+      correctOption: q.correctOption,
+      marks: q.marks,
+    })),
+  });
+
+  const test = await db.test.findUnique({ where: { id: testId } });
+
+  revalidatePath(`/admin/tests/${testId}`);
+  revalidatePath(`/tests/paper/${testId}`);
+  if (test) {
+    revalidatePath(`/tests/${test.category}`);
+    if (test.subject) revalidatePath(`/subjects/${test.subject}`);
+  }
+}
+
 export async function submitAttempt(testId: string, userId: string, answers: Record<string, number>, durationUsed: number) {
   const test = await db.test.findUnique({
     where: { id: testId },

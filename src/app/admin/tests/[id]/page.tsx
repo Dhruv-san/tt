@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { QuestionForm } from "./question-form";
 import { DeleteQuestionButton } from "./delete-question-button";
+import { BulkImportDialog } from "./bulk-import-dialog";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
 import Link from "next/link";
@@ -71,7 +72,10 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
           <h1 className="text-4xl font-black tracking-tight text-slate-800">{test.title}</h1>
           <p className="text-slate-400 font-medium mt-1">{test.duration} Minutes • {test.totalMarks} Total Marks</p>
         </div>
-        <QuestionForm testId={test.id} availableSubjects={availableSubjects} />
+        <div className="flex items-center gap-3">
+          <BulkImportDialog testId={test.id} />
+          <QuestionForm testId={test.id} availableSubjects={availableSubjects} />
+        </div>
       </div>
 
       <div className="border-none shadow-2xl rounded-[2rem] bg-white overflow-x-auto">
