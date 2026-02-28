@@ -13,7 +13,8 @@ import {
   Tags,
   Menu,
   X,
-  LogIn
+  LogIn,
+  UserPlus
 } from "lucide-react";
 import { useState, useEffect } from "react";
 
@@ -72,8 +73,8 @@ export const Navbar = () => {
 
         <div className="flex items-center space-x-2 relative z-[110]">
           {!session ? (
-            <>
-              <Button variant="ghost" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4 hidden sm:flex" asChild>
+            <div className="hidden sm:flex items-center space-x-2">
+              <Button variant="ghost" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4" asChild>
                 <Link href="/login">
                   <LogIn className="h-4 w-4 mr-2" /> Login
                 </Link>
@@ -81,18 +82,18 @@ export const Navbar = () => {
               <Button className="font-black text-[10px] uppercase tracking-widest rounded-xl px-6" asChild>
                 <Link href="/register">Join Free</Link>
               </Button>
-            </>
+            </div>
           ) : (
-            <>
-              <Button variant="ghost" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4 hidden sm:flex" asChild>
+            <div className="hidden sm:flex items-center space-x-2">
+              <Button variant="ghost" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4" asChild>
                 <Link href="/dashboard">
                   <LayoutDashboard className="h-4 w-4 mr-2" /> Dashboard
                 </Link>
               </Button>
               <Button variant="outline" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4 border-slate-200" onClick={() => signOut()}>
-                <LogOut className="h-4 w-4 sm:mr-2" /> <span className="hidden sm:inline">Logout</span>
+                <LogOut className="h-4 w-4 mr-2" /> Logout
               </Button>
-            </>
+            </div>
           )}
 
           <button
@@ -106,16 +107,46 @@ export const Navbar = () => {
 
       {isMobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-[90] bg-white pt-24 px-6 pb-10 flex flex-col">
-          <div className="flex flex-col space-y-4">
-            {session?.user && (session.user as any).role === "ADMIN" && (<Link href="/admin" className="p-4 bg-primary/10 text-primary rounded-xl font-bold flex items-center gap-2" onClick={() => setIsMobileMenuOpen(false)}><LayoutDashboard className="h-5 w-5" /> ADMIN PANEL</Link>)}
-            <Link href="/tests" className="p-4 bg-slate-100 rounded-xl text-slate-800 font-bold" onClick={() => setIsMobileMenuOpen(false)}>TEST SERIES</Link>
-            <Link href="/pyqs" className="p-4 bg-slate-100 rounded-xl text-slate-800 font-bold" onClick={() => setIsMobileMenuOpen(false)}>PREVIOUS YEARS</Link>
-            <Link href="/leaderboard" className="p-4 bg-slate-100 rounded-xl text-slate-800 font-bold" onClick={() => setIsMobileMenuOpen(false)}>LEADERBOARD</Link>
-            <Link href="/subjects" className="p-4 bg-slate-100 rounded-xl text-slate-800 font-bold" onClick={() => setIsMobileMenuOpen(false)}>SUBJECTS</Link>
-            {!session ? (
-              <Link href="/login" className="p-4 bg-primary text-white rounded-xl font-bold text-center" onClick={() => setIsMobileMenuOpen(false)}>LOGIN</Link>
+          <div className="flex flex-col space-y-4 flex-1 overflow-y-auto pb-10">
+            {session?.user && (session.user as any).role === "ADMIN" && (
+              <Link href="/admin" className="p-4 bg-primary/10 text-primary rounded-xl font-bold flex items-center gap-2" onClick={() => setIsMobileMenuOpen(false)}>
+                <LayoutDashboard className="h-5 w-5" /> ADMIN PANEL
+              </Link>
+            )}
+
+            <div className="grid grid-cols-2 gap-4">
+              <Link href="/tests" className="p-4 bg-slate-50 rounded-xl text-slate-800 font-bold flex flex-col gap-2" onClick={() => setIsMobileMenuOpen(false)}>
+                <BookOpen className="h-5 w-5 text-primary" /> TEST SERIES
+              </Link>
+              <Link href="/pyqs" className="p-4 bg-slate-50 rounded-xl text-slate-800 font-bold flex flex-col gap-2" onClick={() => setIsMobileMenuOpen(false)}>
+                <History className="h-5 w-5 text-orange-500" /> PYQs
+              </Link>
+              <Link href="/leaderboard" className="p-4 bg-slate-50 rounded-xl text-slate-800 font-bold flex flex-col gap-2" onClick={() => setIsMobileMenuOpen(false)}>
+                <Trophy className="h-5 w-5 text-yellow-500" /> RANKINGS
+              </Link>
+              <Link href="/subjects" className="p-4 bg-slate-50 rounded-xl text-slate-800 font-bold flex flex-col gap-2" onClick={() => setIsMobileMenuOpen(false)}>
+                <Tags className="h-5 w-5 text-blue-500" /> SUBJECTS
+              </Link>
+            </div>
+
+            {session ? (
+              <Link href="/dashboard" className="p-4 bg-slate-100 rounded-xl text-slate-800 font-bold flex items-center gap-2" onClick={() => setIsMobileMenuOpen(false)}>
+                <LayoutDashboard className="h-5 w-5 text-primary" /> MY DASHBOARD
+              </Link>
             ) : (
-              <button onClick={() => { signOut(); setIsMobileMenuOpen(false); }} className="p-4 bg-slate-800 text-white rounded-xl font-bold text-center">LOGOUT</button>
+              <Link href="/register" className="p-4 bg-primary text-white rounded-xl font-bold flex items-center justify-center gap-2" onClick={() => setIsMobileMenuOpen(false)}>
+                <UserPlus className="h-5 w-5" /> JOIN FREE
+              </Link>
+            )}
+
+            {!session ? (
+              <Link href="/login" className="p-4 border-2 border-slate-100 rounded-xl text-slate-800 font-bold flex items-center justify-center gap-2" onClick={() => setIsMobileMenuOpen(false)}>
+                <LogIn className="h-5 w-5" /> LOGIN
+              </Link>
+            ) : (
+              <button onClick={() => { signOut(); setIsMobileMenuOpen(false); }} className="p-4 bg-slate-800 text-white rounded-xl font-bold flex items-center justify-center gap-2">
+                <LogOut className="h-5 w-5" /> LOGOUT
+              </button>
             )}
           </div>
         </div>

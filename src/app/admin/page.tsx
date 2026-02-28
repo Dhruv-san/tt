@@ -61,64 +61,66 @@ export default async function AdminPage() {
         </div>
       </div>
 
-      <div className="border-none shadow-2xl rounded-[2.5rem] bg-white overflow-hidden">
-        <Table>
-          <TableHeader className="bg-slate-50">
-            <TableRow className="border-none">
-              <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 pl-8">Test Title</TableHead>
-              <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-center">Category/Subject</TableHead>
-              <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-center">Type</TableHead>
-              <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-center">Duration</TableHead>
-              <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-right pr-8">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {tests.map((test) => {
-              const cat = EXAM_CATEGORIES[test.category] || {
-                name: test.category || test.subject,
-                accent: "text-slate-600",
-                bg: "bg-slate-50"
-              };
-              return (
-                <TableRow key={test.id} className="border-slate-50 hover:bg-slate-50/50 transition-colors">
-                  <TableCell className="font-bold text-slate-700 pl-8">{test.title}</TableCell>
-                  <TableCell className="text-center">
-                     <Badge variant="outline" className={`font-bold ${cat.accent} ${cat.bg} border-none px-3 py-1`}>
-                       {cat.name}
-                     </Badge>
-                  </TableCell>
-                  <TableCell className="text-center">
-                     <Badge className={`font-bold ${test.type === "PYQ" ? "bg-orange-100 text-orange-700 hover:bg-orange-100" : "bg-blue-100 text-blue-700 hover:bg-blue-100"} border-none px-3 py-1`}>
-                       {test.type.replace("_", " ")}
-                     </Badge>
-                  </TableCell>
-                  <TableCell className="text-center font-medium text-slate-500">{test.duration} mins</TableCell>
-                  <TableCell className="text-right pr-8">
-                    <div className="flex justify-end gap-2 items-center">
-                      <Button variant="ghost" size="sm" asChild className="rounded-lg font-bold text-primary hover:bg-primary/5">
-                        <Link href={`/admin/tests/${test.id}`}>Manage</Link>
-                      </Button>
-                      <DeleteTestButton testId={test.id} />
+      <div className="border-none shadow-2xl rounded-[2.5rem] bg-white overflow-x-auto">
+        <div className="min-w-[800px]">
+          <Table>
+            <TableHeader className="bg-slate-50">
+              <TableRow className="border-none">
+                <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 pl-8">Test Title</TableHead>
+                <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-center">Category/Subject</TableHead>
+                <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-center">Type</TableHead>
+                <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-center">Duration</TableHead>
+                <TableHead className="font-black text-xs uppercase tracking-widest text-slate-400 py-6 text-right pr-8">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {tests.map((test) => {
+                const cat = EXAM_CATEGORIES[test.category] || {
+                  name: test.category || test.subject,
+                  accent: "text-slate-600",
+                  bg: "bg-slate-50"
+                };
+                return (
+                  <TableRow key={test.id} className="border-slate-50 hover:bg-slate-50/50 transition-colors">
+                    <TableCell className="font-bold text-slate-700 pl-8">{test.title}</TableCell>
+                    <TableCell className="text-center">
+                       <Badge variant="outline" className={`font-bold ${cat.accent} ${cat.bg} border-none px-3 py-1`}>
+                         {cat.name}
+                       </Badge>
+                    </TableCell>
+                    <TableCell className="text-center">
+                       <Badge className={`font-bold ${test.type === "PYQ" ? "bg-orange-100 text-orange-700 hover:bg-orange-100" : "bg-blue-100 text-blue-700 hover:bg-blue-100"} border-none px-3 py-1`}>
+                         {test.type.replace("_", " ")}
+                       </Badge>
+                    </TableCell>
+                    <TableCell className="text-center font-medium text-slate-500">{test.duration} mins</TableCell>
+                    <TableCell className="text-right pr-8">
+                      <div className="flex justify-end gap-2 items-center">
+                        <Button variant="ghost" size="sm" asChild className="rounded-lg font-bold text-primary hover:bg-primary/5">
+                          <Link href={`/admin/tests/${test.id}`}>Manage</Link>
+                        </Button>
+                        <DeleteTestButton testId={test.id} />
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+              {tests.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center py-24">
+                    <div className="flex flex-col items-center">
+                       <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4">
+                          <BookOpen className="opacity-20 text-slate-300 h-8 w-8" />
+                       </div>
+                       <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">No tests found</p>
+                       <Button variant="link" asChild className="mt-2 font-bold"><Link href="/admin/tests/new">Create your first test</Link></Button>
                     </div>
                   </TableCell>
                 </TableRow>
-              );
-            })}
-            {tests.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center py-24">
-                  <div className="flex flex-col items-center">
-                     <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4">
-                        <BookOpen className="opacity-20 text-slate-300 h-8 w-8" />
-                     </div>
-                     <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">No tests found</p>
-                     <Button variant="link" asChild className="mt-2 font-bold"><Link href="/admin/tests/new">Create your first test</Link></Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
     </div>
   );
