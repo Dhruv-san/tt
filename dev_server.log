@@ -16,3 +16,41 @@
  ○ Compiling /api/auth/[...nextauth] ...
  ✓ Compiled /api/auth/[...nextauth] in 4.1s (1304 modules)
  GET /api/auth/session 200 in 4620ms
+ ✓ Compiled in 6.3s (485 modules)
+ ✓ Compiled in 1020ms (485 modules)
+ ○ Compiling /tests ...
+ ✓ Compiled /tests in 6.7s (1085 modules)
+ GET /tests 200 in 10582ms
+ ○ Compiling / ...
+ ✓ Compiled / in 904ms (600 modules)
+ GET / 200 in 2180ms
+ ○ Compiling /api/auth/[...nextauth] ...
+ ✓ Compiled /api/auth/[...nextauth] in 3.3s (1328 modules)
+ GET /api/auth/session 200 in 3926ms
+ GET /subjects 200 in 4372ms
+ ○ Compiling /_not-found ...
+ ✓ Compiled /_not-found in 858ms (955 modules)
+ GET /api/exams 404 in 1196ms
+ GET /api/subjects 404 in 29ms
+ ✓ Compiled in 768ms (472 modules)
+ ○ Compiling /verify-test ...
+ ✓ Compiled /verify-test in 3.7s (1155 modules)
+ GET /verify-test 200 in 4673ms
+ ✓ Compiled /api/auth/[...nextauth] in 306ms (908 modules)
+ GET /api/auth/session 200 in 643ms
+ ✓ Compiled in 752ms (520 modules)
+ ○ Compiling /verify-test ...
+ ✓ Compiled /verify-test in 593ms (649 modules)
+ GET /verify-test 200 in 1032ms
+ ✓ Compiled /api/auth/[...nextauth] in 288ms (908 modules)
+ GET /api/auth/session 200 in 863ms
+ ✓ Compiled in 1756ms (1169 modules)
+ GET /verify-test 200 in 655ms
+ ○ Compiling /api/auth/[...nextauth] ...
+ ✓ Compiled /api/auth/[...nextauth] in 898ms (908 modules)
+ GET /api/auth/session 200 in 1501ms
+ ✓ Compiled in 1207ms (1169 modules)
+ GET /verify-test 200 in 238ms
+ ✓ Compiled /api/auth/[...nextauth] in 305ms (908 modules)
+ GET /api/auth/session 200 in 498ms
+ ✓ Compiled in 714ms (472 modules)

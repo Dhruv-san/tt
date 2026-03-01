@@ -90,10 +90,10 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
   };
 
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-slate-50">
+    <div className="flex flex-col md:flex-row h-screen bg-slate-50 relative overflow-hidden">
       {/* Main Examination Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-20 bg-white border-b flex items-center justify-between px-4 md:px-8 shrink-0 z-40">
+        <header className="h-20 bg-white border-b flex items-center justify-between px-4 md:px-8 shrink-0 z-30">
           <div className="flex items-center gap-4">
              <div className="px-3 py-1 rounded bg-blue-50 border border-blue-100 text-blue-700 font-bold text-sm">
                {test.category}
@@ -108,8 +108,14 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
                 {formatTime(timeLeft)}
               </span>
             </div>
-            <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsPaletteOpen(!isPaletteOpen)}>
-              {isPaletteOpen ? <X /> : <Menu />}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden w-10 h-10 rounded-xl"
+              onClick={() => setIsPaletteOpen(!isPaletteOpen)}
+              data-testid="palette-toggle"
+            >
+              {isPaletteOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </Button>
           </div>
         </header>
@@ -220,16 +226,35 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
         </main>
       </div>
 
+      {/* Mobile Palette Backdrop */}
+      {isPaletteOpen && (
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] md:hidden transition-all duration-300"
+          onClick={() => setIsPaletteOpen(false)}
+          data-testid="palette-backdrop"
+        />
+      )}
+
       {/* Sidebar Palette - Overlay on mobile */}
-      <aside className={`fixed inset-0 z-50 md:relative md:flex md:w-96 bg-white border-l shadow-2xl transition-transform duration-300 transform ${isPaletteOpen ? "translate-x-0" : "translate-x-full md:translate-x-0"} flex flex-col`}>
+      <aside
+        className={`fixed inset-y-0 right-0 w-[85%] max-w-[400px] z-[160] md:relative md:flex md:w-96 bg-white border-l shadow-2xl transition-transform duration-300 ease-in-out transform ${
+          isPaletteOpen ? "translate-x-0" : "translate-x-full md:translate-x-0"
+        } flex flex-col`}
+      >
         <div className="p-6 md:p-8 flex-1 flex flex-col overflow-hidden">
           <div className="mb-6 md:mb-10 flex items-center justify-between">
             <div>
               <h3 className="text-xl md:text-2xl font-black text-slate-800 tracking-tighter mb-2 uppercase">Palette</h3>
               <div className="h-1 w-12 bg-primary rounded-full" />
             </div>
-            <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsPaletteOpen(false)}>
-              <X />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200"
+              onClick={() => setIsPaletteOpen(false)}
+              data-testid="palette-close-button"
+            >
+              <X className="h-6 w-6" />
             </Button>
           </div>
 
