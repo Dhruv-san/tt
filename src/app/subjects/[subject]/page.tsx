@@ -9,16 +9,25 @@ import { ChevronLeft, GraduationCap, Clock, Award, FileText } from "lucide-react
 import { ErrorState } from "@/components/error-state";
 
 export default async function SubjectTestsPage({ params }: { params: Promise<{ subject: string }> }) {
-  const { subject } = await params;
-  const decodedSubject = decodeURIComponent(subject).trim();
+  const { subject: slug } = await params;
+  const decodedSlug = decodeURIComponent(slug).trim();
+
+  // Try to find the actual subject by slug first to get the display name
+  const subjectRecord = await db.subject.findUnique({
+    where: { slug: decodedSlug }
+  });
+
+  const displayName = subjectRecord?.name || decodedSlug;
 
   let tests: any[] = [];
   try {
     tests = await db.test.findMany({
       where: {
         OR: [
-          { subject: { equals: decodedSubject, mode: 'insensitive' } },
-          { category: { equals: decodedSubject, mode: 'insensitive' } }
+          { subject: { equals: displayName, mode: 'insensitive' } },
+          { category: { equals: displayName, mode: 'insensitive' } },
+          { subject: { equals: decodedSlug, mode: 'insensitive' } },
+          { category: { equals: decodedSlug, mode: 'insensitive' } }
         ]
       },
       include: {
@@ -45,8 +54,8 @@ export default async function SubjectTestsPage({ params }: { params: Promise<{ s
               < GraduationCap className="h-4 w-4" />
               Subject Specialization
             </div>
-            <h1 className="text-5xl md:text-6xl font-black tracking-tighter text-slate-800 uppercase">{decodedSubject} Practice</h1>
-            <p className="text-slate-500 font-medium mt-2 text-lg">Master {decodedSubject} with these targeted practice sets.</p>
+            <h1 className="text-5xl md:text-6xl font-black tracking-tighter text-slate-800 uppercase">{displayName} Practice</h1>
+            <p className="text-slate-500 font-medium mt-2 text-lg">Master {displayName} with these targeted practice sets.</p>
           </div>
           <div className="bg-white/50 backdrop-blur-md px-6 py-4 rounded-[2rem] border border-white/50 shadow-xl">
              <span className="text-3xl font-black text-primary">{tests.length}</span>
@@ -119,7 +128,7 @@ export default async function SubjectTestsPage({ params }: { params: Promise<{ s
                 < GraduationCap className="h-10 w-10 text-slate-300" />
               </div>
               <h3 className="text-2xl font-black text-slate-800 mb-2">No Practice Sets Yet</h3>
-              <p className="text-slate-500 font-medium mb-8 max-w-sm mx-auto">We are currently preparing specialized sets for {decodedSubject}. Check back soon!</p>
+              <p className="text-slate-500 font-medium mb-8 max-w-sm mx-auto">We are currently preparing specialized sets for {displayName}. Check back soon!</p>
               <Button variant="outline" asChild className="rounded-2xl font-bold px-8">
                 <Link href="/subjects">Explore Other Subjects</Link>
               </Button>

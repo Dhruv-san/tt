@@ -54,3 +54,43 @@
  ✓ Compiled /api/auth/[...nextauth] in 305ms (908 modules)
  GET /api/auth/session 200 in 498ms
  ✓ Compiled in 714ms (472 modules)
+ ✓ Compiled in 7.4s (486 modules)
+ ✓ Compiled in 831ms (486 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 4.5s (989 modules)
+ GET /login 200 in 5127ms
+ ✓ Compiled /api/auth/[...nextauth] in 396ms (782 modules)
+ GET /api/auth/session 200 in 976ms
+ GET /login 200 in 277ms
+ GET /api/auth/session 200 in 41ms
+ GET /api/auth/providers 200 in 27ms
+ GET /api/auth/csrf 200 in 17ms
+ POST /api/auth/callback/credentials 200 in 936ms
+ GET /api/auth/session 200 in 35ms
+ ○ Compiling / ...
+ ✓ Compiled /admin/tests/new in 1360ms (843 modules)
+ ✓ Compiled in 1658ms (493 modules)
+ GET / 200 in 3991ms
+ GET /admin/tests/new 200 in 3045ms
+ GET /api/auth/session 200 in 163ms
+ POST /admin/tests/new 200 in 220ms
+ POST /admin/tests/new 200 in 79ms
+ ✓ Compiled in 471ms (507 modules)
+ ○ Compiling /subjects ...
+ ✓ Compiled /subjects in 761ms (698 modules)
+ GET /subjects 200 in 1883ms
+ ✓ Compiled /api/auth/[...nextauth] in 237ms (931 modules)
+ GET /api/auth/session 200 in 531ms
+ GET /login 200 in 199ms
+ GET /api/auth/session 200 in 34ms
+ GET /api/auth/providers 200 in 19ms
+ GET /api/auth/csrf 200 in 9ms
+ POST /api/auth/callback/credentials 200 in 217ms
+ GET /api/auth/session 200 in 13ms
+ ✓ Compiled / in 283ms (985 modules)
+ GET / 200 in 530ms
+ GET / 200 in 196ms
+ ○ Compiling /admin/subjects ...
+ ✓ Compiled /admin/subjects in 1142ms (1504 modules)
+ GET /admin/subjects 200 in 1500ms
+ GET /api/auth/session 200 in 78ms
