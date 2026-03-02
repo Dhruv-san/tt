@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { QuestionForm } from "./question-form";
 import { DeleteQuestionButton } from "./delete-question-button";
 import { BulkImportDialog } from "./bulk-import-dialog";
+import { EditTestDialog } from "./edit-test-dialog";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
 import Link from "next/link";
@@ -50,9 +51,12 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="container mx-auto py-10 px-4">
-      <Button variant="ghost" asChild className="mb-6 -ml-4 text-slate-400 font-bold hover:text-primary">
-        <Link href="/admin"><ChevronLeft className="mr-2 h-4 w-4" /> Back to Dashboard</Link>
-      </Button>
+      <div className="flex items-center justify-between mb-6">
+        <Button variant="ghost" asChild className="-ml-4 text-slate-400 font-bold hover:text-primary">
+          <Link href="/admin"><ChevronLeft className="mr-2 h-4 w-4" /> Back to Dashboard</Link>
+        </Button>
+        <EditTestDialog test={test} />
+      </div>
 
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-6">
         <div>

@@ -207,3 +207,38 @@ export async function submitAttempt(testId: string, userId: string, answers: Rec
 
   return attempt;
 }
+
+export async function updateTest(testId: string, formData: FormData) {
+  const title = formData.get("title") as string;
+  const description = formData.get("description") as string;
+  const category = formData.get("category") as string;
+  const type = formData.get("type") as TestType;
+  const duration = parseInt(formData.get("duration") as string);
+  const totalMarks = parseInt(formData.get("totalMarks") as string);
+  const year = formData.get("year") ? parseInt(formData.get("year") as string) : null;
+  const pdfUrl = formData.get("pdfUrl") as string;
+  const subject = formData.get("subject") as string;
+
+  const test = await db.test.update({
+    where: { id: testId },
+    data: {
+      title,
+      description,
+      category: category || "OTHERS",
+      type,
+      duration,
+      totalMarks,
+      year,
+      pdfUrl: pdfUrl || null,
+      subject: subject || null,
+    },
+  });
+
+  revalidatePath("/admin");
+  revalidatePath(`/admin/tests/${testId}`);
+  revalidatePath("/tests");
+  revalidatePath("/pyqs");
+  revalidatePath(`/tests/${category}`);
+  if (subject) revalidatePath(`/subjects/${subject}`);
+  return test;
+}
