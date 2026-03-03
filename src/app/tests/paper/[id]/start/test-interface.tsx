@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardFooter } from "@/components/ui/card";
@@ -20,25 +20,77 @@ import { toast } from "sonner";
 import { submitAttempt } from "@/lib/actions/test-actions";
 import Image from "next/image";
 
+// Isolated Timer Component to prevent root re-renders every second
+const TimerDisplay = ({ initialTime, onTimeUp, onTick }: { initialTime: number, onTimeUp: () => void, onTick: (time: number) => void }) => {
+  const [timeLeft, setTimeLeft] = useState(initialTime);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft(prev => {
+        const next = prev - 1;
+        onTick(next);
+        if (next <= 0) {
+          clearInterval(timer);
+          onTimeUp();
+          return 0;
+        }
+        return next;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [onTimeUp, onTick]);
+
+  const formatTime = useMemo(() => {
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
+    return `${m}:${s < 10 ? "0" : ""}${s}`;
+  }, [timeLeft]);
+
+  return (
+    <div className="flex items-center gap-2 bg-slate-50 px-3 md:px-4 py-2 rounded-full border border-slate-200">
+      <Clock className={`h-4 w-4 md:h-5 md:w-5 ${timeLeft < 300 ? "text-red-500 animate-pulse" : "text-primary"}`} />
+      <span className={`font-mono text-lg md:text-xl font-black ${timeLeft < 300 ? "text-red-600" : "text-slate-700"}`}>
+        {formatTime}
+      </span>
+    </div>
+  );
+};
+
+// Memoized Question Item to avoid re-renders
+const PaletteButton = React.memo(({ idx, status, current, onClick }: { idx: number, status: string, current: boolean, onClick: (idx: number) => void }) => {
+  return (
+    <button
+      onClick={() => onClick(idx)}
+      className={`h-10 md:h-12 rounded-lg md:rounded-xl text-xs md:text-sm font-black transition-all duration-200 touch-manipulation ${current ? "ring-4 ring-primary ring-offset-2 scale-110 z-10" : ""} ${status}`}
+    >
+      {idx + 1}
+    </button>
+  );
+});
+PaletteButton.displayName = "PaletteButton";
+
 export const TestInterface = ({ test, userId }: { test: any, userId: string }) => {
   const router = useRouter();
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [timeLeft, setTimeLeft] = useState(test.duration * 60);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [markedForReview, setMarkedForReview] = useState<Set<string>>(new Set());
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
 
-  // Refs to access latest state in the timer callback without re-triggering effect
+  // Ref to track time without triggering root re-renders
+  const timeLeftRef = useRef(test.duration * 60);
   const answersRef = useRef(answers);
-  const timeLeftRef = useRef(timeLeft);
   const isSubmittingRef = useRef(isSubmitting);
 
   useEffect(() => {
     answersRef.current = answers;
-    timeLeftRef.current = timeLeft;
     isSubmittingRef.current = isSubmitting;
-  }, [answers, timeLeft, isSubmitting]);
+  }, [answers, isSubmitting]);
+
+  const handleTick = useCallback((time: number) => {
+    timeLeftRef.current = time;
+  }, []);
 
   const handleSubmit = useCallback(async () => {
     if (isSubmittingRef.current) return;
@@ -53,21 +105,6 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
       setIsSubmitting(false);
     }
   }, [test.id, test.duration, userId, router]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft(prev => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          if (!isSubmittingRef.current) handleSubmit();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [handleSubmit]);
 
   const currentQuestion = test.questions[currentIdx];
 
@@ -90,12 +127,6 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
     });
   }, [currentQuestion.id]);
 
-  const formatTime = useMemo(() => {
-    const m = Math.floor(timeLeft / 60);
-    const s = timeLeft % 60;
-    return `${m}:${s < 10 ? "0" : ""}${s}`;
-  }, [timeLeft]);
-
   const getQuestionStatus = useCallback((qId: string) => {
     if (markedForReview.has(qId)) return "bg-purple-600 text-white shadow-lg shadow-purple-200";
     if (answers[qId] !== undefined) return "bg-emerald-600 text-white shadow-lg shadow-emerald-200";
@@ -106,10 +137,15 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
     return test.questions.length - Object.keys(answers).length;
   }, [test.questions.length, answers]);
 
+  const handlePaletteClick = useCallback((idx: number) => {
+    setCurrentIdx(idx);
+    setIsPaletteOpen(false);
+  }, []);
+
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-slate-50 relative overflow-hidden touch-none">
+    <div className="flex flex-col md:flex-row h-screen bg-slate-50 relative overflow-hidden">
       {/* Main Examination Area */}
-      <div className="flex-1 flex flex-col min-w-0 touch-auto">
+      <div className="flex-1 flex flex-col min-w-0">
         <header className="h-20 bg-white border-b flex items-center justify-between px-4 md:px-8 shrink-0 z-30">
           <div className="flex items-center gap-4">
              <div className="px-3 py-1 rounded bg-blue-50 border border-blue-100 text-blue-700 font-bold text-sm">
@@ -119,12 +155,11 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
           </div>
 
           <div className="flex items-center gap-2 md:gap-6">
-            <div className="flex items-center gap-2 bg-slate-50 px-3 md:px-4 py-2 rounded-full border border-slate-200">
-              <Clock className={`h-4 w-4 md:h-5 md:w-5 ${timeLeft < 300 ? "text-red-500 animate-pulse" : "text-primary"}`} />
-              <span className={`font-mono text-lg md:text-xl font-black ${timeLeft < 300 ? "text-red-600" : "text-slate-700"}`}>
-                {formatTime}
-              </span>
-            </div>
+            <TimerDisplay
+              initialTime={test.duration * 60}
+              onTimeUp={handleSubmit}
+              onTick={handleTick}
+            />
             <Button
               variant="ghost"
               size="icon"
@@ -155,7 +190,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
               </CardHeader>
 
               {/* Question Content - Scrollable */}
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-10 touch-auto">
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-10 touch-pan-y">
                 <div className="space-y-6 md:space-y-8 pb-10">
                   <div className="text-xl md:text-2xl font-bold leading-[1.4] text-slate-800">
                     {currentQuestion.text}
@@ -256,7 +291,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
       <aside
         className={`fixed inset-y-0 right-0 w-[85%] max-w-[400px] z-[160] md:relative md:flex md:w-96 bg-white border-l shadow-2xl transition-transform duration-300 ease-in-out transform ${
           isPaletteOpen ? "translate-x-0" : "translate-x-full md:translate-x-0"
-        } flex flex-col touch-auto`}
+        } flex flex-col`}
       >
         <div className="p-6 md:p-8 flex-1 flex flex-col overflow-hidden">
           <div className="mb-6 md:mb-10 flex items-center justify-between">
@@ -275,19 +310,16 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
             </Button>
           </div>
 
-          <div className="flex-1 overflow-y-auto custom-scrollbar -mx-2 px-2 pb-6">
+          <div className="flex-1 overflow-y-auto custom-scrollbar -mx-2 px-2 pb-6 touch-pan-y">
             <div className="grid grid-cols-5 gap-2 md:gap-3">
               {test.questions.map((q: any, idx: number) => (
-                <button
+                <PaletteButton
                   key={q.id}
-                  onClick={() => {
-                    setCurrentIdx(idx);
-                    setIsPaletteOpen(false);
-                  }}
-                  className={`h-10 md:h-12 rounded-lg md:rounded-xl text-xs md:text-sm font-black transition-all duration-200 touch-manipulation ${currentIdx === idx ? "ring-4 ring-primary ring-offset-2 scale-110 z-10" : ""} ${getQuestionStatus(q.id)}`}
-                >
-                  {idx + 1}
-                </button>
+                  idx={idx}
+                  status={getQuestionStatus(q.id)}
+                  current={currentIdx === idx}
+                  onClick={handlePaletteClick}
+                />
               ))}
             </div>
           </div>
