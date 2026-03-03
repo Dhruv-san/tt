@@ -13,12 +13,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Settings2, Loader2, CheckCircle, FileUp } from "lucide-react";
+import { Settings2, Loader2, CheckCircle, FileUp, X } from "lucide-react";
 import { updateTest } from "@/lib/actions/test-actions";
 import { getSubjects } from "@/lib/actions/subject-actions";
 import { getExams } from "@/lib/actions/exam-actions";
 import { toast } from "sonner";
 import { TestType } from "@prisma/client";
+import { CldUploadWidget } from "next-cloudinary";
 
 export function EditTestDialog({ test }: { test: any }) {
   const [open, setOpen] = useState(false);
@@ -54,31 +55,6 @@ export function EditTestDialog({ test }: { test: any }) {
     } finally {
       setLoading(false);
     }
-  }
-
-  function handleUpload() {
-    if (!(window as any).cloudinary) {
-      toast.error("Cloudinary widget not loaded yet.");
-      return;
-    }
-
-    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-    (window as any).cloudinary.openUploadWidget(
-      {
-        cloudName: cloudName,
-        uploadPreset: "gre_admin_uploads",
-        sources: ["local", "url", "google_drive"],
-        multiple: false,
-        resourceType: "auto",
-        clientAllowedFormats: ["pdf"]
-      },
-      (error: any, result: any) => {
-        if (!error && result && result.event === "success") {
-          setPdfUrl(result.info.secure_url);
-          toast.success("PDF updated!");
-        }
-      }
-    );
   }
 
   return (
@@ -179,13 +155,36 @@ export function EditTestDialog({ test }: { test: any }) {
                 <FileUp className="h-4 w-4 text-primary" />
                 <span className="text-sm font-bold text-slate-700">Test PDF</span>
               </div>
-              <Button type="button" variant="ghost" size="sm" onClick={handleUpload} className="text-xs font-black uppercase text-primary">
-                {pdfUrl ? "Replace PDF" : "Upload PDF"}
-              </Button>
+
+              <CldUploadWidget
+                uploadPreset="gre_admin_uploads"
+                onSuccess={(result: any) => {
+                  setPdfUrl(result.info.secure_url);
+                  toast.success("PDF updated!");
+                }}
+                options={{ clientAllowedFormats: ["pdf"], resourceType: "auto" }}
+              >
+                {({ open }) => (
+                  <Button type="button" variant="ghost" size="sm" onClick={() => open()} className="text-xs font-black uppercase text-primary">
+                    {pdfUrl ? "Replace PDF" : "Upload PDF"}
+                  </Button>
+                )}
+              </CldUploadWidget>
             </div>
             {pdfUrl && (
-              <div className="mt-2 text-[10px] font-black text-emerald-600 flex items-center gap-1.5 bg-emerald-50 p-2 rounded-lg">
-                <CheckCircle className="h-3 w-3" /> ATTACHED
+              <div className="mt-2 flex items-center justify-between bg-emerald-50 p-2 rounded-lg">
+                <div className="text-[10px] font-black text-emerald-600 flex items-center gap-1.5">
+                  <CheckCircle className="h-3 w-3" /> ATTACHED
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-5 w-5 text-red-400"
+                  onClick={() => setPdfUrl("")}
+                >
+                  <X className="h-3 w-3" />
+                </Button>
               </div>
             )}
           </div>

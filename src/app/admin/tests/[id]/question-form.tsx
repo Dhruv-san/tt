@@ -1,5 +1,4 @@
 "use client";
-export const dynamic = "force-dynamic";
 
 import { useState } from "react";
 import { addQuestion, updateQuestion } from "@/lib/actions/test-actions";
@@ -15,15 +14,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, ImagePlus, CheckCircle, Pencil } from "lucide-react";
+import { Plus, ImagePlus, CheckCircle, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { CldUploadWidget } from "next-cloudinary";
 
 export const QuestionForm = ({
   testId,
@@ -38,30 +31,6 @@ export const QuestionForm = ({
   const [loading, setLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string>(initialData?.imageUrl || "");
   const [subject, setSubject] = useState<string>(initialData?.subject || availableSubjects[0] || "General");
-
-  const handleUpload = () => {
-    if (!window.cloudinary) {
-      toast.error("Cloudinary widget not loaded yet. Please refresh.");
-      return;
-    }
-
-    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-    window.cloudinary.openUploadWidget(
-      {
-        cloudName: cloudName,
-        uploadPreset: "gre_admin_uploads",
-        sources: ["local", "url"],
-        multiple: false,
-        resourceType: "auto",
-      },
-      (error: any, result: any) => {
-        if (!error && result && result.event === "success") {
-          setImageUrl(result.info.secure_url);
-          toast.success("Image uploaded!");
-        }
-      }
-    );
-  };
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -107,8 +76,6 @@ export const QuestionForm = ({
           <DialogDescription>Fill in the details to save your question.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
-
-
           <div className="space-y-2">
             <Label htmlFor="text" className="font-bold">Question Text</Label>
             <Textarea id="text" name="text" defaultValue={initialData?.text} placeholder="Enter the question text..." className="rounded-xl min-h-[100px]" required />
@@ -119,35 +86,56 @@ export const QuestionForm = ({
               <ImagePlus className="h-4 w-4 text-primary" />
               Diagram/Image (Optional)
             </Label>
-            <div className="flex items-center gap-4">
-              <Button type="button" variant="outline" onClick={handleUpload} className="bg-white rounded-lg font-bold text-xs">
-                {imageUrl ? "Change Image" : "Upload Image"}
-              </Button>
-              {imageUrl && <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Ready</span>}
+            <div className="flex flex-wrap items-center gap-4">
+              <CldUploadWidget
+                uploadPreset="gre_admin_uploads"
+                onSuccess={(result: any) => {
+                  setImageUrl(result.info.secure_url);
+                  toast.success("Image uploaded!");
+                }}
+              >
+                {({ open }) => (
+                  <Button type="button" variant="outline" onClick={() => open()} className="bg-white rounded-lg font-bold text-xs h-9">
+                    {imageUrl ? "Change Image" : "Upload Image"}
+                  </Button>
+                )}
+              </CldUploadWidget>
+
+              {imageUrl && (
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-1 bg-emerald-50 px-2 py-1 rounded-md">
+                    <CheckCircle className="h-3 w-3" /> Ready
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6 text-red-400 hover:text-red-600"
+                    onClick={() => setImageUrl("")}
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            {initialData?.options ? initialData.options.map((opt: string, i: number) => (
+            {(initialData?.options || ["", "", "", ""]).map((opt: string, i: number) => (
               <div key={i} className="space-y-2">
-                <Label htmlFor={`option${i}`} className="font-bold text-[10px] uppercase text-slate-400">Option ${i+1}</Label>
-                <Input id={`option${i}`} name="options" defaultValue={opt} className="rounded-xl" required />
-              </div>
-            )) : [0, 1, 2, 3].map(i => (
-              <div key={i} className="space-y-2">
-                <Label htmlFor={`option${i}`} className="font-bold text-[10px] uppercase text-slate-400">Option ${i+1}</Label>
-                <Input id={`option${i}`} name="options" className="rounded-xl" required />
+                <Label htmlFor={`option${i}`} className="font-bold text-[10px] uppercase text-slate-400">Option {i+1}</Label>
+                <Input id={`option${i}`} name="options" defaultValue={opt} className="rounded-xl h-11" required />
               </div>
             ))}
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="correctOption" className="font-bold">Correct Option (0-3)</Label>
-              <Input id="correctOption" name="correctOption" type="number" min="0" max="3" defaultValue={initialData?.correctOption || 0} className="rounded-xl" required />
+              <Input id="correctOption" name="correctOption" type="number" min="0" max="3" defaultValue={initialData?.correctOption || 0} className="rounded-xl h-11" required />
             </div>
             <div className="space-y-2">
               <Label htmlFor="marks" className="font-bold">Marks</Label>
-              <Input id="marks" name="marks" type="number" defaultValue={initialData?.marks || 1} className="rounded-xl" required />
+              <Input id="marks" name="marks" type="number" defaultValue={initialData?.marks || 1} className="rounded-xl h-11" required />
             </div>
           </div>
           <div className="space-y-2">
