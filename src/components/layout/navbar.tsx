@@ -1,36 +1,34 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import {
-  GraduationCap,
-  LogOut,
-  LayoutDashboard,
-  Trophy,
-  BookOpen,
-  History,
-  Tags,
   Menu,
   X,
+  BookOpen,
+  GraduationCap,
+  History,
+  Trophy,
+  Tags,
   LogIn,
-  UserPlus
+  LogOut,
+  LayoutDashboard
 } from "lucide-react";
-import { useState, useEffect } from "react";
 
 export const Navbar = () => {
   const { data: session } = useSession();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Close menu on resize to desktop
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
         setIsMobileMenuOpen(false);
       }
     };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   // Prevent scroll when menu is open
@@ -124,7 +122,7 @@ export const Navbar = () => {
               type="button"
               onClick={toggleMenu}
               data-testid="mobile-menu-toggle"
-              className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-95 transition-all outline-none"
+              className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-95 transition-all outline-none touch-manipulation"
               aria-label="Toggle menu"
             >
               {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -152,21 +150,21 @@ export const Navbar = () => {
           <button
             type="button"
             onClick={closeMenu}
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 active:scale-95 transition-all"
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 active:scale-95 transition-all touch-manipulation"
           >
             <X className="h-6 w-6" />
           </button>
         </div>
 
         {/* Mobile Menu Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-6 space-y-6 touch-auto">
           {/* Mobile Auth (shown here if hidden in navbar) */}
           {!session && (
             <div className="grid grid-cols-2 gap-3 sm:hidden">
-              <Button variant="outline" className="rounded-2xl h-12 font-bold" asChild onClick={closeMenu}>
+              <Button variant="outline" className="rounded-2xl h-12 font-bold touch-manipulation" asChild onClick={closeMenu}>
                 <Link href="/login">Login</Link>
               </Button>
-              <Button className="rounded-2xl h-12 font-bold" asChild onClick={closeMenu}>
+              <Button className="rounded-2xl h-12 font-bold touch-manipulation" asChild onClick={closeMenu}>
                 <Link href="/register">Join</Link>
               </Button>
             </div>
@@ -176,7 +174,7 @@ export const Navbar = () => {
           {session?.user && (session.user as any).role === "ADMIN" && (
             <Link
               href="/admin"
-              className="p-5 bg-primary/10 text-primary rounded-[2rem] font-bold flex items-center gap-4 border border-primary/20 shadow-sm"
+              className="p-5 bg-primary/10 text-primary rounded-[2rem] font-bold flex items-center gap-4 border border-primary/20 shadow-sm touch-manipulation"
               onClick={closeMenu}
             >
               <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
@@ -192,7 +190,7 @@ export const Navbar = () => {
               <Link
                 key={link.href}
                 href={link.href}
-                className="p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl text-slate-700 font-bold flex items-center justify-between transition-colors border border-transparent hover:border-slate-200 group"
+                className="p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl text-slate-700 font-bold flex items-center justify-between transition-colors border border-transparent hover:border-slate-200 group touch-manipulation"
                 onClick={closeMenu}
               >
                 <div className="flex items-center gap-4">
@@ -208,7 +206,7 @@ export const Navbar = () => {
             {session && (
               <Link
                 href="/dashboard"
-                className="p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl text-slate-700 font-bold flex items-center justify-between transition-colors border border-transparent hover:border-slate-200"
+                className="p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl text-slate-700 font-bold flex items-center justify-between transition-colors border border-transparent hover:border-slate-200 touch-manipulation"
                 onClick={closeMenu}
               >
                 <div className="flex items-center gap-4">
@@ -227,14 +225,14 @@ export const Navbar = () => {
           {/* Bottom Actions */}
           <div className="space-y-3">
             {!session ? (
-              <Button size="lg" className="w-full h-16 rounded-[1.5rem] font-black text-lg shadow-xl shadow-primary/20" asChild onClick={closeMenu}>
+              <Button size="lg" className="w-full h-16 rounded-[1.5rem] font-black text-lg shadow-xl shadow-primary/20 touch-manipulation" asChild onClick={closeMenu}>
                 <Link href="/register">GET STARTED FOR FREE</Link>
               </Button>
             ) : (
               <Button
                 variant="destructive"
                 size="lg"
-                className="w-full h-16 rounded-[1.5rem] font-black text-lg shadow-xl shadow-rose-100"
+                className="w-full h-16 rounded-[1.5rem] font-black text-lg shadow-xl shadow-rose-100 touch-manipulation"
                 onClick={() => { signOut(); closeMenu(); }}
               >
                 <LogOut className="h-6 w-6 mr-3" /> SIGN OUT

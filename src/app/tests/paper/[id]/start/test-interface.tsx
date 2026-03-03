@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardFooter } from "@/components/ui/card";
@@ -13,7 +13,6 @@ import {
   Flag,
   Send,
   Clock,
-  AlertCircle,
   Menu,
   X
 } from "lucide-react";
@@ -30,29 +29,56 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
   const [markedForReview, setMarkedForReview] = useState<Set<string>>(new Set());
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
 
-  useEffect(() => {
-    if (timeLeft <= 0) {
-      handleSubmit();
-      return;
-    }
+  // Refs to access latest state in the timer callback without re-triggering effect
+  const answersRef = useRef(answers);
+  const timeLeftRef = useRef(timeLeft);
+  const isSubmittingRef = useRef(isSubmitting);
 
+  useEffect(() => {
+    answersRef.current = answers;
+    timeLeftRef.current = timeLeft;
+    isSubmittingRef.current = isSubmitting;
+  }, [answers, timeLeft, isSubmitting]);
+
+  const handleSubmit = useCallback(async () => {
+    if (isSubmittingRef.current) return;
+    setIsSubmitting(true);
+    try {
+      const timeTaken = test.duration * 60 - timeLeftRef.current;
+      await submitAttempt(test.id, userId, answersRef.current, timeTaken);
+      toast.success("Test submitted successfully!");
+      router.push("/tests/paper/results");
+    } catch (error) {
+      toast.error("Failed to submit test");
+      setIsSubmitting(false);
+    }
+  }, [test.id, test.duration, userId, router]);
+
+  useEffect(() => {
     const timer = setInterval(() => {
-      setTimeLeft(prev => prev - 1);
+      setTimeLeft(prev => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          if (!isSubmittingRef.current) handleSubmit();
+          return 0;
+        }
+        return prev - 1;
+      });
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [timeLeft]);
+  }, [handleSubmit]);
 
   const currentQuestion = test.questions[currentIdx];
 
-  const handleAnswer = (optionIdx: number) => {
+  const handleAnswer = useCallback((optionIdx: number) => {
     setAnswers(prev => ({
       ...prev,
       [currentQuestion.id]: optionIdx
     }));
-  };
+  }, [currentQuestion.id]);
 
-  const toggleReview = () => {
+  const toggleReview = useCallback(() => {
     setMarkedForReview(prev => {
       const next = new Set(prev);
       if (next.has(currentQuestion.id)) {
@@ -62,37 +88,28 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
       }
       return next;
     });
-  };
+  }, [currentQuestion.id]);
 
-  const handleSubmit = async () => {
-    if (isSubmitting) return;
-    setIsSubmitting(true);
-    try {
-      await submitAttempt(test.id, userId, answers, test.duration * 60 - timeLeft);
-      toast.success("Test submitted successfully!");
-      router.push("/tests/paper/results");
-    } catch (error) {
-      toast.error("Failed to submit test");
-      setIsSubmitting(false);
-    }
-  };
-
-  const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
+  const formatTime = useMemo(() => {
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
     return `${m}:${s < 10 ? "0" : ""}${s}`;
-  };
+  }, [timeLeft]);
 
-  const getQuestionStatus = (qId: string) => {
+  const getQuestionStatus = useCallback((qId: string) => {
     if (markedForReview.has(qId)) return "bg-purple-600 text-white shadow-lg shadow-purple-200";
     if (answers[qId] !== undefined) return "bg-emerald-600 text-white shadow-lg shadow-emerald-200";
     return "bg-slate-100 text-slate-400 hover:bg-slate-200";
-  };
+  }, [markedForReview, answers]);
+
+  const unansweredCount = useMemo(() => {
+    return test.questions.length - Object.keys(answers).length;
+  }, [test.questions.length, answers]);
 
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-slate-50 relative overflow-hidden">
+    <div className="flex flex-col md:flex-row h-screen bg-slate-50 relative overflow-hidden touch-none">
       {/* Main Examination Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 touch-auto">
         <header className="h-20 bg-white border-b flex items-center justify-between px-4 md:px-8 shrink-0 z-30">
           <div className="flex items-center gap-4">
              <div className="px-3 py-1 rounded bg-blue-50 border border-blue-100 text-blue-700 font-bold text-sm">
@@ -105,13 +122,13 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
             <div className="flex items-center gap-2 bg-slate-50 px-3 md:px-4 py-2 rounded-full border border-slate-200">
               <Clock className={`h-4 w-4 md:h-5 md:w-5 ${timeLeft < 300 ? "text-red-500 animate-pulse" : "text-primary"}`} />
               <span className={`font-mono text-lg md:text-xl font-black ${timeLeft < 300 ? "text-red-600" : "text-slate-700"}`}>
-                {formatTime(timeLeft)}
+                {formatTime}
               </span>
             </div>
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden w-10 h-10 rounded-xl"
+              className="md:hidden w-10 h-10 rounded-xl touch-manipulation"
               onClick={() => setIsPaletteOpen(!isPaletteOpen)}
               data-testid="palette-toggle"
             >
@@ -138,7 +155,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
               </CardHeader>
 
               {/* Question Content - Scrollable */}
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-10">
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-10 touch-auto">
                 <div className="space-y-6 md:space-y-8 pb-10">
                   <div className="text-xl md:text-2xl font-bold leading-[1.4] text-slate-800">
                     {currentQuestion.text}
@@ -165,7 +182,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
                       <Label
                         key={idx}
                         htmlFor={`q-${currentIdx}-${idx}`}
-                        className={`flex items-center space-x-3 md:space-x-4 p-4 md:p-5 rounded-xl md:rounded-2xl border-2 cursor-pointer transition-all duration-200 ${answers[currentQuestion.id] === idx ? "border-primary bg-primary/5 ring-4 ring-primary/10 shadow-sm" : "border-slate-100 hover:border-slate-300 hover:bg-slate-50"}`}
+                        className={`flex items-center space-x-3 md:space-x-4 p-4 md:p-5 rounded-xl md:rounded-2xl border-2 cursor-pointer transition-all duration-200 touch-manipulation ${answers[currentQuestion.id] === idx ? "border-primary bg-primary/5 ring-4 ring-primary/10 shadow-sm" : "border-slate-100 hover:border-slate-300 hover:bg-slate-50"}`}
                       >
                         <RadioGroupItem value={idx.toString()} id={`q-${currentIdx}-${idx}`} className="h-5 w-5 md:h-6 md:w-6 border-2 border-slate-300" />
                         <span className="text-base md:text-lg font-semibold text-slate-700">{option}</span>
@@ -180,7 +197,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
                   <Button
                     variant="outline"
                     size="sm"
-                    className="flex-1 sm:flex-none rounded-xl border-2 font-bold px-4 md:px-6 h-10 md:h-12 text-xs md:text-sm"
+                    className="flex-1 sm:flex-none rounded-xl border-2 font-bold px-4 md:px-6 h-10 md:h-12 text-xs md:text-sm touch-manipulation"
                     onClick={() => setCurrentIdx(prev => Math.max(0, prev - 1))}
                     disabled={currentIdx === 0}
                   >
@@ -189,7 +206,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
                   <Button
                     variant="outline"
                     size="sm"
-                    className={`flex-1 sm:flex-none rounded-xl border-2 font-bold px-4 md:px-6 h-10 md:h-12 text-xs md:text-sm transition-all ${markedForReview.has(currentQuestion.id) ? "bg-purple-600 text-white border-purple-600 hover:bg-purple-700" : "hover:bg-purple-50 hover:text-purple-600 hover:border-purple-200"}`}
+                    className={`flex-1 sm:flex-none rounded-xl border-2 font-bold px-4 md:px-6 h-10 md:h-12 text-xs md:text-sm transition-all touch-manipulation ${markedForReview.has(currentQuestion.id) ? "bg-purple-600 text-white border-purple-600 hover:bg-purple-700" : "hover:bg-purple-50 hover:text-purple-600 hover:border-purple-200"}`}
                     onClick={toggleReview}
                   >
                     <Flag className="h-4 w-4 mr-2" />
@@ -200,7 +217,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
                   <Button
                     variant="secondary"
                     size="sm"
-                    className="flex-1 sm:flex-none rounded-xl font-bold px-4 md:px-6 h-10 md:h-12 border-2 text-xs md:text-sm"
+                    className="flex-1 sm:flex-none rounded-xl font-bold px-4 md:px-6 h-10 md:h-12 border-2 text-xs md:text-sm touch-manipulation"
                     onClick={() => setCurrentIdx(prev => Math.min(test.questions.length - 1, prev + 1))}
                     disabled={currentIdx === test.questions.length - 1}
                   >
@@ -208,7 +225,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
                   </Button>
                   <Button
                     size="sm"
-                    className="flex-1 sm:flex-none rounded-xl font-bold px-6 md:px-8 h-10 md:h-12 shadow-lg shadow-primary/20 text-xs md:text-sm"
+                    className="flex-1 sm:flex-none rounded-xl font-bold px-6 md:px-8 h-10 md:h-12 shadow-lg shadow-primary/20 text-xs md:text-sm touch-manipulation"
                     onClick={() => {
                        if (currentIdx < test.questions.length - 1) {
                          setCurrentIdx(prev => prev + 1);
@@ -239,7 +256,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
       <aside
         className={`fixed inset-y-0 right-0 w-[85%] max-w-[400px] z-[160] md:relative md:flex md:w-96 bg-white border-l shadow-2xl transition-transform duration-300 ease-in-out transform ${
           isPaletteOpen ? "translate-x-0" : "translate-x-full md:translate-x-0"
-        } flex flex-col`}
+        } flex flex-col touch-auto`}
       >
         <div className="p-6 md:p-8 flex-1 flex flex-col overflow-hidden">
           <div className="mb-6 md:mb-10 flex items-center justify-between">
@@ -250,7 +267,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200"
+              className="md:hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 touch-manipulation"
               onClick={() => setIsPaletteOpen(false)}
               data-testid="palette-close-button"
             >
@@ -265,9 +282,9 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
                   key={q.id}
                   onClick={() => {
                     setCurrentIdx(idx);
-                    if (window.innerWidth < 768) setIsPaletteOpen(false);
+                    setIsPaletteOpen(false);
                   }}
-                  className={`h-10 md:h-12 rounded-lg md:rounded-xl text-xs md:text-sm font-black transition-all duration-200 ${currentIdx === idx ? "ring-4 ring-primary ring-offset-2 scale-110 z-10" : ""} ${getQuestionStatus(q.id)}`}
+                  className={`h-10 md:h-12 rounded-lg md:rounded-xl text-xs md:text-sm font-black transition-all duration-200 touch-manipulation ${currentIdx === idx ? "ring-4 ring-primary ring-offset-2 scale-110 z-10" : ""} ${getQuestionStatus(q.id)}`}
                 >
                   {idx + 1}
                 </button>
@@ -297,7 +314,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
                   <div className="h-3 w-3 md:h-4 md:w-4 bg-slate-200 rounded-sm md:rounded-md shadow-sm" />
                   <span className="text-[10px] md:text-xs font-bold text-slate-600">Unvisited</span>
                 </div>
-                <span className="text-[10px] md:text-xs font-black text-slate-400">{test.questions.length - Object.keys(answers).length}</span>
+                <span className="text-[10px] md:text-xs font-black text-slate-400">{unansweredCount}</span>
               </div>
             </div>
           </div>
@@ -305,7 +322,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
 
         <div className="p-6 md:p-8 bg-white border-t shrink-0">
           <Button
-            className="w-full bg-emerald-600 hover:bg-emerald-700 h-14 md:h-16 text-lg md:text-xl font-black rounded-xl md:rounded-2xl shadow-xl shadow-emerald-100 transition-all active:scale-[0.98]"
+            className="w-full bg-emerald-600 hover:bg-emerald-700 h-14 md:h-16 text-lg md:text-xl font-black rounded-xl md:rounded-2xl shadow-xl shadow-emerald-100 transition-all active:scale-[0.98] touch-manipulation"
             onClick={handleSubmit}
             disabled={isSubmitting}
           >
