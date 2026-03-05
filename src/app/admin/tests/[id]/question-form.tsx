@@ -14,9 +14,18 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, ImagePlus, CheckCircle, Pencil, X } from "lucide-react";
+import { Plus, ImagePlus, CheckCircle, Pencil, X, Code } from "lucide-react";
 import { toast } from "sonner";
 import { CldUploadWidget } from "next-cloudinary";
+import { TikZPreview } from "@/components/admin/tikz-preview";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export const QuestionForm = ({
   testId,
@@ -30,6 +39,7 @@ export const QuestionForm = ({
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string>(initialData?.imageUrl || "");
+  const [tikzCode, setTikzCode] = useState<string>(initialData?.tikzCode || "");
   const [subject, setSubject] = useState<string>(initialData?.subject || availableSubjects[0] || "General");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -38,6 +48,7 @@ export const QuestionForm = ({
     const formData = new FormData(e.currentTarget);
 
     if (imageUrl) formData.append("imageUrl", imageUrl);
+    if (tikzCode) formData.append("tikzCode", tikzCode);
     formData.append("subject", subject);
 
     try {
@@ -48,6 +59,7 @@ export const QuestionForm = ({
         await addQuestion(testId, formData);
         toast.success("Question added!");
         setImageUrl("");
+        setTikzCode("");
       }
       setOpen(false);
     } catch (error) {
@@ -70,82 +82,109 @@ export const QuestionForm = ({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-2xl rounded-[2rem] overflow-y-auto max-h-[90vh]">
-        <DialogHeader>
-          <DialogTitle className="text-2xl font-black tracking-tight">{initialData ? "Edit Question" : "Add New Question"}</DialogTitle>
-          <DialogDescription>Fill in the details to save your question.</DialogDescription>
+      <DialogContent className="max-w-5xl rounded-[2.5rem] overflow-y-auto max-h-[90vh] bg-white p-0">
+        <DialogHeader className="p-10 pb-4">
+          <DialogTitle className="text-3xl font-black tracking-tight text-slate-800">{initialData ? "Edit Question" : "Add New Question"}</DialogTitle>
+          <DialogDescription className="text-slate-500 font-medium">Configure diagram types and question text below.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+
+        <form onSubmit={handleSubmit} className="p-10 pt-0 space-y-8">
           <div className="space-y-2">
-            <Label htmlFor="text" className="font-bold">Question Text</Label>
-            <Textarea id="text" name="text" defaultValue={initialData?.text} placeholder="Enter the question text..." className="rounded-xl min-h-[100px]" required />
+            <Label htmlFor="text" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Question Content</Label>
+            <Textarea id="text" name="text" defaultValue={initialData?.text} placeholder="Enter the question text..." className="rounded-2xl min-h-[120px] border-slate-200 p-6 text-lg font-medium" required />
           </div>
 
-          <div className="space-y-2 p-4 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200">
-            <Label className="font-bold flex items-center gap-2 mb-2">
-              <ImagePlus className="h-4 w-4 text-primary" />
-              Diagram/Image (Optional)
-            </Label>
-            <div className="flex flex-wrap items-center gap-4">
-              <CldUploadWidget
-                uploadPreset="gre_admin_uploads"
-                onSuccess={(result: any) => {
-                  setImageUrl(result.info.secure_url);
-                  toast.success("Image uploaded!");
-                }}
-              >
-                {({ open }) => (
-                  <Button type="button" variant="outline" onClick={() => open()} className="bg-white rounded-lg font-bold text-xs h-9">
-                    {imageUrl ? "Change Image" : "Upload Image"}
-                  </Button>
-                )}
-              </CldUploadWidget>
+          <div className="space-y-4">
+            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Diagram Integration</Label>
+            <Tabs defaultValue={tikzCode ? "tikz" : "upload"} className="w-full">
+              <TabsList className="grid w-full grid-cols-2 bg-slate-100 rounded-xl p-1 mb-6">
+                <TabsTrigger value="upload" className="rounded-lg font-black text-[10px] uppercase tracking-wider py-3"><ImagePlus className="h-4 w-4 mr-2" /> Image Upload</TabsTrigger>
+                <TabsTrigger value="tikz" className="rounded-lg font-black text-[10px] uppercase tracking-wider py-3"><Code className="h-4 w-4 mr-2" /> TikZ LaTeX</TabsTrigger>
+              </TabsList>
 
-              {imageUrl && (
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-1 bg-emerald-50 px-2 py-1 rounded-md">
-                    <CheckCircle className="h-3 w-3" /> Ready
-                  </span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="h-6 w-6 text-red-400 hover:text-red-600"
-                    onClick={() => setImageUrl("")}
-                  >
-                    <X className="h-3 w-3" />
-                  </Button>
+              <TabsContent value="upload" className="mt-0">
+                <div className="p-6 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <CldUploadWidget
+                      uploadPreset="gre_admin_uploads"
+                      onSuccess={(result: any) => {
+                        setImageUrl(result.info.secure_url);
+                        toast.success("Image uploaded!");
+                      }}
+                    >
+                      {({ open }) => (
+                        <Button type="button" variant="outline" onClick={() => open()} className="bg-white rounded-xl font-black text-[10px] uppercase tracking-widest h-12 px-6">
+                          {imageUrl ? "Change Image" : "Choose Diagram"}
+                        </Button>
+                      )}
+                    </CldUploadWidget>
+
+                    {imageUrl && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-black text-emerald-600 flex items-center gap-1.5 bg-emerald-50 px-4 py-2 rounded-xl">
+                          <CheckCircle className="h-4 w-4" /> Ready
+                        </span>
+                        <Button type="button" variant="ghost" size="icon" className="h-10 w-10 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-xl" onClick={() => setImageUrl("")}><X className="h-4 w-4" /></Button>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              )}
+              </TabsContent>
+
+              <TabsContent value="tikz" className="mt-0">
+                <TikZPreview
+                  initialCode={tikzCode}
+                  onCodeChange={(code) => setTikzCode(code)}
+                />
+              </TabsContent>
+            </Tabs>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-4">
+               <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Answer Options</Label>
+               <div className="grid grid-cols-1 gap-3">
+                {(initialData?.options || ["", "", "", ""]).map((opt: string, i: number) => (
+                  <div key={i} className="flex items-center gap-3 bg-slate-50 p-1.5 rounded-2xl border border-slate-100 pr-4">
+                    <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center font-black text-slate-400 text-xs shadow-sm">{String.fromCharCode(65 + i)}</div>
+                    <Input id={`option${i}`} name="options" defaultValue={opt} className="rounded-xl border-none shadow-none bg-transparent h-10 font-bold" placeholder={`Option ${i+1}`} required />
+                  </div>
+                ))}
+               </div>
+            </div>
+
+            <div className="space-y-8">
+               <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="correctOption" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Correct Choice</Label>
+                    <Select name="correctOption" defaultValue={(initialData?.correctOption || 0).toString()}>
+                      <SelectTrigger className="rounded-2xl h-14 border-slate-200 font-black">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl">
+                        {[0, 1, 2, 3].map(i => (
+                          <SelectItem key={i} value={i.toString()}>Option {String.fromCharCode(65 + i)}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="marks" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Question Marks</Label>
+                    <Input id="marks" name="marks" type="number" defaultValue={initialData?.marks || 1} className="rounded-2xl h-14 border-slate-200 font-black" required />
+                  </div>
+               </div>
+
+               <div className="space-y-2">
+                <Label htmlFor="explanation" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Step-by-Step Explanation</Label>
+                <Textarea id="explanation" name="explanation" defaultValue={initialData?.explanation} placeholder="Why is this correct?" className="rounded-2xl min-h-[140px] border-slate-200 p-6" />
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            {(initialData?.options || ["", "", "", ""]).map((opt: string, i: number) => (
-              <div key={i} className="space-y-2">
-                <Label htmlFor={`option${i}`} className="font-bold text-[10px] uppercase text-slate-400">Option {i+1}</Label>
-                <Input id={`option${i}`} name="options" defaultValue={opt} className="rounded-xl h-11" required />
-              </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="correctOption" className="font-bold">Correct Option (0-3)</Label>
-              <Input id="correctOption" name="correctOption" type="number" min="0" max="3" defaultValue={initialData?.correctOption || 0} className="rounded-xl h-11" required />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="marks" className="font-bold">Marks</Label>
-              <Input id="marks" name="marks" type="number" defaultValue={initialData?.marks || 1} className="rounded-xl h-11" required />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="explanation" className="font-bold">Explanation</Label>
-            <Textarea id="explanation" name="explanation" defaultValue={initialData?.explanation} placeholder="Why is this the correct answer?" className="rounded-xl" />
-          </div>
-          <div className="flex justify-end space-x-2 pt-4">
-            <Button type="button" variant="outline" onClick={() => setOpen(false)} className="rounded-xl font-bold">Cancel</Button>
-            <Button type="submit" disabled={loading} className="rounded-xl font-bold px-8 shadow-lg shadow-primary/20">
-              {loading ? "Saving..." : "Save Question"}
+          <div className="flex justify-end gap-3 pt-8 border-t border-slate-50 p-10">
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)} className="rounded-xl font-black uppercase tracking-widest text-xs h-12 px-8">Discard</Button>
+            <Button type="submit" disabled={loading} className="rounded-xl font-black uppercase tracking-widest text-xs h-12 px-10 shadow-xl shadow-primary/20">
+              {loading ? "Processing..." : (initialData ? "Save Changes" : "Create Question")}
             </Button>
           </div>
         </form>

@@ -28,6 +28,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="stylesheet" type="text/css" href="https://tikzjax.com/v1/fonts.css" />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
@@ -41,8 +44,8 @@ export default function RootLayout({
           <Toaster />
         </AuthProvider>
         <Script
-          src="https://upload-widget.cloudinary.com/global/all.js"
-          strategy="beforeInteractive"
+          src="https://tikzjax.com/v1/tikzjax.js"
+          strategy="lazyOnload"
         />
       </body>
     </html>

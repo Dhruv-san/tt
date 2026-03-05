@@ -70,6 +70,7 @@ export async function addQuestion(testId: string, formData: FormData) {
     const explanation = formData.get("explanation") as string;
     const marks = parseInt(formData.get("marks") as string) || 1;
     const imageUrl = formData.get("imageUrl") as string;
+    const tikzCode = formData.get("tikzCode") as string;
 
     const question = await db.question.create({
       data: {
@@ -81,6 +82,7 @@ export async function addQuestion(testId: string, formData: FormData) {
         explanation,
         marks,
         imageUrl: imageUrl || null,
+        tikzCode: tikzCode || null,
       },
     });
 
@@ -108,6 +110,7 @@ export async function updateQuestion(questionId: string, testId: string, formDat
     const explanation = formData.get("explanation") as string;
     const marks = parseInt(formData.get("marks") as string) || 1;
     const imageUrl = formData.get("imageUrl") as string;
+    const tikzCode = formData.get("tikzCode") as string;
 
     const question = await db.question.update({
       where: { id: questionId },
@@ -119,6 +122,7 @@ export async function updateQuestion(questionId: string, testId: string, formDat
         explanation,
         marks,
         imageUrl: imageUrl || null,
+        tikzCode: tikzCode || null,
       },
     });
 

@@ -70,6 +70,28 @@ const PaletteButton = React.memo(({ idx, status, current, onClick }: { idx: numb
 });
 PaletteButton.displayName = "PaletteButton";
 
+// TikZ Renderer Component
+const TikZRenderer = ({ code }: { code: string }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (containerRef.current && (window as any).tikzjax) {
+      containerRef.current.innerHTML = "";
+      const script = document.createElement("script");
+      script.type = "text/tikz";
+      script.textContent = code;
+      containerRef.current.appendChild(script);
+      (window as any).tikzjax.process();
+    }
+  }, [code]);
+
+  return (
+    <div className="rounded-2xl overflow-hidden border border-slate-100 shadow-lg p-6 bg-slate-50 flex items-center justify-center min-h-[200px] w-full tikz-svg-container">
+      <div ref={containerRef} className="max-w-full overflow-x-auto" />
+    </div>
+  );
+};
+
 export const TestInterface = ({ test, userId }: { test: any, userId: string }) => {
   const router = useRouter();
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -206,6 +228,10 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
                         unoptimized
                       />
                     </div>
+                  )}
+
+                  {currentQuestion.tikzCode && (
+                    <TikZRenderer code={currentQuestion.tikzCode} />
                   )}
 
                   <RadioGroup

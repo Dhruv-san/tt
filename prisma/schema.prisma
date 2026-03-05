@@ -88,6 +88,7 @@ model Question {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   imageUrl      String?
+  tikzCode      String?
   subject       String   @default("General")
   test          Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
 }
