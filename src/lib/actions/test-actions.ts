@@ -288,3 +288,27 @@ export async function updateTest(testId: string, formData: FormData) {
     throw new Error("Failed to update test details");
   }
 }
+
+export async function toggleAdminReview(questionId: string, testId: string) {
+  try {
+    const question = await db.question.findUnique({
+      where: { id: questionId },
+      select: { isAdminReviewed: true }
+    });
+
+    if (!question) throw new Error("Question not found");
+
+    await db.question.update({
+      where: { id: questionId },
+      data: {
+        isAdminReviewed: !question.isAdminReviewed
+      }
+    });
+
+    revalidatePath(`/admin/tests/${testId}`);
+    return { success: true };
+  } catch (error) {
+    console.error("Error toggling admin review:", error);
+    throw new Error("Failed to toggle review status");
+  }
+}
