@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -70,6 +71,9 @@ export function EditTestDialog({ test }: { test: any }) {
             <Settings2 className="h-6 w-6 text-primary" />
             Edit Test Details
           </DialogTitle>
+          <DialogDescription className="text-slate-500 font-medium">
+            Update the title, category, duration and other settings for this test.
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="p-8 pt-0 space-y-6">
