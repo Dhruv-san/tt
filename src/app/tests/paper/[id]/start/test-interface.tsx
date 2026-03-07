@@ -81,12 +81,18 @@ const TikZRenderer = ({ code }: { code: string }) => {
       script.type = "text/tikz";
       script.textContent = code;
       containerRef.current.appendChild(script);
-      (window as any).tikzjax.process();
+
+      // Delay processing slightly to ensure TikZJax is ready
+      setTimeout(() => {
+        if ((window as any).tikzjax) {
+          (window as any).tikzjax.process();
+        }
+      }, 100);
     }
   }, [code]);
 
   return (
-    <div className="rounded-2xl overflow-hidden border border-slate-100 shadow-lg p-6 bg-slate-50 flex items-center justify-center min-h-[200px] w-full tikz-svg-container">
+    <div className="rounded-2xl overflow-hidden border border-slate-100 shadow-lg p-6 bg-white flex items-center justify-center min-h-[200px] w-full tikz-svg-container my-6">
       <div ref={containerRef} className="max-w-full overflow-x-auto" />
     </div>
   );
@@ -109,6 +115,13 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
     answersRef.current = answers;
     isSubmittingRef.current = isSubmitting;
   }, [answers, isSubmitting]);
+
+  // MathJax re-render whenever question changes
+  useEffect(() => {
+    if ((window as any).MathJax) {
+      (window as any).MathJax.typesetPromise();
+    }
+  }, [currentIdx]);
 
   const handleTick = useCallback((time: number) => {
     timeLeftRef.current = time;
@@ -212,9 +225,9 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
               </CardHeader>
 
               {/* Question Content - Scrollable */}
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-10 touch-pan-y">
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-10 touch-pan-y tex2jax_process">
                 <div className="space-y-6 md:space-y-8 pb-10">
-                  <div className="text-xl md:text-2xl font-bold leading-[1.4] text-slate-800">
+                  <div className="text-xl md:text-2xl font-bold leading-[1.4] text-slate-800 whitespace-pre-wrap">
                     {currentQuestion.text}
                   </div>
 

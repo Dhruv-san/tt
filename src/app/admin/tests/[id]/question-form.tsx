@@ -14,7 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, ImagePlus, CheckCircle, Pencil, X, Code } from "lucide-react";
+import { Plus, ImagePlus, CheckCircle, Pencil, X, Code, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { CldUploadWidget } from "next-cloudinary";
 import { TikZPreview } from "@/components/admin/tikz-preview";
@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 
 export const QuestionForm = ({
   testId,
@@ -69,6 +70,8 @@ export const QuestionForm = ({
     }
   }
 
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -95,7 +98,14 @@ export const QuestionForm = ({
           </div>
 
           <div className="space-y-4">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Diagram Integration</Label>
+            <div className="flex items-center justify-between">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Diagram Integration</Label>
+              {!cloudName && (
+                <Badge variant="destructive" className="text-[8px] flex items-center gap-1 bg-rose-50 text-rose-600 border-none px-2 py-1">
+                  <AlertCircle className="h-3 w-3" /> Cloud Config Missing
+                </Badge>
+              )}
+            </div>
             <Tabs defaultValue={tikzCode ? "tikz" : "upload"} className="w-full">
               <TabsList className="grid w-full grid-cols-2 bg-slate-100 rounded-xl p-1 mb-6">
                 <TabsTrigger value="upload" className="rounded-lg font-black text-[10px] uppercase tracking-wider py-3"><ImagePlus className="h-4 w-4 mr-2" /> Image Upload</TabsTrigger>
@@ -109,11 +119,16 @@ export const QuestionForm = ({
                       uploadPreset="gre_admin_uploads"
                       onSuccess={(result: any) => {
                         setImageUrl(result.info.secure_url);
-                        toast.success("Image uploaded!");
+                        toast.success("Image uploaded successfully!");
                       }}
                     >
                       {({ open }) => (
-                        <Button type="button" variant="outline" onClick={() => open()} className="bg-white rounded-xl font-black text-[10px] uppercase tracking-widest h-12 px-6">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => open()}
+                          className="bg-white rounded-xl font-black text-[10px] uppercase tracking-widest h-12 px-6"
+                        >
                           {imageUrl ? "Change Image" : "Choose Diagram"}
                         </Button>
                       )}

@@ -43,9 +43,32 @@ export default function RootLayout({
           </div>
           <Toaster />
         </AuthProvider>
+
+        {/* MathJax for LaTeX Symbols */}
+        <Script id="mathjax-config" strategy="beforeInteractive">
+          {`
+            window.MathJax = {
+              tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+              },
+              options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+              }
+            };
+          `}
+        </Script>
+        <Script
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+          strategy="afterInteractive"
+        />
+
+        {/* TikZJax for LaTeX Diagrams */}
         <Script
           src="https://tikzjax.com/v1/tikzjax.js"
-          strategy="lazyOnload"
+          strategy="afterInteractive"
         />
       </body>
     </html>
