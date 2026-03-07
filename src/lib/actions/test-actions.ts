@@ -3,6 +3,37 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { TestType } from "@prisma/client";
+// @ts-ignore
+import tex2svg from 'node-tikzjax';
+
+async function compileTikZ(tikzCode: string) {
+  if (!tikzCode || !tikzCode.trim()) return null;
+
+  const fullLatex = `
+\\documentclass[margin=2pt]{standalone}
+\\usepackage{tikz}
+\\usepackage{chemfig}
+\\usepackage{circuitikz}
+\\usepackage{pgfplots}
+\\usepackage{amsmath}
+\\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\\begin{document}
+\\begin{tikzpicture}
+${tikzCode}
+\\end{tikzpicture}
+\\end{document}`;
+
+  try {
+    const svg = await tex2svg(fullLatex, {
+      tikzLibraries: 'arrows.meta,calc,positioning,shapes.geometric',
+      embedFontCss: false,
+    });
+    return svg;
+  } catch (err) {
+    console.error('TikZ compile error:', err);
+    return null;
+  }
+}
 
 export async function createTest(formData: FormData) {
   try {
@@ -72,6 +103,8 @@ export async function addQuestion(testId: string, formData: FormData) {
     const imageUrl = formData.get("imageUrl") as string;
     const tikzCode = formData.get("tikzCode") as string;
 
+    const tikzSvg = await compileTikZ(tikzCode);
+
     const question = await db.question.create({
       data: {
         testId,
@@ -83,6 +116,7 @@ export async function addQuestion(testId: string, formData: FormData) {
         marks,
         imageUrl: imageUrl || null,
         tikzCode: tikzCode || null,
+        tikzSvg: tikzSvg || null,
       },
     });
 
@@ -112,6 +146,8 @@ export async function updateQuestion(questionId: string, testId: string, formDat
     const imageUrl = formData.get("imageUrl") as string;
     const tikzCode = formData.get("tikzCode") as string;
 
+    const tikzSvg = await compileTikZ(tikzCode);
+
     const question = await db.question.update({
       where: { id: questionId },
       data: {
@@ -123,6 +159,7 @@ export async function updateQuestion(questionId: string, testId: string, formDat
         marks,
         imageUrl: imageUrl || null,
         tikzCode: tikzCode || null,
+        tikzSvg: tikzSvg || null,
       },
     });
 

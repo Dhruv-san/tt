@@ -89,6 +89,7 @@ model Question {
   updatedAt     DateTime @updatedAt
   imageUrl      String?
   tikzCode      String?
+  tikzSvg       String?
   isAdminReviewed Boolean  @default(false)
   subject       String   @default("General")
   test          Test     @relation(fields: [testId], references: [id], onDelete: Cascade)

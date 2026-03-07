@@ -70,30 +70,14 @@ const PaletteButton = React.memo(({ idx, status, current, onClick }: { idx: numb
 });
 PaletteButton.displayName = "PaletteButton";
 
-// TikZ Renderer Component
-const TikZRenderer = ({ code }: { code: string }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (containerRef.current && (window as any).tikzjax) {
-      containerRef.current.innerHTML = "";
-      const script = document.createElement("script");
-      script.type = "text/tikz";
-      script.textContent = code;
-      containerRef.current.appendChild(script);
-
-      // Delay processing slightly to ensure TikZJax is ready
-      setTimeout(() => {
-        if ((window as any).tikzjax) {
-          (window as any).tikzjax.process();
-        }
-      }, 100);
-    }
-  }, [code]);
-
+// TikZ Renderer Component (Now using server-compiled SVG)
+const TikZRenderer = ({ svg }: { svg: string }) => {
   return (
-    <div className="rounded-2xl overflow-hidden border border-slate-100 shadow-lg p-6 bg-white flex items-center justify-center min-h-[200px] w-full tikz-svg-container my-6">
-      <div ref={containerRef} className="max-w-full overflow-x-auto" />
+    <div className="rounded-2xl overflow-hidden border border-slate-100 shadow-lg p-6 bg-white flex items-center justify-center min-h-[200px] w-full tikz-svg-display my-6">
+      <div
+        className="max-w-full overflow-x-auto diagram-svg-container flex items-center justify-center"
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
     </div>
   );
 };
@@ -243,8 +227,8 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
                     </div>
                   )}
 
-                  {currentQuestion.tikzCode && (
-                    <TikZRenderer code={currentQuestion.tikzCode} />
+                  {currentQuestion.tikzSvg && (
+                    <TikZRenderer svg={currentQuestion.tikzSvg} />
                   )}
 
                   <RadioGroup
