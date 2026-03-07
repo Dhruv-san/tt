@@ -118,8 +118,15 @@ export const QuestionForm = ({
                     <CldUploadWidget
                       uploadPreset="gre_admin_uploads"
                       onSuccess={(result: any) => {
-                        setImageUrl(result.info.secure_url);
-                        toast.success("Image uploaded successfully!");
+                        console.log("Upload Success:", result);
+                        if (result.event === "success") {
+                          setImageUrl((result.info as any).secure_url);
+                          toast.success("Image uploaded successfully!");
+                        }
+                      }}
+                      onError={(error: any) => {
+                        console.error("Upload Error:", error);
+                        toast.error("Upload failed. Check console for details.");
                       }}
                     >
                       {({ open }) => (

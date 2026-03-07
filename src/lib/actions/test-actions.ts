@@ -9,24 +9,27 @@ import tex2svg from 'node-tikzjax';
 async function compileTikZ(tikzCode: string) {
   if (!tikzCode || !tikzCode.trim()) return null;
 
+  const isTikzEnv = tikzCode.includes("\\begin{tikzpicture}") || tikzCode.includes("\\begin{circuitikz}");
+
   const fullLatex = `
-\\documentclass[margin=2pt]{standalone}
+\\documentclass[margin=5pt]{standalone}
+\\usepackage[utf8]{inputenc}
 \\usepackage{tikz}
 \\usepackage{chemfig}
 \\usepackage{circuitikz}
 \\usepackage{pgfplots}
 \\usepackage{amsmath}
-\\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\\usepackage{amssymb}
+\\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,decorations.pathmorphing}
+\\pgfplotsset{compat=1.18}
 \\begin{document}
-\\begin{tikzpicture}
-${tikzCode}
-\\end{tikzpicture}
+${isTikzEnv ? tikzCode : `\\\\begin{tikzpicture}\n${tikzCode}\n\\\\end{tikzpicture}`}
 \\end{document}`;
 
   try {
     const svg = await tex2svg(fullLatex, {
-      tikzLibraries: 'arrows.meta,calc,positioning,shapes.geometric',
-      embedFontCss: false,
+      tikzLibraries: 'arrows.meta,calc,positioning,shapes.geometric,decorations.pathmorphing',
+      embedFontCss: true,
     });
     return svg;
   } catch (err) {
@@ -34,7 +37,6 @@ ${tikzCode}
     return null;
   }
 }
-
 export async function createTest(formData: FormData) {
   try {
     const title = formData.get("title") as string;

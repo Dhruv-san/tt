@@ -75,7 +75,7 @@ const TikZRenderer = ({ svg }: { svg: string }) => {
   return (
     <div className="rounded-2xl overflow-hidden border border-slate-100 shadow-lg p-6 bg-white flex items-center justify-center min-h-[200px] w-full tikz-svg-display my-6">
       <div
-        className="max-w-full overflow-x-auto diagram-svg-container flex items-center justify-center"
+        className="max-w-full overflow-x-auto diagram-svg-container flex items-center justify-center [&_svg]:max-w-full [&_svg]:h-auto"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
     </div>
@@ -103,7 +103,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
   // MathJax re-render whenever question changes
   useEffect(() => {
     if ((window as any).MathJax) {
-      (window as any).MathJax.typesetPromise();
+      setTimeout(() => { if ((window as any).MathJax) (window as any).MathJax.typesetPromise(); }, 100);
     }
   }, [currentIdx]);
 

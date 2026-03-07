@@ -1,0 +1,2 @@
+  const isTikzEnv = tikzCode.includes("\\begin{tikzpicture}") || tikzCode.includes("\\begin{circuitikz}");
+${isTikzEnv ? tikzCode : `\\\\begin{tikzpicture}\n${tikzCode}\n\\\\end{tikzpicture}`}
