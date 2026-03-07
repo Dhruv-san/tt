@@ -6,14 +6,22 @@ import { TestType } from "@prisma/client";
 // @ts-ignore
 import tex2svg from 'node-tikzjax';
 
+export async function getTikZPreview(tikzCode: string) {
+  return await compileTikZ(tikzCode);
+}
+
 async function compileTikZ(tikzCode: string) {
   if (!tikzCode || !tikzCode.trim()) return null;
 
   const isTikzEnv = tikzCode.includes("\\begin{tikzpicture}") || tikzCode.includes("\\begin{circuitikz}");
+  const isDocument = tikzCode.includes("\\begin{document}");
 
-  const fullLatex = `
-\\documentclass[margin=5pt]{standalone}
-\\usepackage[utf8]{inputenc}
+  let fullLatex = "";
+
+  if (isDocument) {
+    fullLatex = tikzCode;
+  } else {
+    fullLatex = `
 \\usepackage{tikz}
 \\usepackage{chemfig}
 \\usepackage{circuitikz}
@@ -23,12 +31,12 @@ async function compileTikZ(tikzCode: string) {
 \\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,decorations.pathmorphing}
 \\pgfplotsset{compat=1.18}
 \\begin{document}
-${isTikzEnv ? tikzCode : `\\\\begin{tikzpicture}\n${tikzCode}\n\\\\end{tikzpicture}`}
+${isTikzEnv ? tikzCode : `\\begin{tikzpicture}\n${tikzCode}\n\\end{tikzpicture}`}
 \\end{document}`;
+  }
 
   try {
-    const svg = await tex2svg(fullLatex, {
-      tikzLibraries: 'arrows.meta,calc,positioning,shapes.geometric,decorations.pathmorphing',
+    const svg = await (tex2svg as any)(fullLatex, {
       embedFontCss: true,
     });
     return svg;
@@ -37,6 +45,7 @@ ${isTikzEnv ? tikzCode : `\\\\begin{tikzpicture}\n${tikzCode}\n\\\\end{tikzpictu
     return null;
   }
 }
+
 export async function createTest(formData: FormData) {
   try {
     const title = formData.get("title") as string;

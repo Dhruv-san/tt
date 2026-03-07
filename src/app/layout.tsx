@@ -28,9 +28,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        <link rel="stylesheet" type="text/css" href="https://tikzjax.com/v1/fonts.css" />
-      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
@@ -49,8 +46,8 @@ export default function RootLayout({
           {`
             window.MathJax = {
               tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                inlineMath: [['$', '$'], ['\\\\(', '\\\\)'], ['\\\\\\\\(', '\\\\\\\\)']],
+                displayMath: [['$$', '$$'], ['\\\\[', '\\\\]'], ['\\\\\\\\[', '\\\\\\\\\\]']],
                 processEscapes: true
               },
               options: {
@@ -62,12 +59,6 @@ export default function RootLayout({
         </Script>
         <Script
           src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
-          strategy="afterInteractive"
-        />
-
-        {/* TikZJax for LaTeX Diagrams */}
-        <Script
-          src="https://tikzjax.com/v1/tikzjax.js"
           strategy="afterInteractive"
         />
       </body>

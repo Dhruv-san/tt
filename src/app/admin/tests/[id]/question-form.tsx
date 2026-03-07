@@ -48,6 +48,14 @@ export const QuestionForm = ({
     setLoading(true);
     const formData = new FormData(e.currentTarget);
 
+    console.log("Submitting Question Form:", {
+      text: formData.get("text"),
+      subject,
+      imageUrl,
+      hasTikz: !!tikzCode,
+      correctOption: formData.get("correctOption")
+    });
+
     if (imageUrl) formData.append("imageUrl", imageUrl);
     if (tikzCode) formData.append("tikzCode", tikzCode);
     formData.append("subject", subject);
