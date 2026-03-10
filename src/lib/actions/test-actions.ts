@@ -3,48 +3,9 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { TestType } from "@prisma/client";
-// @ts-ignore
-import tex2svg from 'node-tikzjax';
 
-export async function getTikZPreview(tikzCode: string) {
-  return await compileTikZ(tikzCode);
-}
 
-async function compileTikZ(tikzCode: string) {
-  if (!tikzCode || !tikzCode.trim()) return null;
 
-  const isTikzEnv = tikzCode.includes("\\begin{tikzpicture}") || tikzCode.includes("\\begin{circuitikz}");
-  const isDocument = tikzCode.includes("\\begin{document}");
-
-  let fullLatex = "";
-
-  if (isDocument) {
-    fullLatex = tikzCode;
-  } else {
-    fullLatex = `
-\\usepackage{tikz}
-\\usepackage{chemfig}
-\\usepackage{circuitikz}
-\\usepackage{pgfplots}
-\\usepackage{amsmath}
-\\usepackage{amssymb}
-\\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,decorations.pathmorphing}
-\\pgfplotsset{compat=1.18}
-\\begin{document}
-${isTikzEnv ? tikzCode : `\\begin{tikzpicture}\n${tikzCode}\n\\end{tikzpicture}`}
-\\end{document}`;
-  }
-
-  try {
-    const svg = await (tex2svg as any)(fullLatex, {
-      embedFontCss: true,
-    });
-    return svg;
-  } catch (err) {
-    console.error('TikZ compile error:', err);
-    return null;
-  }
-}
 
 export async function createTest(formData: FormData) {
   try {
@@ -112,9 +73,9 @@ export async function addQuestion(testId: string, formData: FormData) {
     const explanation = formData.get("explanation") as string;
     const marks = parseInt(formData.get("marks") as string) || 1;
     const imageUrl = formData.get("imageUrl") as string;
-    const tikzCode = formData.get("tikzCode") as string;
+    const diagramSvg = formData.get("diagramSvg") as string;
 
-    const tikzSvg = await compileTikZ(tikzCode);
+
 
     const question = await db.question.create({
       data: {
@@ -126,8 +87,8 @@ export async function addQuestion(testId: string, formData: FormData) {
         explanation,
         marks,
         imageUrl: imageUrl || null,
-        tikzCode: tikzCode || null,
-        tikzSvg: tikzSvg || null,
+        diagramSvg: diagramSvg || null,
+
       },
     });
 
@@ -155,9 +116,9 @@ export async function updateQuestion(questionId: string, testId: string, formDat
     const explanation = formData.get("explanation") as string;
     const marks = parseInt(formData.get("marks") as string) || 1;
     const imageUrl = formData.get("imageUrl") as string;
-    const tikzCode = formData.get("tikzCode") as string;
+    const diagramSvg = formData.get("diagramSvg") as string;
 
-    const tikzSvg = await compileTikZ(tikzCode);
+
 
     const question = await db.question.update({
       where: { id: questionId },
@@ -169,8 +130,8 @@ export async function updateQuestion(questionId: string, testId: string, formDat
         explanation,
         marks,
         imageUrl: imageUrl || null,
-        tikzCode: tikzCode || null,
-        tikzSvg: tikzSvg || null,
+        diagramSvg: diagramSvg || null,
+
       },
     });
 

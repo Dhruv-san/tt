@@ -70,12 +70,12 @@ const PaletteButton = React.memo(({ idx, status, current, onClick }: { idx: numb
 });
 PaletteButton.displayName = "PaletteButton";
 
-// TikZ Renderer Component (Now using server-compiled SVG)
-const TikZRenderer = ({ svg }: { svg: string }) => {
+// Diagram Renderer Component (Now using lightweight SVG strings)
+const DiagramRenderer = ({ svg }: { svg: string }) => {
   return (
-    <div className="rounded-2xl overflow-hidden border border-slate-100 shadow-lg p-6 bg-white flex items-center justify-center min-h-[200px] w-full tikz-svg-display my-6">
+    <div className="rounded-2xl overflow-hidden border border-slate-100 shadow-lg p-6 bg-white flex items-center justify-center min-h-[150px] w-full my-6">
       <div
-        className="max-w-full overflow-x-auto diagram-svg-container flex items-center justify-center [&_svg]:max-w-full [&_svg]:h-auto"
+        className="max-w-full overflow-x-auto flex items-center justify-center [&_svg]:max-w-full [&_svg]:h-auto"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
     </div>
@@ -99,23 +99,6 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
     answersRef.current = answers;
     isSubmittingRef.current = isSubmitting;
   }, [answers, isSubmitting]);
-
-  // MathJax re-render whenever question changes
-  useEffect(() => {
-    const triggerMathJax = () => {
-      if ((window as any).MathJax && (window as any).MathJax.typesetPromise) {
-        (window as any).MathJax.typesetPromise().catch((err: any) => console.error("MathJax error:", err));
-      }
-    };
-
-    triggerMathJax();
-    const timer = setTimeout(triggerMathJax, 500);
-    const timer2 = setTimeout(triggerMathJax, 1500);
-    return () => {
-      clearTimeout(timer);
-      clearTimeout(timer2);
-    };
-  }, [currentIdx]);
 
   const handleTick = useCallback((time: number) => {
     timeLeftRef.current = time;
@@ -189,15 +172,13 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
               onTimeUp={handleSubmit}
               onTick={handleTick}
             />
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden w-10 h-10 rounded-xl touch-manipulation"
+            <button
               onClick={() => setIsPaletteOpen(!isPaletteOpen)}
+              className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 active:scale-95 transition-all touch-manipulation"
               data-testid="palette-toggle"
             >
               {isPaletteOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </Button>
+            </button>
           </div>
         </header>
 
@@ -219,7 +200,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
               </CardHeader>
 
               {/* Question Content - Scrollable */}
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-10 touch-pan-y tex2jax_process">
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-10 touch-pan-y">
                 <div className="space-y-6 md:space-y-8 pb-10">
                   <div className="text-xl md:text-2xl font-bold leading-[1.4] text-slate-800 whitespace-pre-wrap">
                     {currentQuestion.text}
@@ -237,8 +218,8 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
                     </div>
                   )}
 
-                  {currentQuestion.tikzSvg && (
-                    <TikZRenderer svg={currentQuestion.tikzSvg} />
+                  {currentQuestion.diagramSvg && (
+                    <DiagramRenderer svg={currentQuestion.diagramSvg} />
                   )}
 
                   <RadioGroup
@@ -332,15 +313,13 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
               <h3 className="text-xl md:text-2xl font-black text-slate-800 tracking-tighter mb-2 uppercase">Palette</h3>
               <div className="h-1 w-12 bg-primary rounded-full" />
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 touch-manipulation"
+            <button
+              className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 active:scale-95 transition-all touch-manipulation"
               onClick={() => setIsPaletteOpen(false)}
               data-testid="palette-close-button"
             >
               <X className="h-6 w-6" />
-            </Button>
+            </button>
           </div>
 
           <div className="flex-1 overflow-y-auto custom-scrollbar -mx-2 px-2 pb-6 touch-pan-y">

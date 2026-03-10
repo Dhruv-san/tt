@@ -1,0 +1,18 @@
+
+> web@0.1.0 dev
+> next dev -p 3009
+
+   ▲ Next.js 15.1.7
+   - Local:        http://localhost:3009
+   - Network:      http://192.168.0.2:3009
+   - Environments: .env
+
+ ✓ Starting...
+ ✓ Ready in 4s
+ ○ Compiling / ...
+ ✓ Compiled / in 9.3s (1070 modules)
+ ✓ Compiled in 1018ms (470 modules)
+ GET / 200 in 13707ms
+ ○ Compiling /api/auth/[...nextauth] ...
+ ✓ Compiled /api/auth/[...nextauth] in 1132ms (1304 modules)
+ ✓ Compiled in 1675ms (485 modules)

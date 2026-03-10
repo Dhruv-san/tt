@@ -41,27 +41,6 @@ export default function RootLayout({
           <Toaster />
         </AuthProvider>
 
-        {/* MathJax for LaTeX Symbols */}
-        <Script id="mathjax-config" strategy="beforeInteractive">
-          {`
-            window.MathJax = {
-              tex: {
-                inlineMath: [['$', '$'], ['\\\\(', '\\\\)'], ['\\\\\\\\(', '\\\\\\\\)']],
-                displayMath: [['$$', '$$'], ['\\\\[', '\\\\]'], ['\\\\\\\\[', '\\\\\\\\\\]']],
-                processEscapes: true
-              },
-              options: {
-                ignoreHtmlClass: 'tex2jax_ignore',
-                processHtmlClass: 'tex2jax_process'
-              }
-            };
-          `}
-        </Script>
-        <Script
-          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
-          strategy="afterInteractive"
-        />
-
         {/* Global fix for passive event listener warnings */}
         <Script id="passive-event-fix" strategy="afterInteractive">
           {`

@@ -17,7 +17,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Plus, ImagePlus, CheckCircle, Pencil, X, Code, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { CldUploadWidget } from "next-cloudinary";
-import { TikZPreview } from "@/components/admin/tikz-preview";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
@@ -40,7 +39,7 @@ export const QuestionForm = ({
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string>(initialData?.imageUrl || "");
-  const [tikzCode, setTikzCode] = useState<string>(initialData?.tikzCode || "");
+  const [diagramSvg, setDiagramSvg] = useState<string>(initialData?.diagramSvg || "");
   const [subject, setSubject] = useState<string>(initialData?.subject || availableSubjects[0] || "General");
   const [isCloudinaryReady, setIsCloudinaryReady] = useState(false);
 
@@ -49,16 +48,8 @@ export const QuestionForm = ({
     setLoading(true);
     const formData = new FormData(e.currentTarget);
 
-    console.log("Submitting Question Form:", {
-      text: formData.get("text"),
-      subject,
-      imageUrl,
-      hasTikz: !!tikzCode,
-      correctOption: formData.get("correctOption")
-    });
-
     if (imageUrl) formData.append("imageUrl", imageUrl);
-    if (tikzCode) formData.append("tikzCode", tikzCode);
+    if (diagramSvg) formData.append("diagramSvg", diagramSvg);
     formData.append("subject", subject);
 
     try {
@@ -69,7 +60,7 @@ export const QuestionForm = ({
         await addQuestion(testId, formData);
         toast.success("Question added!");
         setImageUrl("");
-        setTikzCode("");
+        setDiagramSvg("");
       }
       setOpen(false);
     } catch (error) {
@@ -97,7 +88,7 @@ export const QuestionForm = ({
       <DialogContent className="max-w-5xl rounded-[2.5rem] overflow-y-auto max-h-[90vh] bg-white p-0">
         <DialogHeader className="p-10 pb-4">
           <DialogTitle className="text-3xl font-black tracking-tight text-slate-800">{initialData ? "Edit Question" : "Add New Question"}</DialogTitle>
-          <DialogDescription className="text-slate-500 font-medium">Configure diagram types and question text below.</DialogDescription>
+          <DialogDescription className="text-slate-500 font-medium">Configure diagrams and question text below.</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="p-10 pt-0 space-y-8">
@@ -115,10 +106,10 @@ export const QuestionForm = ({
                 </Badge>
               )}
             </div>
-            <Tabs defaultValue={tikzCode ? "tikz" : "upload"} className="w-full">
+            <Tabs defaultValue={diagramSvg ? "svg" : "upload"} className="w-full">
               <TabsList className="grid w-full grid-cols-2 bg-slate-100 rounded-xl p-1 mb-6">
                 <TabsTrigger value="upload" className="rounded-lg font-black text-[10px] uppercase tracking-wider py-3"><ImagePlus className="h-4 w-4 mr-2" /> Image Upload</TabsTrigger>
-                <TabsTrigger value="tikz" className="rounded-lg font-black text-[10px] uppercase tracking-wider py-3"><Code className="h-4 w-4 mr-2" /> TikZ LaTeX</TabsTrigger>
+                <TabsTrigger value="svg" className="rounded-lg font-black text-[10px] uppercase tracking-wider py-3"><Code className="h-4 w-4 mr-2" /> SVG Code</TabsTrigger>
               </TabsList>
 
               <TabsContent value="upload" className="mt-0">
@@ -137,14 +128,12 @@ export const QuestionForm = ({
                     <CldUploadWidget
                       uploadPreset="gre_admin_uploads"
                       onSuccess={(result: any) => {
-                        console.log("Upload Success:", result);
                         if (result.event === "success") {
                           setImageUrl((result.info as any).secure_url);
                           toast.success("Image uploaded successfully!");
                         }
                       }}
                       onError={(error: any) => {
-                        console.error("Upload Error:", error);
                         toast.error("Upload failed. Check console for details.");
                       }}
                     >
@@ -159,6 +148,7 @@ export const QuestionForm = ({
                         </Button>
                       )}
                     </CldUploadWidget>
+                    )}
 
                     {imageUrl && (
                       <div className="flex items-center gap-2">
@@ -172,11 +162,31 @@ export const QuestionForm = ({
                 </div>
               </TabsContent>
 
-              <TabsContent value="tikz" className="mt-0">
-                <TikZPreview
-                  initialCode={tikzCode}
-                  onCodeChange={(code) => setTikzCode(code)}
-                />
+              <TabsContent value="svg" className="mt-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Paste SVG Code</Label>
+                    <Textarea
+                      value={diagramSvg}
+                      onChange={(e) => setDiagramSvg(e.target.value)}
+                      placeholder="<svg ...>...</svg>"
+                      className="min-h-[200px] font-mono text-sm rounded-2xl border-slate-200 p-4"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">SVG Preview</Label>
+                    <div className="min-h-[200px] flex items-center justify-center p-4 bg-slate-50 rounded-2xl border border-slate-100 overflow-hidden">
+                      {diagramSvg ? (
+                        <div
+                          className="max-w-full max-h-full [&_svg]:max-w-full [&_svg]:h-auto"
+                          dangerouslySetInnerHTML={{ __html: diagramSvg }}
+                        />
+                      ) : (
+                        <p className="text-slate-300 text-xs font-bold uppercase tracking-widest">No SVG Input</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
               </TabsContent>
             </Tabs>
           </div>

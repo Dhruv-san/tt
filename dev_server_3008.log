@@ -17,3 +17,10 @@
  GET / 200 in 19013ms
  ○ Compiling /api/auth/[...nextauth] ...
  ✓ Compiled /api/auth/[...nextauth] in 1778ms (1318 modules)
+ ✓ Compiled in 6.9s (485 modules)
+ ✓ Compiled in 3.6s (485 modules)
+ ✓ Compiled in 868ms (485 modules)
+ ✓ Compiled in 512ms (485 modules)
+ ✓ Compiled in 449ms (485 modules)
+ ✓ Compiled in 772ms (485 modules)
+ ✓ Compiled in 1210ms (485 modules)
