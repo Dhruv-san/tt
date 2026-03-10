@@ -28,10 +28,15 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
   let test: any = null;
   let availableSubjects: string[] = [];
   try {
-    test = await db.test.findUnique({
+    const rawTest = await db.test.findUnique({
       where: { id },
       include: { questions: { orderBy: { createdAt: 'asc' } } },
     });
+
+    if (rawTest) {
+      // Serialize to plain object to avoid Next.js serialization errors (Date fields, etc)
+      test = JSON.parse(JSON.stringify(rawTest));
+    }
 
     const dbSubjects = await getSubjects();
     availableSubjects = dbSubjects.length > 0
@@ -128,7 +133,7 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
                      </div>
                      <div className="flex items-center gap-3 mt-1">
                         {q.imageUrl && <div className="text-[10px] font-black text-emerald-600 uppercase tracking-widest italic flex items-center gap-1">• Has Diagram</div>}
-                        {q.tikzCode && <div className="text-[10px] font-black text-blue-600 uppercase tracking-widest italic flex items-center gap-1">• TikZ LaTeX</div>}
+                        {q.diagramSvg && <div className="text-[10px] font-black text-blue-600 uppercase tracking-widest italic flex items-center gap-1">• SVG Diagram</div>}
                      </div>
                   </TableCell>
                   <TableCell className="text-center font-black text-primary font-mono">{q.marks}</TableCell>

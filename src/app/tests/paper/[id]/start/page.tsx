@@ -17,10 +17,14 @@ export default async function StartTestPage({ params }: { params: Promise<{ id: 
 
   let test: any = null;
   try {
-    test = await db.test.findUnique({
+    const rawTest = await db.test.findUnique({
       where: { id },
       include: { questions: { orderBy: { createdAt: 'asc' } } },
     });
+
+    if (rawTest) {
+      test = JSON.parse(JSON.stringify(rawTest));
+    }
   } catch (e) {
     return <div className="min-h-screen gradient-bg flex items-center justify-center"><ErrorState title="System Error" message="Failed to load examination environment." /></div>;
   }

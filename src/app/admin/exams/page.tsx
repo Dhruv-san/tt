@@ -6,7 +6,9 @@ import { Trophy } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export default async function AdminExamsPage() {
-  const exams = await getExams();
+  const rawExams = await getExams();
+  // Serialize
+  const exams = JSON.parse(JSON.stringify(rawExams));
 
   return (
     <div className="container mx-auto py-10 px-4 space-y-8">
@@ -19,7 +21,7 @@ export default async function AdminExamsPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {exams.map((exam) => (
+        {exams.map((exam: any) => (
           <div key={exam.id} className="group bg-white p-6 rounded-[2rem] border-2 border-slate-50 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 relative overflow-hidden">
             <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
                <DeleteExamButton id={exam.id} name={exam.name} />

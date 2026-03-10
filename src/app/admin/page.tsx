@@ -28,9 +28,11 @@ export default async function AdminPage() {
 
   let tests: any[] = [];
   try {
-    tests = await db.test.findMany({
+    const rawTests = await db.test.findMany({
       orderBy: { createdAt: "desc" },
     });
+    // Serialize to avoid Next.js serialization errors (Date fields, etc)
+    tests = JSON.parse(JSON.stringify(rawTests));
   } catch (e) {
     return <div className="p-10"><ErrorState title="Database Error" message="Could not fetch management data from the vault." /></div>;
   }
