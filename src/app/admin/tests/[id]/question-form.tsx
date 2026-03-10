@@ -42,6 +42,7 @@ export const QuestionForm = ({
   const [imageUrl, setImageUrl] = useState<string>(initialData?.imageUrl || "");
   const [tikzCode, setTikzCode] = useState<string>(initialData?.tikzCode || "");
   const [subject, setSubject] = useState<string>(initialData?.subject || availableSubjects[0] || "General");
+  const [isCloudinaryReady, setIsCloudinaryReady] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -123,6 +124,16 @@ export const QuestionForm = ({
               <TabsContent value="upload" className="mt-0">
                 <div className="p-6 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
                   <div className="flex flex-wrap items-center gap-4">
+                    {!isCloudinaryReady ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setIsCloudinaryReady(true)}
+                        className="bg-white rounded-xl font-black text-[10px] uppercase tracking-widest h-12 px-6"
+                      >
+                        {imageUrl ? "Change Image" : "Choose Diagram"}
+                      </Button>
+                    ) : (
                     <CldUploadWidget
                       uploadPreset="gre_admin_uploads"
                       onSuccess={(result: any) => {

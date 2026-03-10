@@ -61,6 +61,29 @@ export default function RootLayout({
           src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
           strategy="afterInteractive"
         />
+
+        {/* Global fix for passive event listener warnings */}
+        <Script id="passive-event-fix" strategy="afterInteractive">
+          {`
+            (function() {
+              const originalAddEventListener = EventTarget.prototype.addEventListener;
+              EventTarget.prototype.addEventListener = function(type, listener, options) {
+                if (type === 'touchstart' || type === 'touchmove' || type === 'wheel') {
+                  if (typeof options === 'boolean') {
+                    options = { capture: options, passive: true };
+                  } else if (typeof options === 'object') {
+                    if (options.passive === undefined) {
+                      options.passive = true;
+                    }
+                  } else {
+                    options = { passive: true };
+                  }
+                }
+                return originalAddEventListener.call(this, type, listener, options);
+              };
+            })();
+          `}
+        </Script>
       </body>
     </html>
   );

@@ -1,0 +1,19 @@
+
+> web@0.1.0 dev
+> next dev -p 3008
+
+   ▲ Next.js 15.1.7
+   - Local:        http://localhost:3008
+   - Network:      http://192.168.0.2:3008
+   - Environments: .env
+
+ ✓ Starting...
+ ✓ Ready in 3.3s
+ ○ Compiling / ...
+<w> [webpack.cache.PackFileCacheStrategy] Restoring failed for Compilation/modules|javascript/auto|/app/node_modules/next/dist/build/webpack/loaders/next-flight-css-loader.js??ruleSet[1].rules[13].oneOf[10].use[0]!/app/node_modules/next/dist/compiled/mini-css-extract-plugin/loader.js??ruleSet[1].rules[13].oneOf[10].use[1]!/app/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[2]!/app/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[3]!/app/src/app/globals.css|app-pages-browser from pack: Error: invalid literal/lengths set
+<w> [webpack.cache.PackFileCacheStrategy] Restoring failed for Compilation/modules|/app/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[2]!/app/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[3]!/app/src/app/globals.css from pack: Error: invalid literal/lengths set
+<w> [webpack.cache.PackFileCacheStrategy] Restoring failed for Compilation/modules|css|/app/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[2]!/app/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[3]!/app/src/app/globals.css|0 from pack: Error: invalid literal/lengths set
+ ✓ Compiled / in 15.5s (1102 modules)
+ GET / 200 in 19013ms
+ ○ Compiling /api/auth/[...nextauth] ...
+ ✓ Compiled /api/auth/[...nextauth] in 1778ms (1318 modules)

@@ -102,9 +102,19 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
 
   // MathJax re-render whenever question changes
   useEffect(() => {
-    if ((window as any).MathJax) {
-      setTimeout(() => { if ((window as any).MathJax) (window as any).MathJax.typesetPromise(); }, 100);
-    }
+    const triggerMathJax = () => {
+      if ((window as any).MathJax && (window as any).MathJax.typesetPromise) {
+        (window as any).MathJax.typesetPromise().catch((err: any) => console.error("MathJax error:", err));
+      }
+    };
+
+    triggerMathJax();
+    const timer = setTimeout(triggerMathJax, 500);
+    const timer2 = setTimeout(triggerMathJax, 1500);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(timer2);
+    };
   }, [currentIdx]);
 
   const handleTick = useCallback((time: number) => {
