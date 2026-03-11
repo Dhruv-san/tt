@@ -48,7 +48,7 @@ export default async function CategoryTestsPage({
       whereClause.type = type as TestType;
     }
 
-    tests = await db.test.findMany({
+    const rawTests = await db.test.findMany({
       where: whereClause,
       include: {
         _count: {
@@ -60,6 +60,8 @@ export default async function CategoryTestsPage({
         { createdAt: "desc" }
       ],
     });
+    // Serialize
+    tests = JSON.parse(JSON.stringify(rawTests));
   } catch (e) {
     return <div className="min-h-screen gradient-bg flex items-center justify-center p-10"><ErrorState title="Database Connection Error" /></div>;
   }

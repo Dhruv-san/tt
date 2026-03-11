@@ -8,7 +8,7 @@ import { ErrorState } from "@/components/error-state";
 export default async function LeaderboardPage() {
   let topUsers: any[] = [];
   try {
-    topUsers = await db.user.findMany({
+    const rawTopUsers = await db.user.findMany({
       orderBy: { cumulativeScore: "desc" },
       take: 50,
       select: {
@@ -20,6 +20,8 @@ export default async function LeaderboardPage() {
         },
       },
     });
+    // Serialize
+    topUsers = JSON.parse(JSON.stringify(rawTopUsers));
   } catch (e) {
     return <div className="min-h-screen gradient-bg flex items-center justify-center"><ErrorState title="Leaderboard Unavailable" /></div>;
   }

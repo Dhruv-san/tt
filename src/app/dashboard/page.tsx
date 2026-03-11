@@ -1,15 +1,14 @@
 export const dynamic = "force-dynamic";
+import { db } from "@/lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
-import { db } from "@/lib/db";
-import { redirect } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
   User,
-  Target,
   TrendingUp,
+  Target,
   TrendingDown,
   Zap,
   BarChart3,
@@ -17,32 +16,37 @@ import {
 } from "lucide-react";
 
 export default async function DashboardPage() {
-  console.log("Dashboard Page reached");
   const session = await getServerSession(authOptions);
-  console.log("Session:", session ? "Found" : "Not Found");
 
   // Mock user for testing if no session
   const userEmail = session?.user?.email || "test@example.com";
 
-  let user = await db.user.findUnique({
-    where: { email: userEmail },
-    include: {
-      attempts: {
-        where: { completed: true },
-        include: {
-          test: true,
+  let user: any = null;
+  try {
+    const rawUser = await db.user.findUnique({
+      where: { email: userEmail },
+      include: {
+        attempts: {
+          where: { completed: true },
+          include: {
+            test: true,
+          },
+          orderBy: { createdAt: "desc" },
         },
-        orderBy: { createdAt: "desc" },
       },
-    },
-  });
+    });
+    if (rawUser) {
+      user = JSON.parse(JSON.stringify(rawUser));
+    }
+  } catch (error) {
+    console.error("Dashboard DB error:", error);
+  }
 
   if (!user) {
-     // Create a dummy user for visual verification
      return (
        <div className="p-20 text-center">
          <h1 className="text-4xl font-bold">Please login to view dashboard</h1>
-         <p className="mt-4">If you are seeing this, the dashboard route is working.</p>
+         <p className="mt-4">You need to be logged in to track your progress.</p>
        </div>
      );
   }
@@ -56,7 +60,7 @@ export default async function DashboardPage() {
   // Analytics Logic
   const subjectStats: Record<string, { correct: number; total: number; attempts: number }> = {};
 
-  user.attempts.forEach((attempt) => {
+  user.attempts.forEach((attempt: any) => {
     const subject = attempt.test.subject || "General";
     if (!subjectStats[subject]) {
       subjectStats[subject] = { correct: 0, total: 0, attempts: 0 };
@@ -200,9 +204,9 @@ export default async function DashboardPage() {
                   </div>
                   <h3 className="text-lg font-black text-slate-800 mb-2 uppercase tracking-tight">Daily Goal</h3>
                   <p className="text-xs text-slate-400 font-bold leading-relaxed mb-6">Complete at least 3 practice sets daily to stay on top of the leaderboard.</p>
-                  <Progress value={Math.min((user.attempts.filter(a => new Date(a.createdAt).toDateString() === new Date().toDateString()).length / 3) * 100, 100)} className="h-2 w-full mb-2" />
+                  <Progress value={Math.min((user.attempts.filter((a: any) => new Date(a.createdAt).toDateString() === new Date().toDateString()).length / 3) * 100, 100)} className="h-2 w-full mb-2" />
                   <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                    {user.attempts.filter(a => new Date(a.createdAt).toDateString() === new Date().toDateString()).length}/3 Completed
+                    {user.attempts.filter((a: any) => new Date(a.createdAt).toDateString() === new Date().toDateString()).length}/3 Completed
                   </span>
                </CardContent>
             </Card>

@@ -57,7 +57,9 @@ const COLOR_MAP: Record<string, string> = {
 const DEFAULT_COLOR = "from-primary to-primary/80";
 
 export default async function SubjectsPage() {
-  const dbSubjects = await getSubjects();
+  const rawDbSubjects = await getSubjects();
+  // Serialize
+  const dbSubjects = JSON.parse(JSON.stringify(rawDbSubjects));
 
   // Combine defaults with DB subjects
   const defaultSubjects = [
@@ -73,7 +75,7 @@ export default async function SubjectsPage() {
   ];
 
   // Map DB subjects to the format expected by UI
-  const mappedDbSubjects = dbSubjects.map(s => ({
+  const mappedDbSubjects = dbSubjects.map((s: any) => ({
     name: s.name,
     desc: s.description || "Specialized practice module",
     isDb: true

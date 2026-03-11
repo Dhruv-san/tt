@@ -5,11 +5,13 @@ import { EXAM_CATEGORIES } from "@/lib/constants";
 import { getExams } from "@/lib/actions/exam-actions";
 
 export default async function PYQsPage() {
-  const dbExams = await getExams();
+  const rawDbExams = await getExams();
+  // Serialize
+  const dbExams = JSON.parse(JSON.stringify(rawDbExams));
 
   // Combine hardcoded defaults with dynamic exams
   const defaultKeys = ["UPSC", "SSC", "SSC_CHSL", "MTS", "JEE"];
-  const allExamSlugs = new Set([...defaultKeys, ...dbExams.map(e => e.slug)]);
+  const allExamSlugs = new Set([...defaultKeys, ...dbExams.map((e: any) => e.slug)]);
 
   return (
     <div className="min-h-screen gradient-bg container-dots py-20 px-6">
@@ -28,7 +30,7 @@ export default async function PYQsPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
           {Array.from(allExamSlugs).map((id) => {
             const cat = EXAM_CATEGORIES[id as keyof typeof EXAM_CATEGORIES] || {
-              name: dbExams.find(e => e.slug === id)?.name || id,
+              name: dbExams.find((e: any) => e.slug === id)?.name || id,
               desc: "Previous year papers for " + id,
               icon: GraduationCap,
               color: "from-slate-400 to-slate-600"

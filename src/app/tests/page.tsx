@@ -8,12 +8,14 @@ import { ArrowRight, GraduationCap } from "lucide-react";
 import { getExams } from "@/lib/actions/exam-actions";
 
 export default async function TestsPage() {
-  const dbExams = await getExams();
+  const rawDbExams = await getExams();
+  // Serialize
+  const dbExams = JSON.parse(JSON.stringify(rawDbExams));
 
   // Combine hardcoded and dynamic exams
   const allExamMap: Record<string, any> = { ...EXAM_CATEGORIES };
 
-  dbExams.forEach(exam => {
+  dbExams.forEach((exam: any) => {
     if (!allExamMap[exam.slug]) {
       allExamMap[exam.slug] = {
         name: exam.name,

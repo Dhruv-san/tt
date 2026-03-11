@@ -11,13 +11,20 @@ export default async function ResultsPage() {
   const session = await getServerSession(authOptions);
   if (!session || !session.user) redirect("/login");
 
-  // Only take the 2 most recent attempts (Current and Previous)
-  const attempts = await db.attempt.findMany({
-    where: { userId: (session.user as any).id },
-    include: { test: true },
-    orderBy: { createdAt: "desc" },
-    take: 2,
-  });
+  let attempts: any[] = [];
+  try {
+    const rawAttempts = await db.attempt.findMany({
+      where: { userId: (session.user as any).id },
+      include: { test: true },
+      orderBy: { createdAt: "desc" },
+      take: 2,
+    });
+    // Serialize to plain object
+    attempts = JSON.parse(JSON.stringify(rawAttempts));
+  } catch (error) {
+    console.error("Failed to fetch results:", error);
+    attempts = [];
+  }
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);
