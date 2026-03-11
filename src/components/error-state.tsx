@@ -1,3 +1,5 @@
+"use client";
+
 import { Database, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -14,7 +16,7 @@ export function ErrorState({ title, message }: { title?: string; message?: strin
         {message || "We are having trouble connecting to the database. Please check your connection and try again."}
       </p>
       <Button
-        onClick={() => window.location.reload()}
+        onClick={() => typeof window !== 'undefined' && window.location.reload()}
         variant="outline"
         className="rounded-xl font-bold px-8 h-12 border-2"
       >

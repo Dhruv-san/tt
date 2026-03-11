@@ -4,9 +4,10 @@ import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 
 export async function getExams() {
-  return await db.exam.findMany({
+  const exams = await db.exam.findMany({
     orderBy: { createdAt: "desc" },
   });
+  return JSON.parse(JSON.stringify(exams));
 }
 
 export async function createExam(formData: FormData) {
@@ -14,7 +15,7 @@ export async function createExam(formData: FormData) {
   const description = (formData.get("description") as string).trim();
   const slug = name.toLowerCase().replace(/\s+/g, "-");
 
-  await db.exam.create({
+  const exam = await db.exam.create({
     data: {
       name,
       description,
@@ -27,6 +28,7 @@ export async function createExam(formData: FormData) {
   revalidatePath("/tests");
   revalidatePath("/pyqs");
   revalidatePath("/");
+  return JSON.parse(JSON.stringify(exam));
 }
 
 export async function deleteExam(id: string) {

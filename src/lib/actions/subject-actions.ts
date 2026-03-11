@@ -5,9 +5,10 @@ import { revalidatePath } from "next/cache";
 
 export async function getSubjects() {
   try {
-    return await db.subject.findMany({
+    const subjects = await db.subject.findMany({
       orderBy: { name: 'asc' }
     });
+    return JSON.parse(JSON.stringify(subjects));
   } catch (error) {
     console.error("Failed to fetch subjects:", error);
     return [];
@@ -33,7 +34,7 @@ export async function createSubject(formData: FormData) {
     revalidatePath("/admin/tests/new");
     revalidatePath("/subjects");
     revalidatePath("/");
-    return { success: true, subject };
+    return { success: true, subject: JSON.parse(JSON.stringify(subject)) };
   } catch (error) {
     console.error("Failed to create subject:", error);
     return { success: false, error: "Failed to create subject" };

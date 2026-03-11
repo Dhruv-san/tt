@@ -23,7 +23,7 @@ export default async function LeaderboardPage() {
     // Serialize
     topUsers = JSON.parse(JSON.stringify(rawTopUsers));
   } catch (e) {
-    return <div className="min-h-screen gradient-bg flex items-center justify-center"><ErrorState title="Leaderboard Unavailable" /></div>;
+    return <div className="min-h-screen gradient-bg flex items-center justify-center"><ErrorState title="Leaderboard Unavailable" message="Failed to load student rankings. Check your connection." /></div>;
   }
 
   return (

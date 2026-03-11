@@ -34,7 +34,6 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
     });
 
     if (rawTest) {
-      // Serialize to plain object to avoid Next.js serialization errors (Date fields, etc)
       test = JSON.parse(JSON.stringify(rawTest));
     }
 
@@ -44,7 +43,12 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
       : ["General", "Mathematics", "Science", "History", "Geography", "Polity", "Economics", "English", "Reasoning"];
 
   } catch (e) {
-    return <div className="p-10"><ErrorState title="Admin DB Error" message="Could not load test management data." /></div>;
+    console.error("Admin DB Error:", e);
+    return (
+      <div className="container mx-auto py-20 px-4">
+        <ErrorState title="Management Data Error" message="Failed to load examination data from the vault. Please check your database connection." />
+      </div>
+    );
   }
 
   if (!test) notFound();
