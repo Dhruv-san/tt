@@ -129,7 +129,7 @@ export default async function SubjectsPage() {
                        <div className="flex items-center text-primary font-black text-xs uppercase tracking-[0.2em] gap-2">
                          Start Practice <ChevronRight className="h-4 w-4 group-hover:translate-x-2 transition-transform" />
                        </div>
-                       <div className="sv-logo-css scale-75 opacity-20 group-hover:opacity-100 transition-all" />
+                       <div className="er-logo-css scale-75 opacity-20 group-hover:opacity-100 transition-all" />
                     </div>
                   </div>
                 </div>

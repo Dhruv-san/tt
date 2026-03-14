@@ -1,4 +1,4 @@
-import { PrismaClient, ExamCategory, TestType, Role } from '@prisma/client'
+import { PrismaClient, TestType, Role, Difficulty } from '@prisma/client'
 import { PrismaNeon } from '@prisma/adapter-neon'
 import { Pool } from '@neondatabase/serverless'
 import bcrypt from 'bcryptjs'
@@ -21,6 +21,8 @@ async function main() {
       name: 'Admin User',
       password: hashedPassword,
       role: Role.ADMIN,
+      xp: 1000,
+      level: 5,
     },
   })
 
@@ -28,10 +30,11 @@ async function main() {
   const tests = [
     {
       title: 'UPSC Prelims Mock Test 1',
-      category: ExamCategory.UPSC,
+      category: 'UPSC',
       type: TestType.MOCK_TEST,
       duration: 120,
       totalMarks: 200,
+      subject: 'Polity',
       questions: [
         {
           text: 'Which of the following is not a fundamental right in India?',
@@ -39,6 +42,8 @@ async function main() {
           correctOption: 1,
           explanation: 'The Right to Property was removed from Fundamental Rights by the 44th Amendment Act, 1978.',
           marks: 2,
+          topic: 'Fundamental Rights',
+          difficulty: Difficulty.MEDIUM,
         },
         {
           text: 'The concept of "Directive Principles of State Policy" was borrowed from which country?',
@@ -46,15 +51,18 @@ async function main() {
           correctOption: 1,
           explanation: 'DPSP were borrowed from the Irish Constitution.',
           marks: 2,
+          topic: 'DPSP',
+          difficulty: Difficulty.EASY,
         }
       ]
     },
     {
-      title: 'SSC CGL Tier 1 Quantitative Aptitude',
-      category: ExamCategory.SSC,
+      title: 'SSC CGL Quantitative Aptitude',
+      category: 'SSC',
       type: TestType.SUBJECT_PRACTICE,
       duration: 60,
       totalMarks: 50,
+      subject: 'Math',
       questions: [
         {
           text: 'The ratio of two numbers is 3:4 and their LCM is 120. The sum of the numbers is:',
@@ -62,6 +70,8 @@ async function main() {
           correctOption: 0,
           explanation: 'Let numbers be 3x and 4x. LCM(3x, 4x) = 12x. 12x = 120 => x = 10. Sum = 3x + 4x = 7x = 70.',
           marks: 2,
+          topic: 'Arithmetic',
+          difficulty: Difficulty.HARD,
         }
       ]
     }

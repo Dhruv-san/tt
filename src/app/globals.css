@@ -47,25 +47,25 @@
 }
 
 :root {
-  --radius: 0.75rem;
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --radius: 1.5rem; /* Chunkier corners for Duolingo feel */
+  --background: #ffffff;
+  --foreground: #4b4b4b;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #4b4b4b;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #2563eb; /* Stable Blue */
+  --popover-foreground: #4b4b4b;
+  --primary: #58cc02; /* Duolingo Green */
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #1e293b;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #1e293b;
-  --destructive: #dc2626;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #2563eb;
+  --secondary: #1cb0f6; /* Duolingo Blue */
+  --secondary-foreground: #ffffff;
+  --muted: #f7f7f7;
+  --muted-foreground: #afafaf;
+  --accent: #ffc800; /* Duolingo Yellow */
+  --accent-foreground: #ffffff;
+  --destructive: #ff4b4b; /* Duolingo Red */
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  --ring: #58cc02;
 }
 
 @layer base {
@@ -73,69 +73,55 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
   }
 }
 
-.glass {
-  @apply bg-white/80 backdrop-blur-md border-b sticky top-0 z-50;
+/* Playful Duolingo-style utility classes */
+.duo-button {
+  @apply relative active:top-[2px] border-b-4 transition-all duration-100;
+}
+
+.duo-button-primary {
+  @apply bg-[#58cc02] border-[#46a302] hover:bg-[#61e002] active:border-b-0;
+}
+
+.duo-button-secondary {
+  @apply bg-[#1cb0f6] border-[#1899d6] hover:bg-[#20c3ff] active:border-b-0;
+}
+
+.duo-button-accent {
+  @apply bg-[#ffc800] border-[#e5a400] hover:bg-[#ffdc00] active:border-b-0;
+}
+
+.duo-card {
+  @apply rounded-3xl border-2 border-b-8 border-border p-6 transition-all;
 }
 
 .gradient-bg {
-  background: radial-gradient(circle at top left, #dbeafe, transparent),
-              radial-gradient(circle at bottom right, #fef3c7, transparent);
+  background-color: #ffffff;
+  background-image: radial-gradient(#e5e5e5 1px, transparent 1px);
+  background-size: 30px 30px;
 }
 
-@layer utilities {
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #e2e8f0;
-    border-radius: 10px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #cbd5e1;
-  }
+.progress-container {
+  @apply bg-[#e5e5e5] rounded-full h-4 overflow-hidden;
 }
 
-.logo-pattern {
-  background-image: radial-gradient(#2563eb 0.5px, transparent 0.5px);
-  background-size: 24px 24px;
-  background-color: transparent;
-  opacity: 0.1;
+.progress-bar {
+  @apply h-full transition-all duration-500 rounded-full;
 }
 
-.card-glossy {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.85));
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
 }
 
-.sv-logo-css {
-  width: 40px;
-  height: 40px;
-  position: relative;
-  background: #2563eb;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.5);
+.animate-float {
+  animation: float 3s ease-in-out infinite;
 }
 
-.sv-logo-css::after {
-  content: 'SV';
-  color: white;
-  font-weight: 900;
-  font-size: 14px;
-  letter-spacing: -1px;
-}
-
-.container-dots {
-  background-image: radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
-  background-size: 40px 40px;
+.text-duo-title {
+  @apply text-3xl font-black tracking-tight text-[#4b4b4b];
 }

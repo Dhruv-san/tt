@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: scorevault-platform
+    name: examready-platform
     env: node
     buildCommand: npm install && npx prisma generate && npm run build
     startCommand: npm run start
@@ -12,6 +12,6 @@ services:
       - key: NEXTAUTH_SECRET
         sync: false
       - key: NEXTAUTH_URL
-        value: https://scorevault-platform.onrender.com
+        value: https://examready-platform.onrender.com
       - key: NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
         value: dul8vtvxf
