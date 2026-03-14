@@ -7,10 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { FileUp, CheckCircle, GraduationCap } from "lucide-react";
+import { FileUp, CheckCircle, GraduationCap, AlertCircle } from "lucide-react";
 import { getSubjects } from "@/lib/actions/subject-actions";
 import { getExams } from "@/lib/actions/exam-actions";
 
@@ -27,6 +28,7 @@ export default function NewTestPage() {
   const [loading, setLoading] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string>("");
   const [testType, setTestType] = useState<TestType>("MOCK_TEST");
+  const [hasNegativeMarking, setHasNegativeMarking] = useState(false);
 
   const [subjects, setSubjects] = useState<{name: string, id: string}[]>([]);
   const [exams, setExams] = useState<{name: string, id: string, slug: string}[]>([]);
@@ -43,6 +45,13 @@ export default function NewTestPage() {
 
     if (pdfUrl) {
       formData.append("pdfUrl", pdfUrl);
+    }
+
+    // Checkbox doesn't always send 'on' if not checked, so we handle it manually
+    if (hasNegativeMarking) {
+      formData.set("hasNegativeMarking", "on");
+    } else {
+      formData.delete("hasNegativeMarking");
     }
 
     try {
@@ -93,7 +102,7 @@ export default function NewTestPage() {
             </Button>
             {pdfUrl && (
               <div className="px-4 py-2 bg-emerald-50 text-emerald-600 rounded-lg text-xs font-bold flex items-center gap-2 animate-in fade-in slide-in-from-left-2">
-                <CheckCircle className="h-4 w-4" /> PDF READY FOR UPLOAD
+                <CheckCircle className="h-4 w-4" /> PDF READY
               </div>
             )}
           </div>
@@ -165,6 +174,42 @@ export default function NewTestPage() {
             <Label htmlFor="totalMarks" className="text-sm font-bold text-slate-700 uppercase tracking-wider ml-1">Total Marks</Label>
             <Input id="totalMarks" name="totalMarks" type="number" defaultValue="100" className="rounded-xl h-12 bg-white border-slate-200" required />
           </div>
+        </div>
+
+        <div className="p-8 bg-primary/5 rounded-[2rem] border border-primary/10 space-y-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Checkbox
+                id="hasNegativeMarking"
+                checked={hasNegativeMarking}
+                onCheckedChange={(checked) => setHasNegativeMarking(!!checked)}
+              />
+              <Label htmlFor="hasNegativeMarking" className="font-black text-slate-700 uppercase tracking-widest text-xs cursor-pointer">Enable Negative Marking</Label>
+            </div>
+            {hasNegativeMarking && (
+               <Badge className="bg-primary text-white border-none text-[10px] font-black tracking-widest">ACTIVE</Badge>
+            )}
+          </div>
+
+          {hasNegativeMarking && (
+            <div className="space-y-4 animate-in slide-in-from-top-4 duration-300">
+               <div className="space-y-2">
+                  <Label htmlFor="negativeMarkingValue" className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Penalty Per Wrong Answer</Label>
+                  <div className="relative">
+                    <Input
+                      id="negativeMarkingValue"
+                      name="negativeMarkingValue"
+                      type="number"
+                      step="0.01"
+                      defaultValue="0.25"
+                      className="rounded-xl h-12 bg-white border-slate-200 font-bold pl-10"
+                    />
+                    <AlertCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary opacity-30" />
+                  </div>
+                  <p className="text-[10px] font-medium text-slate-400 ml-1 italic">This value will be deducted from the total score for each incorrect answer.</p>
+               </div>
+            </div>
+          )}
         </div>
 
         <div className="flex justify-end gap-4 pt-4">

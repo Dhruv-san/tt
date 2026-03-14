@@ -39,18 +39,20 @@ export const BulkImportDialog = ({ testId }: { testId: string }) => {
       if (!trimmedLine) return;
 
       const parts = trimmedLine.split("|");
-      if (parts.length !== 7) {
+      // Format: Question | Opt A | Opt B | Opt C | Opt D | Correct Index | Marks | Tag Serial
+      if (parts.length < 7) {
         lineErrors.push(index + 1);
         return;
       }
 
-      const [text, optA, optB, optC, optD, correctIdx, marks] = parts;
+      const [text, optA, optB, optC, optD, correctIdx, marks, tagSerial] = parts;
 
       parsedQuestions.push({
         text,
         options: [optA, optB, optC, optD],
         correctOption: parseInt(correctIdx),
         marks: parseInt(marks),
+        tagSerialNumber: tagSerial?.trim() || null,
         subject: "General",
       });
     });
@@ -91,18 +93,18 @@ export const BulkImportDialog = ({ testId }: { testId: string }) => {
         <DialogHeader>
           <DialogTitle className="text-3xl font-black tracking-tight text-slate-800">Bulk Question Import</DialogTitle>
           <DialogDescription className="text-slate-500 font-medium">
-            Paste your questions line-by-line. Each line must have 7 parts separated by a pipe (|).
+            Paste your questions line-by-line. Each line must have parts separated by a pipe (|).
           </DialogDescription>
         </DialogHeader>
 
         <div className="mt-6 space-y-6">
           <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-2">
             <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Format Guide</h4>
-            <p className="text-xs font-bold text-slate-600">Question | Opt A | Opt B | Opt C | Opt D | Correct Index (0-3) | Marks</p>
+            <p className="text-xs font-bold text-slate-600">Question | Opt A | Opt B | Opt C | Opt D | Correct Index (0-3) | Marks | Tag Serial (Optional)</p>
           </div>
 
           <Textarea
-            placeholder="What is the capital of France?|Berlin|London|Paris|Madrid|2|1"
+            placeholder="What is the capital of France?|Berlin|London|Paris|Madrid|2|1|GEO-01"
             className="min-h-[300px] rounded-2xl border-slate-200 focus:ring-primary font-mono text-sm p-6"
             value={data}
             onChange={(e) => setData(e.target.value)}

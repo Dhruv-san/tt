@@ -4,9 +4,6 @@ import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { TestType } from "@prisma/client";
 
-
-
-
 export async function createTest(formData: FormData) {
   try {
     const title = formData.get("title") as string;
@@ -18,6 +15,8 @@ export async function createTest(formData: FormData) {
     const year = formData.get("year") ? parseInt(formData.get("year") as string) : null;
     const pdfUrl = formData.get("pdfUrl") as string;
     const subject = formData.get("subject") as string;
+    const hasNegativeMarking = formData.get("hasNegativeMarking") === "on";
+    const negativeMarkingValue = parseFloat(formData.get("negativeMarkingValue") as string) || 0.25;
 
     const test = await db.test.create({
       data: {
@@ -27,6 +26,8 @@ export async function createTest(formData: FormData) {
         type: type || "MOCK_TEST",
         duration,
         totalMarks,
+        hasNegativeMarking,
+        negativeMarkingValue,
         year,
         pdfUrl: pdfUrl || null,
         subject: subject || null,
@@ -38,7 +39,7 @@ export async function createTest(formData: FormData) {
     revalidatePath("/pyqs");
     revalidatePath(`/tests/${category}`);
     if (subject) revalidatePath(`/subjects/${subject}`);
-    return test;
+    return JSON.parse(JSON.stringify(test));
   } catch (error) {
     console.error("Error creating test:", error);
     throw new Error("Failed to create test");
@@ -72,10 +73,9 @@ export async function addQuestion(testId: string, formData: FormData) {
     const correctOption = parseInt(formData.get("correctOption") as string) || 0;
     const explanation = formData.get("explanation") as string;
     const marks = parseInt(formData.get("marks") as string) || 1;
+    const tagSerialNumber = formData.get("tagSerialNumber") as string;
     const imageUrl = formData.get("imageUrl") as string;
     const diagramSvg = formData.get("diagramSvg") as string;
-
-
 
     const question = await db.question.create({
       data: {
@@ -86,9 +86,9 @@ export async function addQuestion(testId: string, formData: FormData) {
         correctOption,
         explanation,
         marks,
+        tagSerialNumber,
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
-
       },
     });
 
@@ -100,7 +100,7 @@ export async function addQuestion(testId: string, formData: FormData) {
       revalidatePath(`/tests/${test.category}`);
       if (test.subject) revalidatePath(`/subjects/${test.subject}`);
     }
-    return question;
+    return JSON.parse(JSON.stringify(question));
   } catch (error) {
     console.error("Error adding question:", error);
     throw new Error("Failed to add question");
@@ -115,10 +115,9 @@ export async function updateQuestion(questionId: string, testId: string, formDat
     const correctOption = parseInt(formData.get("correctOption") as string) || 0;
     const explanation = formData.get("explanation") as string;
     const marks = parseInt(formData.get("marks") as string) || 1;
+    const tagSerialNumber = formData.get("tagSerialNumber") as string;
     const imageUrl = formData.get("imageUrl") as string;
     const diagramSvg = formData.get("diagramSvg") as string;
-
-
 
     const question = await db.question.update({
       where: { id: questionId },
@@ -129,9 +128,9 @@ export async function updateQuestion(questionId: string, testId: string, formDat
         correctOption,
         explanation,
         marks,
+        tagSerialNumber,
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
-
       },
     });
 
@@ -143,7 +142,7 @@ export async function updateQuestion(questionId: string, testId: string, formDat
       revalidatePath(`/tests/${test.category}`);
       if (test.subject) revalidatePath(`/subjects/${test.subject}`);
     }
-    return question;
+    return JSON.parse(JSON.stringify(question));
   } catch (error) {
     console.error("Error updating question:", error);
     throw new Error("Failed to update question");
@@ -170,7 +169,6 @@ export async function deleteQuestion(questionId: string, testId: string) {
   }
 }
 
-
 export async function bulkAddQuestions(testId: string, questions: any[]) {
   try {
     await db.question.createMany({
@@ -181,6 +179,7 @@ export async function bulkAddQuestions(testId: string, questions: any[]) {
         options: q.options,
         correctOption: parseInt(q.correctOption) || 0,
         marks: parseInt(q.marks) || 1,
+        tagSerialNumber: q.tagSerialNumber || null,
       })),
     });
 
@@ -218,7 +217,9 @@ export async function submitAttempt(testId: string, userId: string, answers: Rec
           score += q.marks;
           correctCount++;
         } else {
-          score -= q.negativeMarks;
+          if (test.hasNegativeMarking) {
+            score -= test.negativeMarkingValue;
+          }
           incorrectCount++;
         }
       }
@@ -251,7 +252,7 @@ export async function submitAttempt(testId: string, userId: string, answers: Rec
     revalidatePath("/leaderboard");
     revalidatePath("/dashboard");
 
-    return attempt;
+    return JSON.parse(JSON.stringify(attempt));
   } catch (error) {
     console.error("Error submitting attempt:", error);
     throw new Error("Failed to submit attempt");
@@ -269,6 +270,8 @@ export async function updateTest(testId: string, formData: FormData) {
     const year = formData.get("year") ? parseInt(formData.get("year") as string) : null;
     const pdfUrl = formData.get("pdfUrl") as string;
     const subject = formData.get("subject") as string;
+    const hasNegativeMarking = formData.get("hasNegativeMarking") === "on";
+    const negativeMarkingValue = parseFloat(formData.get("negativeMarkingValue") as string) || 0.25;
 
     const test = await db.test.update({
       where: { id: testId },
@@ -279,6 +282,8 @@ export async function updateTest(testId: string, formData: FormData) {
         type,
         duration,
         totalMarks,
+        hasNegativeMarking,
+        negativeMarkingValue,
         year,
         pdfUrl: pdfUrl || null,
         subject: subject || null,
@@ -291,7 +296,7 @@ export async function updateTest(testId: string, formData: FormData) {
     revalidatePath("/pyqs");
     revalidatePath(`/tests/${category}`);
     if (subject) revalidatePath(`/subjects/${subject}`);
-    return test;
+    return JSON.parse(JSON.stringify(test));
   } catch (error) {
     console.error("Error updating test:", error);
     throw new Error("Failed to update test details");

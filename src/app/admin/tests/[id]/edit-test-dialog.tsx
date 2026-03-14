@@ -14,7 +14,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Settings2, Loader2, CheckCircle, FileUp, X } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+import { Settings2, Loader2, CheckCircle, FileUp, X, AlertCircle } from "lucide-react";
 import { updateTest } from "@/lib/actions/test-actions";
 import { getSubjects } from "@/lib/actions/subject-actions";
 import { getExams } from "@/lib/actions/exam-actions";
@@ -27,6 +29,7 @@ export function EditTestDialog({ test }: { test: any }) {
   const [loading, setLoading] = useState(false);
   const [testType, setTestType] = useState<TestType>(test.type);
   const [pdfUrl, setPdfUrl] = useState<string>(test.pdfUrl || "");
+  const [hasNegativeMarking, setHasNegativeMarking] = useState(test.hasNegativeMarking || false);
 
   const [subjects, setSubjects] = useState<{name: string, id: string}[]>([]);
   const [exams, setExams] = useState<{name: string, id: string, slug: string}[]>([]);
@@ -45,6 +48,12 @@ export function EditTestDialog({ test }: { test: any }) {
 
     if (pdfUrl) {
       formData.append("pdfUrl", pdfUrl);
+    }
+
+    if (hasNegativeMarking) {
+      formData.set("hasNegativeMarking", "on");
+    } else {
+      formData.delete("hasNegativeMarking");
     }
 
     try {
@@ -151,6 +160,38 @@ export function EditTestDialog({ test }: { test: any }) {
               <Label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Exam Year</Label>
               <Input name="year" type="number" defaultValue={test.year || ""} className="rounded-xl h-12 border-slate-100" />
             </div>
+          </div>
+
+          <div className="p-6 bg-primary/5 rounded-[2rem] border border-primary/10 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Checkbox
+                  id="editHasNegativeMarking"
+                  checked={hasNegativeMarking}
+                  onCheckedChange={(checked) => setHasNegativeMarking(!!checked)}
+                />
+                <Label htmlFor="editHasNegativeMarking" className="font-black text-slate-700 uppercase tracking-widest text-xs cursor-pointer">Enable Negative Marking</Label>
+              </div>
+              {hasNegativeMarking && (
+                 <Badge className="bg-primary text-white border-none text-[10px] font-black tracking-widest">ACTIVE</Badge>
+              )}
+            </div>
+
+            {hasNegativeMarking && (
+              <div className="space-y-2 animate-in slide-in-from-top-2">
+                 <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Penalty Amount</Label>
+                 <div className="relative">
+                    <Input
+                      name="negativeMarkingValue"
+                      type="number"
+                      step="0.01"
+                      defaultValue={test.negativeMarkingValue || 0.25}
+                      className="rounded-xl h-11 bg-white border-slate-200 font-bold pl-10"
+                    />
+                    <AlertCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-30" />
+                 </div>
+              </div>
+            )}
           </div>
 
           <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">

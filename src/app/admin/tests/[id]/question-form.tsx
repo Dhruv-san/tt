@@ -14,7 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, ImagePlus, CheckCircle, Pencil, X, Code, AlertCircle } from "lucide-react";
+import { Plus, ImagePlus, CheckCircle, Pencil, X, Code, AlertCircle, Tag } from "lucide-react";
 import { toast } from "sonner";
 import { CldUploadWidget } from "next-cloudinary";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -30,7 +30,7 @@ import { Badge } from "@/components/ui/badge";
 export const QuestionForm = ({
   testId,
   initialData,
-  availableSubjects = ["General", "Mathematics", "Science", "History", "Geography", "Polity", "Economics", "English", "Reasoning"]
+  availableSubjects = ["General"]
 }: {
   testId: string,
   initialData?: any,
@@ -42,6 +42,8 @@ export const QuestionForm = ({
   const [diagramSvg, setDiagramSvg] = useState<string>(initialData?.diagramSvg || "");
   const [subject, setSubject] = useState<string>(initialData?.subject || availableSubjects[0] || "General");
   const [isCloudinaryReady, setIsCloudinaryReady] = useState(false);
+
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -59,18 +61,18 @@ export const QuestionForm = ({
       } else {
         await addQuestion(testId, formData);
         toast.success("Question added!");
+      }
+      setOpen(false);
+      if (!initialData) {
         setImageUrl("");
         setDiagramSvg("");
       }
-      setOpen(false);
     } catch (error) {
-      toast.error("Failed to save question");
+      toast.error("Something went wrong");
     } finally {
       setLoading(false);
     }
   }
-
-  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -92,9 +94,25 @@ export const QuestionForm = ({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="p-10 pt-0 space-y-8">
-          <div className="space-y-2">
-            <Label htmlFor="text" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Question Content</Label>
-            <Textarea id="text" name="text" defaultValue={initialData?.text} placeholder="Enter the question text..." className="rounded-2xl min-h-[120px] border-slate-200 p-6 text-lg font-medium" required />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="md:col-span-2 space-y-2">
+              <Label htmlFor="text" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Question Content</Label>
+              <Textarea id="text" name="text" defaultValue={initialData?.text} placeholder="Enter the question text..." className="rounded-2xl min-h-[120px] border-slate-200 p-6 text-lg font-medium" required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="tagSerialNumber" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Tag Serial Number</Label>
+              <div className="relative">
+                <Input
+                  id="tagSerialNumber"
+                  name="tagSerialNumber"
+                  defaultValue={initialData?.tagSerialNumber}
+                  placeholder="e.g., T-101"
+                  className="rounded-2xl h-full border-slate-200 p-6 font-bold pl-12"
+                />
+                <Tag className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
+              </div>
+              <p className="text-[9px] text-slate-400 font-medium mt-1 ml-1">Unique identifier for this question's tag/topic.</p>
+            </div>
           </div>
 
           <div className="space-y-4">
