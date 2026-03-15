@@ -24,10 +24,10 @@ export default async function Home() {
             </div>
             <h1 className="text-7xl md:text-[9rem] font-black mb-10 tracking-tighter leading-[0.8] text-slate-900">
               India's <span className="text-primary italic">Best</span> <br />
-              Exam Library.
+              Exam Vault.
             </h1>
             <p className="text-2xl text-slate-600 mb-16 max-w-2xl mx-auto font-semibold leading-relaxed">
-              Unlock your potential with EXAMREADY. The most authentic mock test experience for UPSC, SSC, JEE and other national competitive exams.
+              Unlock your potential with ScoreVault. The most authentic mock test experience for UPSC, SSC, JEE and other national competitive exams.
             </p>
             <div className="flex flex-wrap justify-center gap-8 mb-24">
               <Button size="lg" className="h-20 px-12 text-2xl font-black rounded-[2rem] shadow-2xl shadow-primary/40 active:scale-[0.95] transition-all bg-primary" asChild>
@@ -63,7 +63,7 @@ export default async function Home() {
       <section className="container mx-auto px-6 -mt-32 relative z-20 pb-32">
         <div className="mb-16 flex items-end justify-between px-8">
            <div>
-             <div className="er-logo-css mb-4" />
+             <div className="sv-logo-css mb-4" />
              <h2 className="text-4xl font-black text-slate-800 tracking-tighter uppercase">Popular Categories</h2>
              <div className="h-2 w-24 bg-orange-500 rounded-full mt-3" />
            </div>
@@ -137,7 +137,7 @@ export default async function Home() {
       <section className="relative py-40 overflow-hidden bg-slate-950">
         <div className="absolute inset-0 logo-pattern opacity-20" />
         <div className="container mx-auto px-6 relative z-10 text-center">
-          <div className="er-logo-css mx-auto mb-12 scale-150 shadow-primary/50" />
+          <div className="sv-logo-css mx-auto mb-12 scale-150 shadow-primary/50" />
           <h2 className="text-6xl md:text-8xl font-black mb-10 tracking-tighter text-white leading-none uppercase">
             Join the <span className="text-orange-500 italic">Winners.</span>
           </h2>
@@ -151,11 +151,11 @@ export default async function Home() {
       <footer className="py-20 border-t bg-white shadow-xl">
         <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-12">
           <div className="flex items-center gap-4 text-3xl font-black text-slate-800 tracking-tighter uppercase">
-            <div className="er-logo-css" />
-            EXAM<span className="text-primary">READY</span>
+            <div className="sv-logo-css" />
+            SCORE<span className="text-orange-500">VAULT</span>
           </div>
           <div className="text-slate-400 font-black text-[10px] uppercase tracking-[0.6em]">
-            © {new Date().getFullYear()} EXAMREADY Platform. Empowering Aspirants.
+            © {new Date().getFullYear()} ScoreVault Platform. Empowering Aspirants.
           </div>
           <div className="flex gap-12 text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">
              <Link href="/tests" className="hover:text-primary transition-colors">Library</Link>

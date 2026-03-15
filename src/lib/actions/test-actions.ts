@@ -76,8 +76,6 @@ export async function addQuestion(testId: string, formData: FormData) {
     const tagSerialNumber = formData.get("tagSerialNumber") as string;
     const imageUrl = formData.get("imageUrl") as string;
     const diagramSvg = formData.get("diagramSvg") as string;
-    const topic = formData.get("topic") as string;
-    const difficulty = formData.get("difficulty") as any;
 
     const question = await db.question.create({
       data: {
@@ -91,8 +89,6 @@ export async function addQuestion(testId: string, formData: FormData) {
         tagSerialNumber,
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
-        topic: topic || null,
-        difficulty: difficulty || "MEDIUM",
       },
     });
 
@@ -122,8 +118,6 @@ export async function updateQuestion(questionId: string, testId: string, formDat
     const tagSerialNumber = formData.get("tagSerialNumber") as string;
     const imageUrl = formData.get("imageUrl") as string;
     const diagramSvg = formData.get("diagramSvg") as string;
-    const topic = formData.get("topic") as string;
-    const difficulty = formData.get("difficulty") as any;
 
     const question = await db.question.update({
       where: { id: questionId },
@@ -137,8 +131,6 @@ export async function updateQuestion(questionId: string, testId: string, formDat
         tagSerialNumber,
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
-        topic: topic || null,
-        difficulty: difficulty || "MEDIUM",
       },
     });
 
@@ -188,8 +180,6 @@ export async function bulkAddQuestions(testId: string, questions: any[]) {
         correctOption: parseInt(q.correctOption) || 0,
         marks: parseInt(q.marks) || 1,
         tagSerialNumber: q.tagSerialNumber || null,
-        topic: q.topic || null,
-        difficulty: q.difficulty || "MEDIUM",
       })),
     });
 
@@ -249,54 +239,15 @@ export async function submitAttempt(testId: string, userId: string, answers: Rec
       },
     });
 
-    // --- GAMIFICATION LOGIC ---
-    const user = await db.user.findUnique({ where: { id: userId } });
-    if (user) {
-      // 1. XP Calculation (Score * 10 + completion bonus)
-      const xpGained = (score * 10) + 50;
-      const newXp = user.xp + xpGained;
-      const newLevel = Math.floor(Math.sqrt(newXp / 100)) + 1;
-
-      // 2. Streak Logic
-      let newCurrentStreak = user.currentStreak;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-
-      const lastTest = user.lastTestDate ? new Date(user.lastTestDate) : null;
-      if (lastTest) {
-        lastTest.setHours(0, 0, 0, 0);
-        const diffInDays = Math.floor((today.getTime() - lastTest.getTime()) / (1000 * 60 * 60 * 24));
-
-        if (diffInDays === 1) {
-          newCurrentStreak += 1;
-        } else if (diffInDays > 1) {
-          newCurrentStreak = 1; // Streak broken, restart at 1
-        }
-      } else {
-        newCurrentStreak = 1; // First test ever
-      }
-
-      const newLongestStreak = Math.max(newCurrentStreak, user.longestStreak);
-
-      // 3. Badge Logic (Basic implementation)
-      const badges = Array.isArray(user.badges) ? [...(user.badges as any[])] : [];
-      if (newCurrentStreak === 7 && !badges.includes("7-DAY-STREAK")) badges.push("7-DAY-STREAK");
-      if (newLevel >= 5 && !badges.includes("LEVEL-5")) badges.push("LEVEL-5");
-      if (score === test.totalMarks && !badges.includes("PERFECT-SCORE")) badges.push("PERFECT-SCORE");
-
-      await db.user.update({
-        where: { id: userId },
-        data: {
-          cumulativeScore: { increment: score },
-          xp: newXp,
-          level: newLevel,
-          currentStreak: newCurrentStreak,
-          longestStreak: newLongestStreak,
-          lastTestDate: new Date(),
-          badges: badges as any,
+    // Update cumulative score
+    await db.user.update({
+      where: { id: userId },
+      data: {
+        cumulativeScore: {
+          increment: score,
         },
-      });
-    }
+      },
+    });
 
     revalidatePath("/leaderboard");
     revalidatePath("/dashboard");

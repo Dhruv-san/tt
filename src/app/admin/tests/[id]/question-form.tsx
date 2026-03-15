@@ -1,56 +1,60 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { addQuestion, updateQuestion } from "@/lib/actions/test-actions";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogDescription
 } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { addQuestion, updateQuestion } from "@/lib/actions/test-actions";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Plus, ImagePlus, CheckCircle, Pencil, X, Code, AlertCircle, Tag } from "lucide-react";
 import { toast } from "sonner";
-import {
-  Plus,
-  Tag,
-  Brain,
-  CheckCircle,
-  X,
-  ImagePlus,
-  Code,
-  AlertCircle,
-  BarChart
-} from "lucide-react";
 import { CldUploadWidget } from "next-cloudinary";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 
-export function QuestionForm({ testId, initialData, cloudName }: { testId: string, initialData?: any, cloudName?: string }) {
+export const QuestionForm = ({
+  testId,
+  initialData,
+  availableSubjects = ["General"]
+}: {
+  testId: string,
+  initialData?: any,
+  availableSubjects?: string[]
+}) => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [imageUrl, setImageUrl] = useState(initialData?.imageUrl || "");
-  const [diagramSvg, setDiagramSvg] = useState(initialData?.diagramSvg || "");
+  const [imageUrl, setImageUrl] = useState<string>(initialData?.imageUrl || "");
+  const [diagramSvg, setDiagramSvg] = useState<string>(initialData?.diagramSvg || "");
+  const [subject, setSubject] = useState<string>(initialData?.subject || availableSubjects[0] || "General");
   const [isCloudinaryReady, setIsCloudinaryReady] = useState(false);
 
-  useEffect(() => {
-    if (initialData) {
-      setImageUrl(initialData.imageUrl || "");
-      setDiagramSvg(initialData.diagramSvg || "");
-    }
-  }, [initialData]);
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
 
-  async function handleSubmit(formData: FormData) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     setLoading(true);
-    try {
-      formData.set("imageUrl", imageUrl);
-      formData.set("diagramSvg", diagramSvg);
+    const formData = new FormData(e.currentTarget);
 
+    if (imageUrl) formData.append("imageUrl", imageUrl);
+    if (diagramSvg) formData.append("diagramSvg", diagramSvg);
+    formData.append("subject", subject);
+
+    try {
       if (initialData) {
         await updateQuestion(initialData.id, testId, formData);
         toast.success("Question updated!");
@@ -60,11 +64,11 @@ export function QuestionForm({ testId, initialData, cloudName }: { testId: strin
       }
       setOpen(false);
       if (!initialData) {
-         setImageUrl("");
-         setDiagramSvg("");
+        setImageUrl("");
+        setDiagramSvg("");
       }
     } catch (error) {
-      toast.error("Failed to save question");
+      toast.error("Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -74,40 +78,135 @@ export function QuestionForm({ testId, initialData, cloudName }: { testId: strin
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {initialData ? (
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-lg hover:bg-primary/5 hover:text-primary transition-colors">
-            <Tag className="h-4 w-4" />
+          <Button variant="ghost" size="sm" className="rounded-lg font-bold text-slate-400 hover:text-primary">
+            <Pencil className="h-4 w-4 mr-2" /> Edit
           </Button>
         ) : (
-          <Button className="rounded-2xl h-14 px-8 font-black text-xs uppercase tracking-[0.15em] shadow-xl shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-95 border-b-4 border-primary-foreground/20">
-            <Plus className="h-5 w-5 mr-3" /> Add Question
+          <Button className="rounded-xl font-bold shadow-lg shadow-primary/20">
+            <Plus className="mr-2 h-4 w-4" /> Add Question
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-4xl p-0 overflow-hidden rounded-[2.5rem] border-none shadow-2xl">
-        <DialogHeader className="p-10 pb-0">
-          <div className="flex items-center gap-4 mb-2">
-            <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
-              <Brain className="h-6 w-6" />
-            </div>
-            <div>
-              <DialogTitle className="text-2xl font-black text-slate-800 tracking-tight">{initialData ? "Edit Question" : "Create Question"}</DialogTitle>
-              <DialogDescription className="font-bold text-[10px] uppercase tracking-widest text-slate-400">Question Content & Intelligence Metadata</DialogDescription>
-            </div>
-          </div>
+      <DialogContent className="max-w-5xl rounded-[2.5rem] overflow-y-auto max-h-[90vh] bg-white p-0">
+        <DialogHeader className="p-10 pb-4">
+          <DialogTitle className="text-3xl font-black tracking-tight text-slate-800">{initialData ? "Edit Question" : "Add New Question"}</DialogTitle>
+          <DialogDescription className="text-slate-500 font-medium">Configure diagrams and question text below.</DialogDescription>
         </DialogHeader>
 
-        <form action={handleSubmit} className="p-10 space-y-8 max-h-[70vh] overflow-y-auto custom-scrollbar">
+        <form onSubmit={handleSubmit} className="p-10 pt-0 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="md:col-span-2 space-y-2">
               <Label htmlFor="text" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Question Content</Label>
               <Textarea id="text" name="text" defaultValue={initialData?.text} placeholder="Enter the question text..." className="rounded-2xl min-h-[120px] border-slate-200 p-6 text-lg font-medium" required />
             </div>
             <div className="space-y-2">
-               <Label htmlFor="subject" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Subject</Label>
-               <Input id="subject" name="subject" defaultValue={initialData?.subject || "General"} className="rounded-2xl h-12 border-slate-200 font-bold" />
-               <Label htmlFor="topic" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 mt-4">Topic</Label>
-               <Input id="topic" name="topic" defaultValue={initialData?.topic} placeholder="e.g. Algebra" className="rounded-2xl h-12 border-slate-200 font-bold" />
+              <Label htmlFor="tagSerialNumber" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Tag Serial Number</Label>
+              <div className="relative">
+                <Input
+                  id="tagSerialNumber"
+                  name="tagSerialNumber"
+                  defaultValue={initialData?.tagSerialNumber}
+                  placeholder="e.g., T-101"
+                  className="rounded-2xl h-full border-slate-200 p-6 font-bold pl-12"
+                />
+                <Tag className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
+              </div>
+              <p className="text-[9px] text-slate-400 font-medium mt-1 ml-1">Unique identifier for this question's tag/topic.</p>
             </div>
+          </div>
+
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Diagram Integration</Label>
+              {!cloudName && (
+                <Badge variant="destructive" className="text-[8px] flex items-center gap-1 bg-rose-50 text-rose-600 border-none px-2 py-1">
+                  <AlertCircle className="h-3 w-3" /> Cloud Config Missing
+                </Badge>
+              )}
+            </div>
+            <Tabs defaultValue={diagramSvg ? "svg" : "upload"} className="w-full">
+              <TabsList className="grid w-full grid-cols-2 bg-slate-100 rounded-xl p-1 mb-6">
+                <TabsTrigger value="upload" className="rounded-lg font-black text-[10px] uppercase tracking-wider py-3"><ImagePlus className="h-4 w-4 mr-2" /> Image Upload</TabsTrigger>
+                <TabsTrigger value="svg" className="rounded-lg font-black text-[10px] uppercase tracking-wider py-3"><Code className="h-4 w-4 mr-2" /> SVG Code</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="upload" className="mt-0">
+                <div className="p-6 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+                  <div className="flex flex-wrap items-center gap-4">
+                    {!isCloudinaryReady ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setIsCloudinaryReady(true)}
+                        className="bg-white rounded-xl font-black text-[10px] uppercase tracking-widest h-12 px-6"
+                      >
+                        {imageUrl ? "Change Image" : "Choose Diagram"}
+                      </Button>
+                    ) : (
+                    <CldUploadWidget
+                      uploadPreset="gre_admin_uploads"
+                      onSuccess={(result: any) => {
+                        if (result.event === "success") {
+                          setImageUrl((result.info as any).secure_url);
+                          toast.success("Image uploaded successfully!");
+                        }
+                      }}
+                      onError={(error: any) => {
+                        toast.error("Upload failed. Check console for details.");
+                      }}
+                    >
+                      {({ open }) => (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => open()}
+                          className="bg-white rounded-xl font-black text-[10px] uppercase tracking-widest h-12 px-6"
+                        >
+                          {imageUrl ? "Change Image" : "Choose Diagram"}
+                        </Button>
+                      )}
+                    </CldUploadWidget>
+                    )}
+
+                    {imageUrl && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-black text-emerald-600 flex items-center gap-1.5 bg-emerald-50 px-4 py-2 rounded-xl">
+                          <CheckCircle className="h-4 w-4" /> Ready
+                        </span>
+                        <Button type="button" variant="ghost" size="icon" className="h-10 w-10 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-xl" onClick={() => setImageUrl("")}><X className="h-4 w-4" /></Button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="svg" className="mt-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Paste SVG Code</Label>
+                    <Textarea
+                      value={diagramSvg}
+                      onChange={(e) => setDiagramSvg(e.target.value)}
+                      placeholder="<svg ...>...</svg>"
+                      className="min-h-[200px] font-mono text-sm rounded-2xl border-slate-200 p-4"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">SVG Preview</Label>
+                    <div className="min-h-[200px] flex items-center justify-center p-4 bg-slate-50 rounded-2xl border border-slate-100 overflow-hidden">
+                      {diagramSvg ? (
+                        <div
+                          className="max-w-full max-h-full [&_svg]:max-w-full [&_svg]:h-auto"
+                          dangerouslySetInnerHTML={{ __html: diagramSvg }}
+                        />
+                      ) : (
+                        <p className="text-slate-300 text-xs font-bold uppercase tracking-widest">No SVG Input</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </TabsContent>
+            </Tabs>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -139,17 +238,8 @@ export function QuestionForm({ testId, initialData, cloudName }: { testId: strin
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="difficulty" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Difficulty</Label>
-                    <Select name="difficulty" defaultValue={initialData?.difficulty || "MEDIUM"}>
-                      <SelectTrigger className="rounded-2xl h-14 border-slate-200 font-black">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-xl">
-                        <SelectItem value="EASY">Easy</SelectItem>
-                        <SelectItem value="MEDIUM">Medium</SelectItem>
-                        <SelectItem value="HARD">Hard</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Label htmlFor="marks" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Question Marks</Label>
+                    <Input id="marks" name="marks" type="number" defaultValue={initialData?.marks || 1} className="rounded-2xl h-14 border-slate-200 font-black" required />
                   </div>
                </div>
 
@@ -162,7 +252,7 @@ export function QuestionForm({ testId, initialData, cloudName }: { testId: strin
 
           <div className="flex justify-end gap-3 pt-8 border-t border-slate-50 p-10">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)} className="rounded-xl font-black uppercase tracking-widest text-xs h-12 px-8">Discard</Button>
-            <Button type="submit" disabled={loading} className="rounded-xl font-black uppercase tracking-widest text-xs h-12 px-10 shadow-xl shadow-primary/20 bg-primary text-white">
+            <Button type="submit" disabled={loading} className="rounded-xl font-black uppercase tracking-widest text-xs h-12 px-10 shadow-xl shadow-primary/20">
               {loading ? "Processing..." : (initialData ? "Save Changes" : "Create Question")}
             </Button>
           </div>
