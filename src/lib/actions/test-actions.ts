@@ -1,5 +1,3 @@
-"use server";
-
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { TestType } from "@prisma/client";
@@ -197,7 +195,7 @@ export async function bulkAddQuestions(testId: string, questions: any[]) {
   }
 }
 
-export async function submitAttempt(testId: string, userId: string, answers: Record<string, number>, durationUsed: number) {
+export async function submitAttempt(testId: string, userId: string | null, answers: Record<string, number>, durationUsed: number) {
   try {
     const test = await db.test.findUnique({
       where: { id: testId },
@@ -224,6 +222,18 @@ export async function submitAttempt(testId: string, userId: string, answers: Rec
         }
       }
     });
+
+    if (!userId) {
+       // Return calculated metrics for guests without saving to DB
+       return {
+         score,
+         correctCount,
+         incorrectCount,
+         timeTaken: durationUsed,
+         answers,
+         isGuest: true
+       };
+    }
 
     const attempt = await db.attempt.create({
       data: {

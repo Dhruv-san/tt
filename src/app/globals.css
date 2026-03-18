@@ -54,7 +54,7 @@
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --primary: #c8a2cb; /* Stable Blue */
+  --primary: #059669; /* Emerald 600 */
   --primary-foreground: #ffffff;
   --secondary: #f1f5f9;
   --secondary-foreground: #1e293b;
@@ -65,7 +65,7 @@
   --destructive: #dc2626;
   --border: #e2e8f0;
   --input: #e2e8f0;
-  --ring: #c8a2cb;
+  --ring: #059669;
 }
 
 @layer base {

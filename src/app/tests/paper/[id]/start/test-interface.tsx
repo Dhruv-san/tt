@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { submitAttempt } from "@/lib/actions/test-actions";
 import Image from "next/image";
+import { PostTestAuthModal } from "@/components/auth/post-test-auth-modal";
 
 // Isolated Timer Component to prevent root re-renders every second
 const TimerDisplay = ({ initialTime, onTimeUp, onTick }: { initialTime: number, onTimeUp: () => void, onTick: (time: number) => void }) => {
@@ -82,12 +83,14 @@ const DiagramRenderer = ({ svg }: { svg: string }) => {
   );
 };
 
-export const TestInterface = ({ test, userId }: { test: any, userId: string }) => {
+export const TestInterface = ({ test, userId }: { test: any, userId: string | null }) => {
   const router = useRouter();
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [markedForReview, setMarkedForReview] = useState<Set<string>>(new Set());
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [pendingResults, setPendingResults] = useState<any>(null);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
 
   // Ref to track time without triggering root re-renders
@@ -104,19 +107,35 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
     timeLeftRef.current = time;
   }, []);
 
-  const handleSubmit = useCallback(async () => {
+  const handleFinalSubmit = useCallback(async (currentUserId: string) => {
     if (isSubmittingRef.current) return;
     setIsSubmitting(true);
     try {
       const timeTaken = test.duration * 60 - timeLeftRef.current;
-      await submitAttempt(test.id, userId, answersRef.current, timeTaken);
+      const finalAnswers = pendingResults?.answers || answersRef.current;
+      await submitAttempt(test.id, currentUserId, finalAnswers, timeTaken);
       toast.success("Test submitted successfully!");
       router.push("/tests/paper/results");
     } catch (error) {
+      console.error(error);
       toast.error("Failed to submit test");
       setIsSubmitting(false);
     }
-  }, [test.id, test.duration, userId, router]);
+  }, [test.id, test.duration, router, pendingResults]);
+
+  const handleSubmit = useCallback(async () => {
+    if (isSubmittingRef.current) return;
+
+    // If guest, show auth modal instead of submitting directly
+    if (!userId) {
+      const timeTaken = test.duration * 60 - timeLeftRef.current;
+      setPendingResults({ answers: { ...answersRef.current }, timeTaken });
+      setIsAuthModalOpen(true);
+      return;
+    }
+
+    handleFinalSubmit(userId);
+  }, [userId, test.id, test.duration, handleFinalSubmit]);
 
   const currentQuestion = test.questions[currentIdx];
 
@@ -241,52 +260,104 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
                 </div>
               </div>
 
-              <CardFooter className="bg-slate-50 border-t p-4 md:p-6 flex flex-col sm:flex-row justify-between gap-4 shrink-0 z-10">
-                <div className="flex gap-2 md:gap-3 w-full sm:w-auto">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="flex-1 sm:flex-none rounded-xl border-2 font-bold px-4 md:px-6 h-10 md:h-12 text-xs md:text-sm touch-manipulation"
-                    onClick={() => setCurrentIdx(prev => Math.max(0, prev - 1))}
-                    disabled={currentIdx === 0}
-                  >
-                    <ChevronLeft className="h-4 w-4 mr-1" /> Previous
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className={`flex-1 sm:flex-none rounded-xl border-2 font-bold px-4 md:px-6 h-10 md:h-12 text-xs md:text-sm transition-all touch-manipulation ${markedForReview.has(currentQuestion.id) ? "bg-purple-600 text-white border-purple-600 hover:bg-purple-700" : "hover:bg-purple-50 hover:text-purple-600 hover:border-purple-200"}`}
-                    onClick={toggleReview}
-                  >
-                    <Flag className="h-4 w-4 mr-2" />
-                    {markedForReview.has(currentQuestion.id) ? "Reviewed" : "Review"}
-                  </Button>
+              <CardFooter className="bg-white/95 backdrop-blur-sm border-t p-3 md:p-6 flex flex-col sm:flex-row justify-between gap-3 md:gap-4 shrink-0 z-20 sticky bottom-0">
+                <div className="flex flex-col w-full gap-3">
+                  {/* Mobile navigation row - Fixed and simple */}
+                  <div className="flex md:hidden items-center gap-2 w-full overflow-x-auto scrollbar-hide pb-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex-1 min-w-[80px] rounded-xl border-2 font-bold px-3 h-10 text-xs touch-manipulation"
+                      onClick={() => setCurrentIdx(prev => Math.max(0, prev - 1))}
+                      disabled={currentIdx === 0}
+                    >
+                      <ChevronLeft className="h-4 w-4 mr-1" /> Prev
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className={`flex-1 min-w-[80px] rounded-xl border-2 font-bold px-3 h-10 text-xs transition-all touch-manipulation ${markedForReview.has(currentQuestion.id) ? "bg-purple-600 text-white border-purple-600" : ""}`}
+                      onClick={toggleReview}
+                    >
+                      <Flag className="h-4 w-4 mr-1" /> Review
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="flex-1 min-w-[80px] rounded-xl font-bold px-3 h-10 border-2 text-xs touch-manipulation"
+                      onClick={() => setCurrentIdx(prev => Math.min(test.questions.length - 1, prev + 1))}
+                      disabled={currentIdx === test.questions.length - 1}
+                    >
+                      Skip
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="flex-1 min-w-[100px] rounded-xl font-bold px-3 h-10 shadow-lg shadow-primary/20 text-white bg-primary hover:bg-primary/90 text-xs touch-manipulation"
+                      onClick={() => {
+                         if (currentIdx < test.questions.length - 1) {
+                           setCurrentIdx(prev => prev + 1);
+                         } else {
+                           toast.info("End of test! Click 'Submit' when finished.");
+                         }
+                      }}
+                    >
+                      Next <ChevronRight className="h-4 w-4 ml-1" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="flex-1 min-w-[100px] rounded-xl font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3 h-10 shadow-lg shadow-emerald-100 transition-all active:scale-[0.98] touch-manipulation"
+                      onClick={handleSubmit}
+                      disabled={isSubmitting}
+                    >
+                      {isSubmitting ? "..." : "Submit"}
+                    </Button>
+                  </div>
+
+                  {/* Desktop navigation row */}
+                  <div className="hidden md:flex flex-row justify-between w-full items-center">
+                    <div className="flex gap-3">
+                      <Button
+                        variant="outline"
+                        className="rounded-xl border-2 font-bold px-6 h-12 text-sm touch-manipulation"
+                        onClick={() => setCurrentIdx(prev => Math.max(0, prev - 1))}
+                        disabled={currentIdx === 0}
+                      >
+                        <ChevronLeft className="h-4 w-4 mr-2" /> Previous Question
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className={`rounded-xl border-2 font-bold px-6 h-12 text-sm transition-all touch-manipulation ${markedForReview.has(currentQuestion.id) ? "bg-purple-600 text-white border-purple-600 hover:bg-purple-700" : "hover:bg-purple-50 hover:text-purple-600 hover:border-purple-200"}`}
+                        onClick={toggleReview}
+                      >
+                        <Flag className="h-4 w-4 mr-2" />
+                        {markedForReview.has(currentQuestion.id) ? "Marked for Review" : "Mark for Review"}
+                      </Button>
+                    </div>
+                    <div className="flex gap-3">
+                      <Button
+                        variant="secondary"
+                        className="rounded-xl font-bold px-6 h-12 border-2 text-sm touch-manipulation"
+                        onClick={() => setCurrentIdx(prev => Math.min(test.questions.length - 1, prev + 1))}
+                        disabled={currentIdx === test.questions.length - 1}
+                      >
+                        Skip <ChevronRight className="h-4 w-4 ml-1" />
+                      </Button>
+                      <Button
+                        className="rounded-xl font-bold px-8 h-12 shadow-lg shadow-primary/20 text-white bg-primary hover:bg-primary/90 text-sm touch-manipulation"
+                        onClick={() => {
+                           if (currentIdx < test.questions.length - 1) {
+                             setCurrentIdx(prev => prev + 1);
+                           } else {
+                             toast.info("End of test! Click 'Submit' when finished.");
+                           }
+                        }}
+                      >
+                        Save & Next Question <ChevronRight className="h-4 w-4 ml-2" />
+                      </Button>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex gap-2 md:gap-3 w-full sm:w-auto">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    className="flex-1 sm:flex-none rounded-xl font-bold px-4 md:px-6 h-10 md:h-12 border-2 text-xs md:text-sm touch-manipulation"
-                    onClick={() => setCurrentIdx(prev => Math.min(test.questions.length - 1, prev + 1))}
-                    disabled={currentIdx === test.questions.length - 1}
-                  >
-                    Skip <ChevronRight className="h-4 w-4 ml-1" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    className="flex-1 sm:flex-none rounded-xl font-bold px-6 md:px-8 h-10 md:h-12 shadow-lg shadow-primary/20 text-xs md:text-sm touch-manipulation"
-                    onClick={() => {
-                       if (currentIdx < test.questions.length - 1) {
-                         setCurrentIdx(prev => prev + 1);
-                       } else {
-                         toast.info("End of test! Click 'Submit Test' when finished.");
-                       }
-                    }}
-                  >
-                    Save & Next <ChevronRight className="h-4 w-4 ml-1" />
-                  </Button>
-                </div>
-              </CardFooter>
+    </CardFooter>
             </Card>
           </div>
         </main>
@@ -366,7 +437,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
 
         <div className="p-6 md:p-8 bg-white border-t shrink-0">
           <Button
-            className="w-full bg-emerald-600 hover:bg-emerald-700 h-14 md:h-16 text-lg md:text-xl font-black rounded-xl md:rounded-2xl shadow-xl shadow-emerald-100 transition-all active:scale-[0.98] touch-manipulation"
+            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white h-14 md:h-16 text-lg md:text-xl font-black rounded-xl md:rounded-2xl shadow-xl shadow-emerald-100 transition-all active:scale-[0.98] touch-manipulation"
             onClick={handleSubmit}
             disabled={isSubmitting}
           >
@@ -374,6 +445,15 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string }) =
           </Button>
         </div>
       </aside>
+      <PostTestAuthModal
+        isOpen={isAuthModalOpen}
+        onOpenChange={setIsAuthModalOpen}
+        testTitle={test.title}
+        onSuccess={(newUserId) => {
+          setIsAuthModalOpen(false);
+          handleFinalSubmit(newUserId);
+        }}
+      />
     </div>
   );
 };

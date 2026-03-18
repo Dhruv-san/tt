@@ -1,0 +1,34 @@
+
+> web@0.1.0 dev
+> next dev
+
+   ▲ Next.js 15.1.7
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.2:3000
+
+ ✓ Starting...
+Attention: Next.js now collects completely anonymous telemetry regarding usage.
+This information is used to shape Next.js' roadmap and prioritize features.
+You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+https://nextjs.org/telemetry
+
+ ✓ Ready in 1817ms
+ ○ Compiling /login ...
+ ✓ Compiled /login in 8.9s (1017 modules)
+ GET /login 200 in 10056ms
+ ○ Compiling /api/auth/[...nextauth] ...
+ ✓ Compiled /api/auth/[...nextauth] in 2.8s (1271 modules)
+⚠️ DATABASE_URL is not defined. Prisma client will fail on first query.
+ GET /login 200 in 497ms
+⚠️ DATABASE_URL is not defined. Prisma client will fail on first query.
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url
+ GET /api/auth/session 200 in 4796ms
+ ○ Compiling /tests/paper/[id]/start ...
+ ✓ Compiled /tests/paper/[id]/start in 1932ms (1490 modules)
+⚠️ DATABASE_URL is not defined. Prisma client will fail on first query.
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url
+ GET /tests/paper/1/start 200 in 4244ms
+ GET /api/auth/session 200 in 27ms
+⚠️ DATABASE_URL is not defined. Prisma client will fail on first query.
