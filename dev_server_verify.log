@@ -32,3 +32,46 @@ https://next-auth.js.org/warnings#nextauth_url
  GET /tests/paper/1/start 200 in 4244ms
  GET /api/auth/session 200 in 27ms
 ⚠️ DATABASE_URL is not defined. Prisma client will fail on first query.
+ ✓ Compiled in 12.9s (1498 modules)
+ ✓ Compiled in 447ms (589 modules)
+ ✓ Compiled in 871ms (1484 modules)
+ ✓ Compiled in 813ms (1498 modules)
+ ○ Compiling /sitemap.xml ...
+ ✓ Compiled /sitemap.xml in 2.2s (928 modules)
+ ⨯ TypeError: _lib_db__WEBPACK_IMPORTED_MODULE_0__.db.exam.findMany is not a function
+    at findMany (src/app/sitemap.ts:33:37)
+  31 |
+  32 |   // Database-driven Exam Categories
+> 33 |   const dynamicExams = await db.exam.findMany({ select: { slug: true } })
+     |                                     ^
+  34 |   const dynamicCategoryRoutes = dynamicExams.map((exam) => ({
+  35 |     url: `${baseUrl}/tests/${exam.slug}`,
+  36 |     lastModified: new Date(),
+ ⨯ TypeError: _lib_db__WEBPACK_IMPORTED_MODULE_0__.db.exam.findMany is not a function
+    at findMany (src/app/sitemap.ts:33:37)
+  31 |
+  32 |   // Database-driven Exam Categories
+> 33 |   const dynamicExams = await db.exam.findMany({ select: { slug: true } })
+     |                                     ^
+  34 |   const dynamicCategoryRoutes = dynamicExams.map((exam) => ({
+  35 |     url: `${baseUrl}/tests/${exam.slug}`,
+  36 |     lastModified: new Date(),
+ GET /sitemap.xml 500 in 2817ms
+ ✓ Compiled /robots.txt in 221ms (931 modules)
+ GET /robots.txt 200 in 293ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.3s (1565 modules)
+ ⨯ TypeError: _lib_db__WEBPACK_IMPORTED_MODULE_3__.db.user.count is not a function
+    at count (src/app/page.tsx:10:34)
+   8 |
+   9 | export default async function Home() {
+> 10 |   const userCount = await db.user.count() + 1500;
+     |                                  ^
+  11 |
+  12 |   return (
+  13 |     <div className="min-h-screen bg-[#fafbfc]"> {
+  digest: '3990542621'
+}
+ ⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using "http://localhost:3000". See https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase
+ GET / 500 in 3115ms
+ ✓ Compiled in 2s (1559 modules)

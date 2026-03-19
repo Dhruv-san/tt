@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/providers/session-provider";
@@ -17,8 +17,50 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ScoreVault - Exam Prep",
-  description: "ScoreVault - The ultimate mock test platform for UPSC, SSC, JEE and more.",
+  title: "EXAMREADY - Master Your Competitive Exams with Mock Tests",
+  description: "EXAMREADY is the ultimate mock test platform for UPSC, SSC, Banking, JEE, and other competitive exams. Practice with Previous Year Questions (PYQs) and real exam environments.",
+  keywords: ["UPSC mock tests", "SSC practice papers", "JEE entrance prep", "banking exams", "competitive exams India", "PYQs", "ScoreVault"],
+  authors: [{ name: "EXAMREADY Team" }],
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: "https://examready.co",
+    siteName: "EXAMREADY",
+    title: "EXAMREADY - Master Your Competitive Exams",
+    description: "Practice with high-quality mock tests and PYQs for UPSC, SSC, JEE, and more.",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "EXAMREADY Platform",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "EXAMREADY - Mock Tests & PYQs",
+    description: "The most effective way to prepare for Indian competitive exams.",
+    images: ["/og-image.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#059669",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
 };
 
 export default function RootLayout({
@@ -28,6 +70,41 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        {/* Organization Schema */}
+        <Script id="org-jsonld" type="application/ld+json" strategy="afterInteractive">
+          {`
+            {
+              "@context": "https://schema.org",
+              "@type": "EducationalOrganization",
+              "name": "EXAMREADY",
+              "url": "https://examready.co",
+              "logo": "https://examready.co/logo.png",
+              "description": "Premium mock test platform for Indian competitive exams.",
+              "sameAs": [
+                "https://twitter.com/examready",
+                "https://facebook.com/examready"
+              ]
+            }
+          `}
+        </Script>
+        {/* WebSite Schema with SearchAction */}
+        <Script id="site-jsonld" type="application/ld+json" strategy="afterInteractive">
+          {`
+            {
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              "name": "EXAMREADY",
+              "url": "https://examready.co",
+              "potentialAction": {
+                "@type": "SearchAction",
+                "target": "https://examready.co/tests?q={search_term_string}",
+                "query-input": "required name=search_term_string"
+              }
+            }
+          `}
+        </Script>
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
@@ -38,31 +115,25 @@ export default function RootLayout({
               {children}
             </main>
           </div>
-          <Toaster />
-        </AuthProvider>
-
-        {/* Global fix for passive event listener warnings */}
-        <Script id="passive-event-fix" strategy="afterInteractive">
-          {`
-            (function() {
-              const originalAddEventListener = EventTarget.prototype.addEventListener;
-              EventTarget.prototype.addEventListener = function(type, listener, options) {
-                if (type === 'touchstart' || type === 'touchmove' || type === 'wheel') {
-                  if (typeof options === 'boolean') {
-                    options = { capture: options, passive: true };
-                  } else if (typeof options === 'object') {
-                    if (options.passive === undefined) {
+          <Toaster position="top-center" expand={false} richColors />
+          <Script id="performance-patch" strategy="beforeInteractive">
+            {`
+              (function() {
+                var originalAddEventListener = EventTarget.prototype.addEventListener;
+                EventTarget.prototype.addEventListener = function(type, listener, options) {
+                  if (['touchstart', 'touchmove', 'wheel'].indexOf(type) >= 0) {
+                    if (typeof options === 'undefined') {
+                      options = { passive: true };
+                    } else if (typeof options === 'object' && options.passive === undefined) {
                       options.passive = true;
                     }
-                  } else {
-                    options = { passive: true };
                   }
-                }
-                return originalAddEventListener.call(this, type, listener, options);
-              };
-            })();
-          `}
-        </Script>
+                  return originalAddEventListener.call(this, type, listener, options);
+                };
+              })();
+            `}
+          </Script>
+        </AuthProvider>
       </body>
     </html>
   );

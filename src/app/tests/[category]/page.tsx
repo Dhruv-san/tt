@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 import { db } from "@/lib/db";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
@@ -9,6 +10,24 @@ import { Clock, BookOpen, GraduationCap, ChevronLeft, Calendar } from "lucide-re
 import { TestType } from "@prisma/client";
 import { ErrorState } from "@/components/error-state";
 import { notFound } from "next/navigation";
+
+
+export async function generateMetadata({ params }: { params: Promise<{ category: string }> }): Promise<Metadata> {
+  const { category } = await params;
+  const isHardcoded = Object.keys(EXAM_CATEGORIES).includes(category);
+  let name = category;
+  if (isHardcoded) {
+    name = EXAM_CATEGORIES[category].name;
+  } else {
+    const dynamicExam = await db.exam.findFirst({ where: { slug: category } });
+    if (dynamicExam) name = dynamicExam.name;
+  }
+
+  return {
+    title: `${name} Mock Tests & PYQs - EXAMREADY`,
+    description: `Practice ${name} competitive exam papers, mock tests, and previous year questions (PYQs) on EXAMREADY.`,
+  };
+}
 
 export default async function CategoryTestsPage({
   params,

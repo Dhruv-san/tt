@@ -244,7 +244,7 @@ export const Navbar = () => {
         {/* Mobile Menu Footer */}
         <div className="p-8 text-center bg-slate-50 border-t border-slate-100">
            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.6em]">Premium Exam Vault</p>
-           <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em] mt-2">© 2026 ScoreVault Platform</p>
+           <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em] mt-2">© 2026 EXAMREADY Platform</p>
         </div>
       </div>
     </>

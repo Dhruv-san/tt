@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 import { db } from "@/lib/db";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
@@ -7,6 +8,19 @@ import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
 import { ChevronLeft, GraduationCap, Clock, Award, FileText } from "lucide-react";
 import { ErrorState } from "@/components/error-state";
+
+
+export async function generateMetadata({ params }: { params: Promise<{ subject: string }> }): Promise<Metadata> {
+  const { subject: slug } = await params;
+  const decodedSlug = decodeURIComponent(slug).trim();
+  const subjectRecord = await db.subject.findUnique({ where: { slug: decodedSlug } });
+  const name = subjectRecord?.name || decodedSlug;
+
+  return {
+    title: `${name} Practice Tests - EXAMREADY`,
+    description: `Master ${name} for your competitive exams with curated practice tests and questions on EXAMREADY.`,
+  };
+}
 
 export default async function SubjectTestsPage({ params }: { params: Promise<{ subject: string }> }) {
   const { subject: slug } = await params;

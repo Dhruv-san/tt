@@ -27,7 +27,7 @@ export default async function Home() {
               Exam Vault.
             </h1>
             <p className="text-2xl text-slate-600 mb-16 max-w-2xl mx-auto font-semibold leading-relaxed">
-              Unlock your potential with ScoreVault. The most authentic mock test experience for UPSC, SSC, JEE and other national competitive exams.
+              Unlock your potential with EXAMREADY. The most authentic mock test experience for UPSC, SSC, JEE and other national competitive exams.
             </p>
             <div className="flex flex-wrap justify-center gap-8 mb-24">
               <Button size="lg" className="h-20 px-12 text-2xl font-black rounded-[2rem] shadow-2xl shadow-primary/40 active:scale-[0.95] transition-all bg-primary" asChild>
@@ -155,7 +155,7 @@ export default async function Home() {
             SCORE<span className="text-orange-500">VAULT</span>
           </div>
           <div className="text-slate-400 font-black text-[10px] uppercase tracking-[0.6em]">
-            © {new Date().getFullYear()} ScoreVault Platform. Empowering Aspirants.
+            © {new Date().getFullYear()} EXAMREADY Platform. Empowering Aspirants.
           </div>
           <div className="flex gap-12 text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">
              <Link href="/tests" className="hover:text-primary transition-colors">Library</Link>

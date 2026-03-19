@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
@@ -8,6 +9,18 @@ import { EXAM_CATEGORIES } from "@/lib/constants";
 import Link from "next/link";
 import { ChevronLeft, Play, Clock, Award, FileText, Info } from "lucide-react";
 import { ErrorState } from "@/components/error-state";
+
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const test = await db.test.findUnique({ where: { id } });
+  if (!test) return { title: 'Test Not Found' };
+
+  return {
+    title: `${test.title} - Full Mock Test | EXAMREADY`,
+    description: `Take the ${test.title}. Duration: ${test.duration} mins, Total Marks: ${test.totalMarks}. Practice in a real exam environment.`,
+  };
+}
 
 export default async function TestDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
