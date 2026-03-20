@@ -18,8 +18,14 @@ import Link from "next/link";
 import Script from "next/script";
 
 export default async function Home() {
-  const userCount = await db.user.count();
-  const testCount = await db.test.count();
+  let userCount = 0;
+  let testCount = 0;
+  try {
+    userCount = await db.user.count();
+    testCount = await db.test.count();
+  } catch (e) {
+    console.warn("Database not available during build for root page.");
+  }
 
   return (
     <div className="flex flex-col">

@@ -34,7 +34,7 @@ export default async function LeaderboardPage() {
             <Trophy className="h-12 w-12 text-white" />
           </div>
           <h1 className="text-5xl md:text-6xl font-black text-slate-800 mb-4 tracking-tighter uppercase">Hall of Fame</h1>
-          <p className="text-slate-500 text-xl font-medium max-w-xl mx-auto">Top performers across all competitive exam categories on ScoreVault.</p>
+          <p className="text-slate-500 text-xl font-medium max-w-xl mx-auto">Top performers across all competitive exam categories on EXAMREADY.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">

@@ -30,32 +30,40 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }))
 
-  // Database-driven Exam Categories
-  const dynamicExams = await db.exam.findMany({ select: { slug: true } })
-  const dynamicCategoryRoutes = dynamicExams.map((exam) => ({
-    url: `${baseUrl}/tests/${exam.slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.7,
-  }))
+  let dynamicCategoryRoutes: any[] = [];
+  let subjectRoutes: any[] = [];
+  let testRoutes: any[] = [];
 
-  // Database-driven Subjects
-  const subjects = await db.subject.findMany({ select: { slug: true } })
-  const subjectRoutes = subjects.map((sub) => ({
-    url: `${baseUrl}/subjects/${sub.slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.6,
-  }))
+  try {
+    // Database-driven Exam Categories
+    const dynamicExams = await db.exam.findMany({ select: { slug: true } })
+    dynamicCategoryRoutes = dynamicExams.map((exam) => ({
+      url: `${baseUrl}/tests/${exam.slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    }))
 
-  // Database-driven Tests
-  const tests = await db.test.findMany({ select: { id: true } })
-  const testRoutes = tests.map((test) => ({
-    url: `${baseUrl}/tests/paper/${test.id}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly' as const,
-    priority: 0.5,
-  }))
+    // Database-driven Subjects
+    const subjects = await db.subject.findMany({ select: { slug: true } })
+    subjectRoutes = subjects.map((sub) => ({
+      url: `${baseUrl}/subjects/${sub.slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
+    }))
+
+    // Database-driven Tests
+    const tests = await db.test.findMany({ select: { id: true } })
+    testRoutes = tests.map((test) => ({
+      url: `${baseUrl}/tests/paper/${test.id}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.5,
+    }))
+  } catch (error) {
+    console.warn("Skipping dynamic sitemap routes: Database connection not available during build.");
+  }
 
   return [
     ...staticRoutes,

@@ -64,7 +64,7 @@ export const Navbar = () => {
               <GraduationCap className="h-6 w-6" />
             </div>
             <span className="text-2xl font-black text-slate-800 tracking-tighter">
-              SCORE<span className="text-orange-500">VAULT</span>
+              EXAM<span className="text-emerald-600">READY</span>
             </span>
           </Link>
 
@@ -146,7 +146,7 @@ export const Navbar = () => {
               <GraduationCap className="h-6 w-6" />
             </div>
             <span className="text-2xl font-black text-slate-800 tracking-tighter">
-              SCORE<span className="text-orange-500">VAULT</span>
+              EXAM<span className="text-emerald-600">READY</span>
             </span>
           </Link>
           <button
@@ -246,7 +246,7 @@ export const Navbar = () => {
         {/* Mobile Menu Footer */}
         <div className="p-8 text-center bg-slate-50 border-t border-slate-100">
            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.6em]">Premium Exam Vault</p>
-           <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em] mt-2">© 2026 EXAMREADY Platform</p>
+           <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em] mt-2">© 2026 EXAMREADY Hub</p>
         </div>
       </div>
     </>

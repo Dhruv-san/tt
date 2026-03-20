@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "EXAMREADY - Master Your Competitive Exams with Mock Tests",
   description: "EXAMREADY is India's premier 2026 mock test platform, headquartered in Lucknow. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE with ML-based analytics.",
-  keywords: ["UPSC mock tests", "SSC practice papers", "JEE entrance prep", "banking exams Lucknow", "competitive exams India", "PYQs", "ScoreVault"],
+  keywords: ["UPSC mock tests", "SSC practice papers", "JEE entrance prep", "banking exams Lucknow", "competitive exams India", "PYQs", "EXAMREADY"],
   authors: [{ name: "EXAMREADY Team" }],
   openGraph: {
     type: "website",
