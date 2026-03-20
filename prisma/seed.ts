@@ -69,14 +69,25 @@ async function main() {
 
   for (const t of tests) {
     const { questions, ...testData } = t
-    await prisma.test.create({
-      data: {
-        ...testData,
-        questions: {
-          create: questions
-        }
-      }
+
+    // Check if test already exists to prevent duplicates
+    const existingTest = await prisma.test.findFirst({
+      where: { title: testData.title }
     })
+
+    if (!existingTest) {
+      await prisma.test.create({
+        data: {
+          ...testData,
+          questions: {
+            create: questions
+          }
+        }
+      })
+      console.log(`Created test: ${testData.title}`)
+    } else {
+      console.log(`Test already exists: ${testData.title}`)
+    }
   }
 
   console.log('Seed completed!')
@@ -88,5 +99,5 @@ main()
     process.exit(1)
   })
   .finally(async () => {
-    await prisma.$disconnect()
+    await prisma.()
   })

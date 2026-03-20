@@ -87,3 +87,35 @@ https://next-auth.js.org/warnings#nextauth_url
  ✓ Compiled in 307ms (590 modules)
  ✓ Compiled in 459ms (590 modules)
  ✓ Compiled in 281ms (590 modules)
+ ✓ Compiled in 10.1s (1559 modules)
+ ⨯ ./src/components/layout/navbar.tsx
+Error:   [31mx[0m Expression expected
+    ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:59:1]
+ [2m56[0m |   const closeMenu = () => setIsMobileMenuOpen(false);
+ [2m57[0m |
+ [2m58[0m |   return (
+ [2m59[0m |     <>
+    : [35;1m     ^[0m
+ [2m60[0m |       <nav className="bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm sticky top-0 z-[100] w-full">
+ [2m61[0m |         <div className="container mx-auto flex h-20 items-center justify-between px-6 lg:px-8">
+ [2m62[0m |           <Link href="/" className="flex items-center gap-2 relative z-[110]" onClick={closeMenu}>
+    `----
+  [31mx[0m Unexpected token `Link`. Expected jsx identifier
+    ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:74:1]
+ [2m71[0m |           {/* Desktop Nav */}
+ [2m72[0m |           <div className="hidden lg:flex items-center space-x-4">
+ [2m73[0m |             {session?.user && (session.user as any).role === "ADMIN" && (
+ [2m74[0m |               <Link
+    : [35;1m               ^^^^[0m
+ [2m75[0m |                 href="/admin"
+ [2m76[0m |                 className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-primary bg-primary/5 hover:bg-primary/10 px-3 py-2 rounded-lg border border-primary/10 transition-all shadow-sm"
+ [2m77[0m |               >
+    `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/layout/navbar.tsx
+./src/app/layout.tsx
+ ✓ Compiled in 437ms (581 modules)
