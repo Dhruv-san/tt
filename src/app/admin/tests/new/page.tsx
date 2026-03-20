@@ -44,7 +44,7 @@ export default function NewTestPage() {
     const formData = new FormData(e.currentTarget);
 
     if (pdfUrl) {
-      formData.append("pdfUrl", pdfUrl);
+      formData.set("pdfUrl", pdfUrl);
     }
 
     // Checkbox doesn't always send 'on' if not checked, so we handle it manually
@@ -59,6 +59,7 @@ export default function NewTestPage() {
       toast.success("Test created!");
       router.push(`/admin/tests/${test.id}`);
     } catch (error) {
+      console.error("Test Action Error:", error);
       toast.error("Failed to create test");
     } finally {
       setLoading(false);

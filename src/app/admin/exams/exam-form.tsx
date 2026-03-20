@@ -31,6 +31,7 @@ export function ExamForm() {
       toast.success("Exam created successfully!");
       setOpen(false);
     } catch (error) {
+      console.error("Exam Action Error:", error);
       toast.error("Failed to create exam");
     } finally {
       setLoading(false);

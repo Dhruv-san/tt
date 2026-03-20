@@ -50,9 +50,19 @@ export const QuestionForm = ({
     setLoading(true);
     const formData = new FormData(e.currentTarget);
 
-    if (imageUrl) formData.append("imageUrl", imageUrl);
-    if (diagramSvg) formData.append("diagramSvg", diagramSvg);
-    formData.append("subject", subject);
+        // Ensure all state-managed values are in FormData
+    if (imageUrl) formData.set("imageUrl", imageUrl);
+    if (diagramSvg) formData.set("diagramSvg", diagramSvg);
+    formData.set("subject", subject);
+
+    // Explicitly re-set options from formData to ensure order and presence
+    const options = formData.getAll("options");
+    if (options.length > 0) {
+      formData.delete("options");
+      options.forEach(opt => formData.append("options", opt as string));
+    }
+
+
 
     try {
       if (initialData) {

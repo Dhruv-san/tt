@@ -35,6 +35,7 @@ export const SubjectForm = () => {
         toast.error(result.error || "Failed to create subject");
       }
     } catch (error) {
+      console.error("Subject Action Error:", error);
       toast.error("An unexpected error occurred");
     } finally {
       setLoading(false);

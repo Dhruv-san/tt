@@ -75,3 +75,6 @@ https://next-auth.js.org/warnings#nextauth_url
  ⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using "http://localhost:3000". See https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase
  GET / 500 in 3115ms
  ✓ Compiled in 2s (1559 modules)
+ ✓ Compiled in 12.1s (590 modules)
+ ✓ Compiled in 1014ms (590 modules)
+ ✓ Compiled in 2.1s (590 modules)
