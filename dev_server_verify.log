@@ -119,3 +119,6 @@ Import trace for requested module:
 ./src/components/layout/navbar.tsx
 ./src/app/layout.tsx
  ✓ Compiled in 437ms (581 modules)
+ ✓ Compiled in 12.5s (1561 modules)
+ ✓ Compiled in 1010ms (1561 modules)
+ ✓ Compiled in 2.3s (1562 modules)
