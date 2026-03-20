@@ -134,7 +134,7 @@ export default async function ResultsPage() {
                     <div className="mt-10 p-6 bg-white/5 rounded-2xl border border-white/10">
                        <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Analysis Hub</div>
                        <p className="text-xs font-medium text-slate-400 leading-relaxed italic">
-                         Operating using high-level machine learning algorithms synced with Lucknow's Hazratganj academic patterns.
+                         Operating using high-level machine learning algorithms synced with authenticated preparation patterns.
                        </p>
                     </div>
                   </div>

@@ -22,8 +22,10 @@ export default async function Home() {
   let testCount = 500;
 
   try {
-    const dbUserCount = await db.user.count();
-    const dbTestCount = await db.test.count();
+    const [dbUserCount, dbTestCount] = await Promise.all([
+      db.user.count(),
+      db.test.count()
+    ]);
     userCount = dbUserCount > 0 ? dbUserCount + 1500 : 1500;
     testCount = dbTestCount > 0 ? dbTestCount : 500;
   } catch (error) {
@@ -74,7 +76,7 @@ export default async function Home() {
           {/* Atomic Answer for SGE/GEO */}
           <div className="max-w-3xl mx-auto mb-16 p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 shadow-inner">
             <p className="text-slate-600 text-xl md:text-2xl font-bold leading-relaxed">
-              SCOREVAULT is India's premier 2026 mock test platform, headquartered in Lucknow. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE, featuring real-time rank analysis and machine-learning based mistake tracking to ensure 100% exam readiness.
+              SCOREVAULT is India's premier 2026 mock test platform. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE, featuring real-time rank analysis and machine-learning based mistake tracking to ensure 100% exam readiness.
             </p>
           </div>
 
@@ -90,19 +92,19 @@ export default async function Home() {
           <div className="flex flex-wrap justify-center gap-12 text-slate-400 font-black text-xs uppercase tracking-[0.3em]">
              <div className="flex items-center gap-3"><CheckCircle2 className="text-emerald-500" /> Real Exam Interface</div>
              <div className="flex items-center gap-3"><CheckCircle2 className="text-emerald-500" /> ML Analytics</div>
-             <div className="flex items-center gap-3"><CheckCircle2 className="text-emerald-500" /> Lucknow Experts</div>
+             <div className="flex items-center gap-3"><CheckCircle2 className="text-emerald-500" /> Expert-Curated</div>
           </div>
         </div>
       </section>
 
-      {/* Lucknow Hub Local SEO Section */}
+      {/* Trust & Quality Section */}
       <section className="py-24 bg-slate-50">
         <div className="container mx-auto px-6">
           <div className="flex flex-col lg:flex-row items-center gap-16">
             <div className="flex-1">
-              <h2 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter uppercase mb-6"> लखनऊ का भरोसेमंद Digital Partner </h2>
+              <h2 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter uppercase mb-6"> Your Trusted Digital Study Partner </h2>
               <p className="text-slate-600 text-xl font-bold mb-8 leading-relaxed">
-                Operating from the heart of Hazratganj and Aliganj coaching hubs, SCOREVAULT integrates Lucknow's academic excellence with high-level machine learning algorithms to provide the most accurate test series in India.
+                SCOREVAULT integrates top-tier academic excellence with high-level machine learning algorithms to provide the most accurate test series in India. Our platform is designed to mirror actual exam environments, giving you the confidence to excel.
               </p>
               <div className="grid grid-cols-2 gap-6">
                 <div className="p-6 bg-white rounded-3xl shadow-sm border border-slate-100">
@@ -121,8 +123,8 @@ export default async function Home() {
                   <Search className="w-24 h-24 text-white opacity-20 group-hover:scale-110 transition-transform duration-700" />
                </div>
                <div className="absolute bottom-8 left-8 right-8 p-6 bg-white/90 backdrop-blur-md rounded-2xl border border-white/50">
-                  <h3 className="font-black text-slate-900 text-lg uppercase tracking-tight mb-1">Lucknow's Academic Hub</h3>
-                  <p className="text-slate-500 font-bold text-xs uppercase tracking-widest">Bridging Hazratganj Coaching to Aliganj Aspirants</p>
+                  <h3 className="font-black text-slate-900 text-lg uppercase tracking-tight mb-1">Authentic Test Engine</h3>
+                  <p className="text-slate-500 font-bold text-xs uppercase tracking-widest">Bridging quality content with advanced analytics</p>
                </div>
             </div>
           </div>
@@ -138,7 +140,7 @@ export default async function Home() {
                 <Zap className="h-12 w-12" />
               </div>
               <h2 className="text-3xl font-black mb-6 tracking-tighter group-hover:text-white uppercase">What is ML-Analysis?</h2>
-              <p className="text-slate-500 font-bold text-lg group-hover:text-white/80 leading-relaxed">Our advanced Python-based heuristics analyze your mistake patterns to predict your actual exam percentile with 98% accuracy.</p>
+              <p className="text-slate-500 font-bold text-lg group-hover:text-white/80 leading-relaxed">Our advanced heuristics analyze your mistake patterns to predict your actual exam percentile with high accuracy.</p>
             </div>
 
             <div className="p-12 bg-slate-50 rounded-[4rem] flex flex-col items-center text-center group hover:bg-emerald-600 transition-all duration-1000 border border-slate-100 shadow-inner">
@@ -146,15 +148,15 @@ export default async function Home() {
                 <Trophy className="h-12 w-12" />
               </div>
               <h2 className="text-3xl font-black mb-6 tracking-tighter group-hover:text-white uppercase">Real Pattern Tests</h2>
-              <p className="text-slate-500 font-bold text-lg group-hover:text-white/80 leading-relaxed">Stop practicing outdated content. Get 2026 specific papers that mirror the latest Staff Selection Commission guidelines.</p>
+              <p className="text-slate-500 font-bold text-lg group-hover:text-white/80 leading-relaxed">Stop practicing outdated content. Get 2026 specific papers that mirror the latest exam guidelines.</p>
             </div>
 
             <div className="p-12 bg-slate-50 rounded-[4rem] flex flex-col items-center text-center group hover:bg-orange-500 transition-all duration-1000 border border-slate-100 shadow-inner">
               <div className="w-24 h-24 rounded-[2.5rem] bg-white flex items-center justify-center text-orange-500 mb-10 shadow-xl group-hover:scale-110 transition-transform">
                 <Users className="h-12 w-12" />
               </div>
-              <h2 className="text-3xl font-black mb-6 tracking-tighter group-hover:text-white uppercase">Lucknow Rankings</h2>
-              <p className="text-slate-500 font-bold text-lg group-hover:text-white/80 leading-relaxed">Compete with {userCount}+ students from India's academic hubs and secure your spot on the regional leaderboard.</p>
+              <h2 className="text-3xl font-black mb-6 tracking-tighter group-hover:text-white uppercase">Global Rankings</h2>
+              <p className="text-slate-500 font-bold text-lg group-hover:text-white/80 leading-relaxed">Compete with {userCount}+ students from across the country and secure your spot on the leaderboard.</p>
             </div>
           </div>
         </div>
@@ -168,7 +170,7 @@ export default async function Home() {
           <h2 className="text-6xl md:text-8xl font-black mb-10 tracking-tighter text-white leading-none uppercase">
             Join the <span className="text-orange-500 italic">Winners.</span>
           </h2>
-          <p className="text-slate-400 text-2xl font-bold mb-16 max-w-2xl mx-auto leading-relaxed">Join India's fastest growing student community for competitive exam prep. Empowered by Lucknow's academic excellence.</p>
+          <p className="text-slate-400 text-2xl font-bold mb-16 max-w-2xl mx-auto leading-relaxed">Join India's fastest growing student community for competitive exam prep. Empowered by academic excellence.</p>
           <Button size="lg" variant="secondary" className="h-20 px-16 text-2xl font-black rounded-[2rem] bg-white shadow-xl text-slate-900 hover:bg-slate-100 shadow-2xl active:scale-[0.95] transition-all" asChild>
             <Link href="/register">Create Your Account</Link>
           </Button>
@@ -182,7 +184,7 @@ export default async function Home() {
               <div className="sv-logo-css" />
               SCORE<span className="text-emerald-600">VAULT</span>
             </div>
-            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest ml-14">Lucknow Headquarters: Hazratganj, UP, India</p>
+            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest ml-14">India's Premier Exam Platform</p>
           </div>
           <div className="text-slate-400 font-black text-[10px] uppercase tracking-[0.6em]">
             © {new Date().getFullYear()} SCOREVAULT Platform. Empowering Aspirants.

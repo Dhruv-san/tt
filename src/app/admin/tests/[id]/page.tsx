@@ -37,7 +37,7 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
     console.error("Admin DB Error:", e);
     return (
       <div className="container mx-auto py-20 px-4">
-        <ErrorState title="Management Data Error" message="Failed to load examination data from the vault. Please check your database connection." />
+        <ErrorState title="Management Data Error" message="Failed to load examination data from the system. Please check your database connection." />
       </div>
     );
   }
