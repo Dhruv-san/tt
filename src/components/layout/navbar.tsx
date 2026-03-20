@@ -45,6 +45,7 @@ export const Navbar = () => {
     { href: "/pyqs", label: "PYQs", icon: History },
     { href: "/leaderboard", label: "Rankings", icon: Trophy },
     { href: "/subjects", label: "Subjects", icon: Tags },
+    { href: "/updates", label: "Updates", icon: Sparkles },
   ];
 
   const toggleMenu = () => {

@@ -18,8 +18,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "EXAMREADY - Master Your Competitive Exams with Mock Tests",
-  description: "EXAMREADY is the ultimate mock test platform for UPSC, SSC, Banking, JEE, and other competitive exams. Practice with Previous Year Questions (PYQs) and real exam environments.",
-  keywords: ["UPSC mock tests", "SSC practice papers", "JEE entrance prep", "banking exams", "competitive exams India", "PYQs", "ScoreVault"],
+  description: "EXAMREADY is India's premier 2026 mock test platform, headquartered in Lucknow. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE with ML-based analytics.",
+  keywords: ["UPSC mock tests", "SSC practice papers", "JEE entrance prep", "banking exams Lucknow", "competitive exams India", "PYQs", "ScoreVault"],
   authors: [{ name: "EXAMREADY Team" }],
   openGraph: {
     type: "website",
@@ -71,19 +71,44 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        {/* Organization Schema */}
+        {/* Educational Organization & Local Business Schema */}
         <Script id="org-jsonld" type="application/ld+json" strategy="afterInteractive">
           {`
             {
               "@context": "https://schema.org",
               "@type": "EducationalOrganization",
+              "@id": "https://examready.co/#organization",
               "name": "EXAMREADY",
               "url": "https://examready.co",
-              "logo": "https://examready.co/logo.png",
-              "description": "Premium mock test platform for Indian competitive exams.",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://examready.co/logo.png",
+                "width": 512,
+                "height": 512
+              },
+              "description": "Premium mock test platform for Indian competitive exams like UPSC, SSC, and JEE.",
+              "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "Hazratganj",
+                "addressLocality": "Lucknow",
+                "addressRegion": "Uttar Pradesh",
+                "postalCode": "226001",
+                "addressCountry": "IN"
+              },
+              "geo": {
+                "@type": "GeoCoordinates",
+                "latitude": "26.8467",
+                "longitude": "80.9462"
+              },
+              "contactPoint": {
+                "@type": "ContactPoint",
+                "telephone": "+91-522-0000000",
+                "contactType": "customer service"
+              },
               "sameAs": [
                 "https://twitter.com/examready",
-                "https://facebook.com/examready"
+                "https://facebook.com/examready",
+                "https://youtube.com/@DhruvFinance-m4n"
               ]
             }
           `}

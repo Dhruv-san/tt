@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/pyqs',
     '/subjects',
     '/leaderboard',
+    '/updates',
     '/login',
     '/register',
   ].map((route) => ({
