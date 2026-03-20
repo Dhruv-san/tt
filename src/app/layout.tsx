@@ -17,29 +17,29 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "EXAMREADY - Master Your Competitive Exams with Mock Tests",
-  description: "EXAMREADY is India's premier 2026 mock test platform, headquartered in Lucknow. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE with ML-based analytics.",
+  title: "SCOREVAULT - Master Your Competitive Exams with Mock Tests",
+  description: "SCOREVAULT is India's premier 2026 mock test platform, headquartered in Lucknow. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE with ML-based analytics.",
   keywords: ["UPSC mock tests", "SSC practice papers", "JEE entrance prep", "banking exams Lucknow", "competitive exams India", "PYQs", "ScoreVault"],
-  authors: [{ name: "EXAMREADY Team" }],
+  authors: [{ name: "SCOREVAULT Team" }],
   openGraph: {
     type: "website",
     locale: "en_IN",
     url: "https://examready.co",
-    siteName: "EXAMREADY",
-    title: "EXAMREADY - Master Your Competitive Exams",
+    siteName: "SCOREVAULT",
+    title: "SCOREVAULT - Master Your Competitive Exams",
     description: "Practice with high-quality mock tests and PYQs for UPSC, SSC, JEE, and more.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "EXAMREADY Platform",
+        alt: "SCOREVAULT Platform",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "EXAMREADY - Mock Tests & PYQs",
+    title: "SCOREVAULT - Mock Tests & PYQs",
     description: "The most effective way to prepare for Indian competitive exams.",
     images: ["/og-image.png"],
   },
@@ -78,7 +78,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "EducationalOrganization",
               "@id": "https://examready.co/#organization",
-              "name": "EXAMREADY",
+              "name": "SCOREVAULT",
               "url": "https://examready.co",
               "logo": {
                 "@type": "ImageObject",
@@ -119,7 +119,7 @@ export default function RootLayout({
             {
               "@context": "https://schema.org",
               "@type": "WebSite",
-              "name": "EXAMREADY",
+              "name": "SCOREVAULT",
               "url": "https://examready.co",
               "potentialAction": {
                 "@type": "SearchAction",

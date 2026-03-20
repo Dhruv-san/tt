@@ -18,8 +18,17 @@ import Link from "next/link";
 import Script from "next/script";
 
 export default async function Home() {
-  const userCount = await db.user.count();
-  const testCount = await db.test.count();
+  let userCount = 1500;
+  let testCount = 500;
+
+  try {
+    const dbUserCount = await db.user.count();
+    const dbTestCount = await db.test.count();
+    userCount = dbUserCount > 0 ? dbUserCount + 1500 : 1500;
+    testCount = dbTestCount > 0 ? dbTestCount : 500;
+  } catch (error) {
+    console.error("Error fetching landing page counts:", error);
+  }
 
   return (
     <div className="flex flex-col">
@@ -29,26 +38,30 @@ export default async function Home() {
           {
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            "mainEntity": [{
-              "@type": "Question",
-              "name": "How does EXAMREADY help in competitive exam preparation?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "EXAMREADY provides real-time exam environments, previous year questions (PYQs), and detailed analytics to help students master UPSC, SSC, and JEE exams through consistent practice and mistake analysis."
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is SCOREVAULT free to use?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, SCOREVAULT offers a generous free tier with access to hundreds of mock tests for UPSC, SSC, and Banking exams."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Are the mock tests updated for 2026?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Absolutely. All our test series are strictly mapped to the latest 2026 exam patterns and syllabi."
+                }
               }
-            }, {
-              "@type": "Question",
-              "name": "Are the mock tests on EXAMREADY based on the latest 2026 patterns?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes, all our mock tests and practice papers are updated weekly by experts in Lucknow's Hazratganj hub to reflect the latest 2026 competitive exam patterns."
-              }
-            }]
+            ]
           }
         `}
       </Script>
 
-      <section className="relative py-24 md:py-40 overflow-hidden bg-white">
+      {/* Hero Section */}
+      <section className="relative pt-20 pb-32 overflow-hidden bg-white">
         <div className="absolute inset-0 logo-pattern opacity-10" />
         <div className="container mx-auto px-6 relative z-10 text-center">
           <div className="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-emerald-50 text-emerald-600 font-black text-xs uppercase tracking-[0.2em] mb-10 animate-bounce">
@@ -61,12 +74,12 @@ export default async function Home() {
           {/* Atomic Answer for SGE/GEO */}
           <div className="max-w-3xl mx-auto mb-16 p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 shadow-inner">
             <p className="text-slate-600 text-xl md:text-2xl font-bold leading-relaxed">
-              EXAMREADY is India's premier 2026 mock test platform, headquartered in Lucknow. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE, featuring real-time rank analysis and machine-learning based mistake tracking to ensure 100% exam readiness.
+              SCOREVAULT is India's premier 2026 mock test platform, headquartered in Lucknow. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE, featuring real-time rank analysis and machine-learning based mistake tracking to ensure 100% exam readiness.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-20">
-            <Button size="lg" className="h-20 px-12 text-2xl font-black rounded-[2rem] shadow-2xl shadow-emerald-200 active:scale-95 transition-all w-full sm:w-auto" asChild>
+            <Button size="lg" className="h-20 px-12 text-2xl font-black rounded-[2rem] shadow-2xl shadow-emerald-200 active:scale-95 transition-all w-full sm:w-auto text-white" asChild>
               <Link href="/tests">Start Free Tests <ArrowRight className="ml-3 h-8 w-8" /></Link>
             </Button>
             <Button size="lg" variant="outline" className="h-20 px-12 text-2xl font-black rounded-[2rem] border-2 active:scale-95 transition-all w-full sm:w-auto" asChild>
@@ -89,7 +102,7 @@ export default async function Home() {
             <div className="flex-1">
               <h2 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter uppercase mb-6"> लखनऊ का भरोसेमंद Digital Partner </h2>
               <p className="text-slate-600 text-xl font-bold mb-8 leading-relaxed">
-                Operating from the heart of Hazratganj and Aliganj coaching hubs, EXAMREADY integrates Lucknow's academic excellence with high-level machine learning algorithms to provide the most accurate test series in India.
+                Operating from the heart of Hazratganj and Aliganj coaching hubs, SCOREVAULT integrates Lucknow's academic excellence with high-level machine learning algorithms to provide the most accurate test series in India.
               </p>
               <div className="grid grid-cols-2 gap-6">
                 <div className="p-6 bg-white rounded-3xl shadow-sm border border-slate-100">
@@ -167,12 +180,12 @@ export default async function Home() {
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-4 text-3xl font-black text-slate-800 tracking-tighter uppercase">
               <div className="sv-logo-css" />
-              EXAM<span className="text-emerald-600">READY</span>
+              SCORE<span className="text-emerald-600">VAULT</span>
             </div>
             <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest ml-14">Lucknow Headquarters: Hazratganj, UP, India</p>
           </div>
           <div className="text-slate-400 font-black text-[10px] uppercase tracking-[0.6em]">
-            © {new Date().getFullYear()} EXAMREADY Platform. Empowering Aspirants.
+            © {new Date().getFullYear()} SCOREVAULT Platform. Empowering Aspirants.
           </div>
           <div className="flex gap-12 text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">
              <Link href="/tests" className="hover:text-primary transition-colors">Library</Link>

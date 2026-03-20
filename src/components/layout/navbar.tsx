@@ -75,8 +75,8 @@ export const Navbar = () => {
                 href="/admin"
                 className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-primary bg-primary/5 hover:bg-primary/10 px-3 py-2 rounded-lg border border-primary/10 transition-all shadow-sm"
               >
-                <LayoutDashboard,
-  Sparkles className="h-4 w-4" />
+                <LayoutDashboard
+  className="h-4 w-4" />
                 Admin
               </Link>
             )}
@@ -110,8 +110,8 @@ export const Navbar = () => {
                 <>
                   <Button variant="ghost" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4" asChild>
                     <Link href="/dashboard">
-                      <LayoutDashboard,
-  Sparkles className="h-4 w-4 mr-2" /> Dashboard
+                      <LayoutDashboard
+  className="h-4 w-4 mr-2" /> Dashboard
                     </Link>
                   </Button>
                   <Button variant="outline" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4 border-slate-200" onClick={() => signOut()}>
@@ -182,8 +182,8 @@ export const Navbar = () => {
               onClick={closeMenu}
             >
               <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
-                <LayoutDashboard,
-  Sparkles className="h-5 w-5" />
+                <LayoutDashboard
+  className="h-5 w-5" />
               </div>
               <span className="tracking-widest uppercase text-xs">Admin Dashboard</span>
             </Link>
@@ -216,8 +216,8 @@ export const Navbar = () => {
               >
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm text-primary">
-                    <LayoutDashboard,
-  Sparkles className="h-5 w-5" />
+                    <LayoutDashboard
+  className="h-5 w-5" />
                   </div>
                   <span className="tracking-widest uppercase text-sm">My Dashboard</span>
                 </div>
@@ -250,7 +250,7 @@ export const Navbar = () => {
         {/* Mobile Menu Footer */}
         <div className="p-8 text-center bg-slate-50 border-t border-slate-100">
            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.6em]">Premium Exam Vault</p>
-           <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em] mt-2">© 2026 EXAMREADY Platform</p>
+           <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em] mt-2">© 2026 SCOREVAULT Platform</p>
         </div>
       </div>
     </>
