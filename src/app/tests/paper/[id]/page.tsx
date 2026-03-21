@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   return {
     title: `Free ${test.title} 2026 Mock Test - SCOREVAULT`,
-    description: `Take the authentic ${test.title} practice paper. ${test.duration} mins, ${test.totalMarks} marks. Designed by Lucknow experts for 100% exam readiness.`,
+    description: `Take the authentic ${test.title} practice paper. ${test.duration} mins, ${test.totalMarks} marks. Designed by experts for 100% exam readiness.`,
   };
 }
 
@@ -127,14 +127,14 @@ export default async function TestDetailPage({ params }: { params: Promise<{ id:
                   {/* Atomic Answer Block for SGE */}
                   <div className="mb-10 p-6 bg-emerald-50 rounded-2xl border border-emerald-100 border-l-8 border-l-emerald-500 shadow-sm">
                     <p className="text-emerald-900 text-base md:text-lg font-bold leading-relaxed">
-                      This ${test.title} is a comprehensive 2026 practice paper featuring ${test._count.questions} high-yield MCQs. Managed by Lucknow's leading coaching hub, it provides a real exam interface, authentic negative marking (${test.hasNegativeMarking ? 'enabled' : 'disabled'}), and machine-learning driven mistake analysis to boost your preparation by 40% within 3 attempts.
+                      This {test.title} is a comprehensive 2026 practice paper featuring {test._count.questions} high-yield MCQs. It provides a real exam interface, authentic negative marking ({test.hasNegativeMarking ? 'enabled' : 'disabled'}), and machine-learning driven mistake analysis to boost your preparation by 40% within 3 attempts.
                     </p>
                   </div>
 
                   {/* Exam Quick Facts (GEO Optimization) */}
                   <section className="mb-10 space-y-6">
                     <h2 className="text-xl font-black text-slate-900 uppercase tracking-tighter flex items-center gap-2">
-                       <HelpCircle className="h-5 w-5 text-primary" /> What is the latest ${test.title} pattern?
+                       <HelpCircle className="h-5 w-5 text-primary" /> What is the latest {test.title} pattern?
                     </h2>
                     <div className="bg-slate-50 rounded-3xl p-2 border border-slate-100 overflow-hidden shadow-inner">
                       <table className="w-full text-sm">
@@ -147,19 +147,19 @@ export default async function TestDetailPage({ params }: { params: Promise<{ id:
                         <tbody className="divide-y divide-slate-100">
                            <tr>
                              <td className="px-6 py-4 font-bold text-slate-600">Total Questions</td>
-                             <td className="px-6 py-4 font-black text-slate-800 font-mono text-lg">${test._count.questions}</td>
+                             <td className="px-6 py-4 font-black text-slate-800 font-mono text-lg">{test._count.questions}</td>
                            </tr>
                            <tr>
                              <td className="px-6 py-4 font-bold text-slate-600">Time Limit</td>
-                             <td className="px-6 py-4 font-black text-slate-800 font-mono text-lg">${test.duration} Mins</td>
+                             <td className="px-6 py-4 font-black text-slate-800 font-mono text-lg">{test.duration} Mins</td>
                            </tr>
                            <tr>
                              <td className="px-6 py-4 font-bold text-slate-600">Total Score</td>
-                             <td className="px-6 py-4 font-black text-slate-800 font-mono text-lg">${test.totalMarks} Marks</td>
+                             <td className="px-6 py-4 font-black text-slate-800 font-mono text-lg">{test.totalMarks} Marks</td>
                            </tr>
                            <tr>
                              <td className="px-6 py-4 font-bold text-slate-600">Negative Marking</td>
-                             <td className="px-6 py-4 font-black text-rose-600">${test.hasNegativeMarking ? test.negativeMarkingValue : 'None'}</td>
+                             <td className="px-6 py-4 font-black text-rose-600">{test.hasNegativeMarking ? test.negativeMarkingValue : 'None'}</td>
                            </tr>
                         </tbody>
                       </table>
@@ -167,13 +167,13 @@ export default async function TestDetailPage({ params }: { params: Promise<{ id:
                   </section>
 
                   <div className="flex flex-col sm:flex-row gap-4 mt-8">
-                    <Button size="lg" className="h-16 px-10 rounded-2xl font-black text-xl shadow-2xl shadow-primary/30 flex-1" asChild>
+                    <Button size="lg" className="h-14 md:h-16 px-6 md:px-10 rounded-2xl font-black text-lg md:text-xl shadow-2xl shadow-primary/30 flex-1" asChild>
                       <Link href={`/tests/paper/${test.id}/start`}>
                         <Play className="mr-2 h-6 w-6 fill-current" /> Start Examination
                       </Link>
                     </Button>
                     {test.pdfUrl && (
-                      <Button variant="outline" size="lg" className="h-16 px-10 rounded-2xl font-black text-xl border-2 flex-1 shadow-lg hover:bg-slate-50 transition-all" asChild>
+                      <Button variant="outline" size="lg" className="h-14 md:h-16 px-6 md:px-10 rounded-2xl font-black text-lg md:text-xl border-2 flex-1 shadow-lg hover:bg-slate-50 transition-all" asChild>
                          <a href={test.pdfUrl} target="_blank" rel="noopener noreferrer">
                            <FileText className="mr-2 h-5 w-5" /> Download PDF
                          </a>
@@ -187,7 +187,7 @@ export default async function TestDetailPage({ params }: { params: Promise<{ id:
             <div className="bg-slate-50 p-8 px-10 md:px-16 flex items-center gap-4 text-slate-400">
                <Info className="h-5 w-5 shrink-0" />
                <p className="text-xs font-bold leading-relaxed">
-                 By starting this ${test.title}, you agree to the examination rules. The timer will start immediately and cannot be paused. Results are validated using Lucknow hub's authentic scoring algorithms.
+                 By starting this {test.title}, you agree to the examination rules. The timer will start immediately and cannot be paused. Results are validated using authentic scoring algorithms.
                </p>
             </div>
           </Card>

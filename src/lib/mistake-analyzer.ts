@@ -8,7 +8,7 @@ export function analyzeMistakes(correctCount: number, incorrectCount: number, to
   let tone = "encouraging";
 
   if (accuracy > 90) {
-    feedback = "Exceptional accuracy! Your foundation is rock solid. You're analyzing questions like a Lucknow topper. Focus on maintaining this speed.";
+    feedback = "Exceptional accuracy! Your foundation is rock solid. You're analyzing questions like a top performer. Focus on maintaining this speed.";
     tone = "proud";
   } else if (accuracy > 70) {
     feedback = "Good performance, but you're making 'silly mistakes' in high-pressure segments. Our heuristics suggest you're second-guessing correct choices. Trust your first instinct more.";
