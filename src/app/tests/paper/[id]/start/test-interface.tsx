@@ -109,17 +109,33 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
 
   const handleFinalSubmit = useCallback(async (currentUserId: string) => {
     if (isSubmittingRef.current) return;
+
+    // Immediate lock
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
+
     try {
-      const timeTaken = test.duration * 60 - timeLeftRef.current;
-      const finalAnswers = pendingResults?.answers || answersRef.current;
-      await submitAttempt(test.id, currentUserId, finalAnswers, timeTaken);
-      toast.success("Test submitted successfully!");
-      router.push("/tests/paper/results");
+      const timeTaken = Math.max(0, test.duration * 60 - timeLeftRef.current);
+      const finalAnswers = pendingResults?.answers || { ...answersRef.current };
+
+      console.log("[SUBMITTING]:", { testId: test.id, userId: currentUserId, answersCount: Object.keys(finalAnswers).length });
+
+      const result = await submitAttempt(test.id, currentUserId, finalAnswers, timeTaken);
+
+      if (result) {
+        toast.success("Test submitted successfully!");
+        // Small delay to allow state to settle
+        setTimeout(() => {
+          router.push("/tests/paper/results");
+        }, 500);
+      } else {
+        throw new Error("No result returned from server");
+      }
     } catch (error) {
-      console.error(error);
-      toast.error("Failed to submit test");
+      console.error("[SUBMISSION_FAILED]:", error);
+      toast.error("Failed to submit test. Please check your connection.");
       setIsSubmitting(false);
+      isSubmittingRef.current = false;
     }
   }, [test.id, test.duration, router, pendingResults]);
 

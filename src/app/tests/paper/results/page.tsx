@@ -16,7 +16,15 @@ export default async function ResultsPage() {
   try {
     const rawAttempts = await db.attempt.findMany({
       where: { userId: (session.user as any).id },
-      include: { test: true },
+      include: {
+        test: {
+          include: {
+            _count: {
+              select: { questions: true }
+            }
+          }
+        }
+      },
       orderBy: { createdAt: "desc" },
       take: 2,
     });
@@ -50,7 +58,7 @@ export default async function ResultsPage() {
           const analysis = analyzeMistakes(
             attempt.correctCount,
             attempt.incorrectCount,
-            attempt.test.totalMarks / (attempt.test.totalMarks / 100), // Approximate total questions if not stored
+            attempt.test._count?.questions || 0,
             attempt.timeTaken,
             attempt.test.duration * 60
           );

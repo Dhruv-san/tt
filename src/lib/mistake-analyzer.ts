@@ -1,13 +1,23 @@
-export function analyzeMistakes(correctCount: number, incorrectCount: number, totalQuestions: number, timeTaken: number, totalTime: number) {
-  const accuracy = totalQuestions > 0 ? (correctCount / (correctCount + incorrectCount)) * 100 : 0;
-  const coverage = (correctCount + incorrectCount) / totalQuestions;
-  const timePerQuestion = (correctCount + incorrectCount) > 0 ? timeTaken / (correctCount + incorrectCount) : 0;
-  const targetTimePerQuestion = totalTime / totalQuestions;
+export function analyzeMistakes(
+  correctCount: number,
+  incorrectCount: number,
+  totalQuestions: number,
+  timeTaken: number,
+  totalTime: number
+) {
+  const attempted = correctCount + incorrectCount;
+  const accuracy = attempted > 0 ? (correctCount / attempted) * 100 : 0;
+  // const coverage = totalQuestions > 0 ? (attempted / totalQuestions) * 100 : 0; // Not currently returned but good for internal logic
+  const timePerQuestion = attempted > 0 ? timeTaken / attempted : 0;
+  const targetTimePerQuestion = totalQuestions > 0 ? totalTime / totalQuestions : 0;
 
   let feedback = "";
   let tone = "encouraging";
 
-  if (accuracy > 90) {
+  if (attempted === 0) {
+    feedback = "You didn't attempt any questions. Try to answer at least a few to see your performance metrics.";
+    tone = "serious";
+  } else if (accuracy > 90) {
     feedback = "Exceptional accuracy! Your foundation is rock solid. You're analyzing questions like a top performer. Focus on maintaining this speed.";
     tone = "proud";
   } else if (accuracy > 70) {
@@ -21,11 +31,17 @@ export function analyzeMistakes(correctCount: number, incorrectCount: number, to
     tone = "serious";
   }
 
-  if (timePerQuestion < targetTimePerQuestion * 0.6) {
-    feedback += " Also, you're moving too fast—high speed is causing low precision. Slow down by 15% for better results.";
-  } else if (timePerQuestion > targetTimePerQuestion * 1.2) {
-    feedback += " You're spending too much time on individual blockers. Learn to let go of 'ego-trap' questions.";
+  if (attempted > 0 && targetTimePerQuestion > 0) {
+    if (timePerQuestion < targetTimePerQuestion * 0.6) {
+      feedback += " Also, you're moving too fast—high speed is causing low precision. Slow down by 15% for better results.";
+    } else if (timePerQuestion > targetTimePerQuestion * 1.2) {
+      feedback += " You're spending too much time on individual blockers. Learn to let go of 'ego-trap' questions.";
+    }
   }
 
-  return { feedback, tone, accuracy: Math.round(accuracy) };
+  return {
+    feedback,
+    tone,
+    accuracy: Math.round(accuracy) || 0
+  };
 }

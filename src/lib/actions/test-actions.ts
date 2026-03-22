@@ -224,7 +224,6 @@ export async function submitAttempt(testId: string, userId: string | null, answe
     });
 
     if (!userId) {
-       // Return calculated metrics for guests without saving to DB
        return {
          score,
          correctCount,
@@ -235,37 +234,40 @@ export async function submitAttempt(testId: string, userId: string | null, answe
        };
     }
 
-    const attempt = await db.attempt.create({
-      data: {
-        testId,
-        userId,
-        score,
-        correctCount,
-        incorrectCount,
-        timeTaken: durationUsed,
-        answers: answers as any,
-        completed: true,
-        endedAt: new Date(),
-      },
-    });
-
-    // Update cumulative score
-    await db.user.update({
-      where: { id: userId },
-      data: {
-        cumulativeScore: {
-          increment: score,
+    const result = await db.$transaction(async (tx) => {
+      const attempt = await tx.attempt.create({
+        data: {
+          testId,
+          userId,
+          score,
+          correctCount,
+          incorrectCount,
+          timeTaken: durationUsed,
+          answers: answers as any,
+          completed: true,
+          endedAt: new Date(),
         },
-      },
+      });
+
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          cumulativeScore: {
+            increment: score,
+          },
+        },
+      });
+
+      return attempt;
     });
 
     revalidatePath("/leaderboard");
     revalidatePath("/dashboard");
 
-    return JSON.parse(JSON.stringify(attempt));
+    return JSON.parse(JSON.stringify(result));
   } catch (error) {
-    console.error("Error submitting attempt:", error);
-    throw new Error("Failed to submit attempt");
+    console.error("[SUBMIT_ATTEMPT_ERROR]:", error);
+    throw new Error("Failed to submit attempt. Please try again.");
   }
 }
 
