@@ -197,12 +197,17 @@ export async function bulkAddQuestions(testId: string, questions: any[]) {
 
 export async function submitAttempt(testId: string, userId: string | null, answers: Record<string, number>, durationUsed: number) {
   try {
+    console.log("[SUBMIT_ATTEMPT_START]:", { testId, userId, answersCount: Object.keys(answers).length });
+
     const test = await db.test.findUnique({
       where: { id: testId },
       include: { questions: true },
     });
 
-    if (!test) throw new Error("Test not found");
+    if (!test) {
+      console.error("[SUBMIT_ATTEMPT_ERROR]: Test not found", { testId });
+      throw new Error("Test not found");
+    }
 
     let score = 0;
     let correctCount = 0;
@@ -224,6 +229,7 @@ export async function submitAttempt(testId: string, userId: string | null, answe
     });
 
     if (!userId) {
+       console.log("[SUBMIT_ATTEMPT_GUEST_SUCCESS]");
        return {
          score,
          correctCount,
@@ -232,6 +238,13 @@ export async function submitAttempt(testId: string, userId: string | null, answe
          answers,
          isGuest: true
        };
+    }
+
+    // Verify user exists before transaction to provide better error
+    const user = await db.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      console.error("[SUBMIT_ATTEMPT_ERROR]: User not found", { userId });
+      throw new Error("User session invalid. Please log in again.");
     }
 
     const result = await db.$transaction(async (tx) => {
@@ -264,10 +277,11 @@ export async function submitAttempt(testId: string, userId: string | null, answe
     revalidatePath("/leaderboard");
     revalidatePath("/dashboard");
 
+    console.log("[SUBMIT_ATTEMPT_SUCCESS]:", result.id);
     return JSON.parse(JSON.stringify(result));
-  } catch (error) {
+  } catch (error: any) {
     console.error("[SUBMIT_ATTEMPT_ERROR]:", error);
-    throw new Error("Failed to submit attempt. Please try again.");
+    throw new Error(error.message || "Failed to submit attempt. Please try again.");
   }
 }
 
