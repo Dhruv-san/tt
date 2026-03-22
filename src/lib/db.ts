@@ -1,8 +1,14 @@
 import { PrismaClient } from "@prisma/client";
 
 const createPrismaClient = () => {
+  console.log("[DB] Initializing PrismaClient with standard connection pooling...");
   return new PrismaClient({
-    log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
+    log: ["error"],
+    datasources: {
+      db: {
+        url: process.env.DATABASE_URL
+      }
+    }
   });
 };
 

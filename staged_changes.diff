@@ -14607,8 +14607,8 @@ index 0000000..2385b5a
 +});
 +
 +export const metadata: Metadata = {
-+  title: "ScoreVault - Exam Prep",
-+  description: "ScoreVault - The ultimate mock test platform for UPSC, SSC, JEE and more.",
++  title: "SCOREVAULT - Exam Prep",
++  description: "SCOREVAULT - The ultimate mock test platform for UPSC, SSC, JEE and more.",
 +};
 +
 +export default function RootLayout({
@@ -14697,7 +14697,7 @@ index 0000000..ae853c3
 +            <Trophy className="h-12 w-12 text-white" />
 +          </div>
 +          <h1 className="text-5xl md:text-6xl font-black text-slate-800 mb-4 tracking-tighter uppercase">Hall of Fame</h1>
-+          <p className="text-slate-500 text-xl font-medium max-w-xl mx-auto">Top performers across all competitive exam categories on ScoreVault.</p>
++          <p className="text-slate-500 text-xl font-medium max-w-xl mx-auto">Top performers across all competitive exam categories on SCOREVAULT.</p>
 +        </div>
 +
 +        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
@@ -14824,7 +14824,7 @@ index 0000000..7d7181d
 +              Exam Vault.
 +            </h1>
 +            <p className="text-2xl text-slate-600 mb-16 max-w-2xl mx-auto font-semibold leading-relaxed">
-+              Unlock your potential with ScoreVault. The most authentic mock test experience for UPSC, SSC, JEE and other national competitive exams.
++              Unlock your potential with SCOREVAULT. The most authentic mock test experience for UPSC, SSC, JEE and other national competitive exams.
 +            </p>
 +            <div className="flex flex-wrap justify-center gap-8 mb-24">
 +              <Button size="lg" className="h-20 px-12 text-2xl font-black rounded-[2rem] shadow-2xl shadow-primary/40 active:scale-[0.95] transition-all bg-primary" asChild>
@@ -14952,7 +14952,7 @@ index 0000000..7d7181d
 +            SCORE<span className="text-orange-500">VAULT</span>
 +          </div>
 +          <div className="text-slate-400 font-black text-[10px] uppercase tracking-[0.6em]">
-+            © {new Date().getFullYear()} ScoreVault Platform. Empowering Aspirants.
++            © {new Date().getFullYear()} SCOREVAULT Platform. Empowering Aspirants.
 +          </div>
 +          <div className="flex gap-12 text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">
 +             <Link href="/tests" className="hover:text-primary transition-colors">Library</Link>
@@ -16857,7 +16857,7 @@ index 0000000..a20d015
 +        {/* Mobile Menu Footer */}
 +        <div className="p-8 text-center bg-slate-50 border-t border-slate-100">
 +           <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.6em]">Premium Exam Vault</p>
-+           <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em] mt-2">© 2026 ScoreVault Platform</p>
++           <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em] mt-2">© 2026 SCOREVAULT Platform</p>
 +        </div>
 +      </div>
 +    </>

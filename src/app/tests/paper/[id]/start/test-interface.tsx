@@ -11,8 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Flag,
-  Send,
-  Clock,
+  Send, Clock, LayoutList,
   Menu,
   X
 } from "lucide-react";
@@ -108,6 +107,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
   }, []);
 
   const handleFinalSubmit = useCallback(async (currentUserId: string) => {
+    console.log("[DEBUG] handleFinalSubmit called for user:", currentUserId);
     if (isSubmittingRef.current) return;
 
     // Immediate lock
@@ -132,7 +132,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
         throw new Error("No result returned from server");
       }
     } catch (error) {
-      console.error("[SUBMISSION_FAILED]:", error);
+      console.error("[SUBMISSION_FAILED]:", error); toast.error(`Submission Error: ${error instanceof Error ? error.message : "Network problem"}`);
       toast.error("Failed to submit test. Please check your connection.");
       setIsSubmitting(false);
       isSubmittingRef.current = false;
@@ -199,6 +199,20 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
                {test.category}
              </div>
              <h2 className="font-black text-slate-800 tracking-tight hidden sm:block truncate max-w-[200px] md:max-w-md">{test.title}</h2>
+          </div>
+
+          {/* Desktop Progress Bar */}
+          <div className="hidden md:flex flex-1 max-w-xs mx-8 flex-col gap-1.5">
+            <div className="flex items-center justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest">
+              <span>Progress</span>
+              <span>{Math.round((Object.keys(answers).length / test.questions.length) * 100)}%</span>
+            </div>
+            <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200/50">
+              <div
+                className="h-full bg-emerald-500 transition-all duration-500 ease-out"
+                style={{ width: `${(Object.keys(answers).length / test.questions.length) * 100}%` }}
+              />
+            </div>
           </div>
 
           <div className="flex items-center gap-2 md:gap-6">
@@ -399,6 +413,23 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
             <div>
               <h3 className="text-xl md:text-2xl font-black text-slate-800 tracking-tighter mb-2 uppercase">Palette</h3>
               <div className="h-1 w-12 bg-primary rounded-full" />
+
+            {/* Progress Bar */}
+            <div className="mt-4 mb-6">
+              <div className="flex items-center justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">
+                <div className="flex items-center gap-1.5">
+                   <LayoutList className="h-3 w-3" />
+                   <span>Test Progress</span>
+                </div>
+                <span>{Math.round((Object.keys(answers).length / test.questions.length) * 100)}%</span>
+              </div>
+              <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200/50 shadow-inner">
+                <div
+                  className="h-full bg-emerald-500 transition-all duration-500 ease-out shadow-[0_0_10px_rgba(16,185,129,0.3)]"
+                  style={{ width: `${(Object.keys(answers).length / test.questions.length) * 100}%` }}
+                />
+              </div>
+            </div>
             </div>
             <button
               className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 active:scale-95 transition-all touch-manipulation"

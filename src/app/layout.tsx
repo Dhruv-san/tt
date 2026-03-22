@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
   title: "SCOREVAULT - Master Your Competitive Exams with Mock Tests",
   description: "SCOREVAULT is India's premier 2026 mock test platform. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE with ML-based analytics.",
-  keywords: ["UPSC mock tests", "SSC practice papers", "JEE entrance prep", "competitive exams India", "PYQs", "ScoreVault"],
+  keywords: ["UPSC mock tests", "SSC practice papers", "JEE entrance prep", "competitive exams India", "PYQs", "SCOREVAULT"],
   authors: [{ name: "SCOREVAULT Team" }],
   openGraph: {
     type: "website",

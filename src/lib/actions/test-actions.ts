@@ -1,3 +1,5 @@
+"use server";
+
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { TestType } from "@prisma/client";
@@ -240,7 +242,6 @@ export async function submitAttempt(testId: string, userId: string | null, answe
        };
     }
 
-    // Verify user exists before transaction to provide better error
     const user = await db.user.findUnique({ where: { id: userId } });
     if (!user) {
       console.error("[SUBMIT_ATTEMPT_ERROR]: User not found", { userId });
