@@ -17,6 +17,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://scorevault.co"),
+  alternates: {
+    canonical: "/",
+  },
   title: "SCOREVAULT - Master Your Competitive Exams with Mock Tests",
   description: "SCOREVAULT is India's premier 2026 mock test platform. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE with ML-based analytics.",
   keywords: ["UPSC mock tests", "SSC practice papers", "JEE entrance prep", "competitive exams India", "PYQs", "ScoreVault"],

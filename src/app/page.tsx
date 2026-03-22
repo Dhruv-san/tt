@@ -22,6 +22,15 @@ import {
 import Link from "next/link";
 import Script from "next/script";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "SCOREVAULT - India's Most Sophisticated 2026 Mock Test Engine",
+  description: "Maximize your competitive exam performance with SCOREVAULT. Authentic mock tests, PYQs, and ML-based analytics for UPSC, SSC, and JEE aspirants.",
+};
+
+export const revalidate = 3600;
+
 export default async function Home() {
   let userCount = 1500;
   let testCount = 500;
