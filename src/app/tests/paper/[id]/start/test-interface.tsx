@@ -86,6 +86,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
   const router = useRouter();
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [questionTime, setQuestionTime] = useState<Record<string, number>>({}); // tracks time spent per question ID in seconds
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [markedForReview, setMarkedForReview] = useState<Set<string>>(new Set());
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -95,16 +96,29 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
   // Ref to track time without triggering root re-renders
   const timeLeftRef = useRef(test.duration * 60);
   const answersRef = useRef(answers);
+  const questionTimeRef = useRef(questionTime);
   const isSubmittingRef = useRef(isSubmitting);
+  const currentIdxRef = useRef(currentIdx);
 
   useEffect(() => {
     answersRef.current = answers;
+    questionTimeRef.current = questionTime;
     isSubmittingRef.current = isSubmitting;
-  }, [answers, isSubmitting]);
+    currentIdxRef.current = currentIdx;
+  }, [answers, questionTime, isSubmitting, currentIdx]);
 
   const handleTick = useCallback((time: number) => {
     timeLeftRef.current = time;
-  }, []);
+
+    // Also increment time for the current question
+    const curQ = test.questions[currentIdxRef.current];
+    if (curQ) {
+      setQuestionTime(prev => ({
+        ...prev,
+        [curQ.id]: (prev[curQ.id] || 0) + 1
+      }));
+    }
+  }, [test.questions]);
 
   const handleFinalSubmit = useCallback(async (currentUserId: string) => {
     console.log("[DEBUG] handleFinalSubmit called for user:", currentUserId);
@@ -118,9 +132,10 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
       const timeTaken = Math.max(0, test.duration * 60 - timeLeftRef.current);
       const finalAnswers = pendingResults?.answers || { ...answersRef.current };
 
+      const finalQuestionTimes = pendingResults?.questionTime || { ...questionTimeRef.current };
       console.log("[SUBMITTING]:", { testId: test.id, userId: currentUserId, answersCount: Object.keys(finalAnswers).length });
 
-      const result = await submitAttempt(test.id, currentUserId, finalAnswers, timeTaken);
+      const result = await submitAttempt(test.id, currentUserId, finalAnswers, timeTaken, finalQuestionTimes);
 
       if (result) {
         toast.success("Test submitted successfully!");
@@ -145,7 +160,11 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
     // If guest, show auth modal instead of submitting directly
     if (!userId) {
       const timeTaken = test.duration * 60 - timeLeftRef.current;
-      setPendingResults({ answers: { ...answersRef.current }, timeTaken });
+      setPendingResults({
+        answers: { ...answersRef.current },
+        questionTime: { ...questionTimeRef.current },
+        timeTaken
+      });
       setIsAuthModalOpen(true);
       return;
     }

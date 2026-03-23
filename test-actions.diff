@@ -1,0 +1,86 @@
+<<<<<<< SEARCH
+    const tagSerialNumber = formData.get("tagSerialNumber") as string;
+    const imageUrl = formData.get("imageUrl") as string;
+    const diagramSvg = formData.get("diagramSvg") as string;
+
+    const question = await db.question.create({
+      data: {
+        testId,
+        text: text || "Question text missing",
+        subject: subject || "General",
+        options: options.length > 0 ? options : ["Option 1", "Option 2", "Option 3", "Option 4"],
+        correctOption,
+        explanation,
+        marks,
+        tagSerialNumber,
+        imageUrl: imageUrl || null,
+        diagramSvg: diagramSvg || null,
+      },
+    });
+=======
+    const tagSerialNumber = formData.get("tagSerialNumber") as string;
+    const imageUrl = formData.get("imageUrl") as string;
+    const diagramSvg = formData.get("diagramSvg") as string;
+    const topic = formData.get("topic") as string;
+    const type = formData.get("type") as any;
+
+    const question = await db.question.create({
+      data: {
+        testId,
+        text: text || "Question text missing",
+        subject: subject || "General",
+        options: options.length > 0 ? options : ["Option 1", "Option 2", "Option 3", "Option 4"],
+        correctOption,
+        explanation,
+        marks,
+        tagSerialNumber,
+        imageUrl: imageUrl || null,
+        diagramSvg: diagramSvg || null,
+        topic: topic || "General",
+        type: type || "CONCEPTUAL",
+      },
+    });
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    const tagSerialNumber = formData.get("tagSerialNumber") as string;
+    const imageUrl = formData.get("imageUrl") as string;
+    const diagramSvg = formData.get("diagramSvg") as string;
+
+    const question = await db.question.update({
+      where: { id: questionId },
+      data: {
+        text,
+        subject: subject || "General",
+        options,
+        correctOption,
+        explanation,
+        marks,
+        tagSerialNumber,
+        imageUrl: imageUrl || null,
+        diagramSvg: diagramSvg || null,
+      },
+    });
+=======
+    const tagSerialNumber = formData.get("tagSerialNumber") as string;
+    const imageUrl = formData.get("imageUrl") as string;
+    const diagramSvg = formData.get("diagramSvg") as string;
+    const topic = formData.get("topic") as string;
+    const type = formData.get("type") as any;
+
+    const question = await db.question.update({
+      where: { id: questionId },
+      data: {
+        text,
+        subject: subject || "General",
+        options,
+        correctOption,
+        explanation,
+        marks,
+        tagSerialNumber,
+        imageUrl: imageUrl || null,
+        diagramSvg: diagramSvg || null,
+        topic: topic || "General",
+        type: type || "CONCEPTUAL",
+      },
+    });
+>>>>>>> REPLACE

@@ -76,6 +76,8 @@ export async function addQuestion(testId: string, formData: FormData) {
     const tagSerialNumber = formData.get("tagSerialNumber") as string;
     const imageUrl = formData.get("imageUrl") as string;
     const diagramSvg = formData.get("diagramSvg") as string;
+    const topic = formData.get("topic") as string;
+    const type = formData.get("type") as any;
 
     const question = await db.question.create({
       data: {
@@ -89,6 +91,8 @@ export async function addQuestion(testId: string, formData: FormData) {
         tagSerialNumber,
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
+        topic: topic || "General",
+        type: type || "CONCEPTUAL",
       },
     });
 
@@ -118,6 +122,8 @@ export async function updateQuestion(questionId: string, testId: string, formDat
     const tagSerialNumber = formData.get("tagSerialNumber") as string;
     const imageUrl = formData.get("imageUrl") as string;
     const diagramSvg = formData.get("diagramSvg") as string;
+    const topic = formData.get("topic") as string;
+    const type = formData.get("type") as any;
 
     const question = await db.question.update({
       where: { id: questionId },
@@ -131,6 +137,8 @@ export async function updateQuestion(questionId: string, testId: string, formDat
         tagSerialNumber,
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
+        topic: topic || "General",
+        type: type || "CONCEPTUAL",
       },
     });
 
@@ -197,7 +205,13 @@ export async function bulkAddQuestions(testId: string, questions: any[]) {
   }
 }
 
-export async function submitAttempt(testId: string, userId: string | null, answers: Record<string, number>, durationUsed: number) {
+export async function submitAttempt(
+  testId: string,
+  userId: string | null,
+  answers: Record<string, number>,
+  durationUsed: number,
+  questionTimes: Record<string, number> = {}
+) {
   try {
     console.log("[SUBMIT_ATTEMPT_START]:", { testId, userId, answersCount: Object.keys(answers).length });
 
@@ -238,6 +252,7 @@ export async function submitAttempt(testId: string, userId: string | null, answe
          incorrectCount,
          timeTaken: durationUsed,
          answers,
+         questionTimes,
          isGuest: true
        };
     }
@@ -263,6 +278,24 @@ export async function submitAttempt(testId: string, userId: string | null, answe
         },
       });
 
+      // Save individual question attempts
+      const questionAttemptData = test.questions.map(q => {
+        const userAnswer = answers[q.id];
+        return {
+          userId,
+          testId,
+          questionId: q.id,
+          isCorrect: userAnswer === q.correctOption,
+          timeTaken: questionTimes[q.id] || 0,
+        };
+      });
+
+      if (questionAttemptData.length > 0) {
+        await tx.questionAttempt.createMany({
+          data: questionAttemptData,
+        });
+      }
+
       await tx.user.update({
         where: { id: userId },
         data: {
@@ -273,6 +306,8 @@ export async function submitAttempt(testId: string, userId: string | null, answe
       });
 
       return attempt;
+    }, {
+      timeout: 10000 // 10 seconds timeout for larger tests
     });
 
     revalidatePath("/leaderboard");
@@ -351,5 +386,23 @@ export async function toggleAdminReview(questionId: string, testId: string) {
   } catch (error) {
     console.error("Error toggling admin review:", error);
     throw new Error("Failed to toggle review status");
+  }
+}
+
+export async function getTopicPractice(topic: string, count: number = 10) {
+  try {
+    const questions = await db.question.findMany({
+      where: { topic },
+      take: count * 3, // Fetch more to allow randomness
+    });
+
+    if (questions.length === 0) return [];
+
+    // Simple shuffle
+    const shuffled = questions.sort(() => 0.5 - Math.random());
+    return JSON.parse(JSON.stringify(shuffled.slice(0, count)));
+  } catch (error) {
+    console.error("Error fetching topic practice:", error);
+    return [];
   }
 }
