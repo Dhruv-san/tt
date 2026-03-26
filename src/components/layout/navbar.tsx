@@ -1,38 +1,28 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import {
+  LayoutDashboard,
+  LogOut,
   Menu,
   X,
-  BookOpen,
-  GraduationCap,
-  History,
-  Trophy,
-  Tags,
   LogIn,
-  LogOut,
-  LayoutDashboard,
-  Sparkles
+  Trophy,
+  BookOpen,
+  Sparkles,
+  History,
+  Tags,
+  Zap,
+  ChevronRight
 } from "lucide-react";
+import { useState, useEffect } from "react";
 
 export const Navbar = () => {
   const { data: session } = useSession();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setIsMobileMenuOpen(false);
-      }
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  // Prevent scroll when menu is open
   useEffect(() => {
     if (isMobileMenuOpen) {
       document.body.style.overflow = "hidden";
@@ -42,215 +32,145 @@ export const Navbar = () => {
   }, [isMobileMenuOpen]);
 
   const navLinks = [
-    { href: "/tests", label: "Tests", icon: BookOpen },
-    { href: "/pyqs", label: "PYQs", icon: History },
+    { href: "/tests", label: "Vault", icon: BookOpen },
     { href: "/leaderboard", label: "Rankings", icon: Trophy },
     { href: "/subjects", label: "Subjects", icon: Tags },
-    { href: "/updates", label: "Updates", icon: Sparkles },
   ];
 
-  const toggleMenu = () => {
-    setIsMobileMenuOpen(prev => !prev);
-  };
-
+  const toggleMenu = () => setIsMobileMenuOpen(prev => !prev);
   const closeMenu = () => setIsMobileMenuOpen(false);
 
   return (
     <>
-      <nav className="bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm sticky top-0 z-[100] w-full">
-        <div className="container mx-auto flex h-20 items-center justify-between px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2 relative z-[110]" onClick={closeMenu}>
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg">
-              <GraduationCap className="h-6 w-6" />
-            </div>
-            <span className="text-2xl font-black text-slate-800 tracking-tighter">
-              SCORE<span className="text-orange-500">VAULT</span>
+      <nav className="fixed top-0 left-0 right-0 z-[100] h-20 bg-white/70 backdrop-blur-xl border-b border-white/20">
+        <div className="container mx-auto h-full flex items-center justify-between px-6 lg:px-12">
+          {/* Brand */}
+          <Link href="/" className="flex items-center gap-3 group relative z-[110]" onClick={closeMenu}>
+            <div className="sv-logo-css" />
+            <span className="text-2xl font-black text-slate-900 tracking-tighter uppercase">
+              SCORE<span className="text-emerald-600">VAULT</span>
             </span>
           </Link>
 
-          {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center space-x-4">
-            {session?.user && (session.user as any).role === "ADMIN" && (
-              <Link
-                href="/admin"
-                className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-primary bg-primary/5 hover:bg-primary/10 px-3 py-2 rounded-lg border border-primary/10 transition-all shadow-sm"
-              >
-                <LayoutDashboard
-  className="h-4 w-4" />
-                Admin
-              </Link>
-            )}
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center gap-1 bg-slate-100/50 p-1.5 rounded-2xl border border-slate-200/50">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-600 hover:text-primary bg-slate-50 hover:bg-white px-3 py-2 rounded-lg border border-transparent hover:border-slate-100 transition-all shadow-sm hover:shadow-md transition-colors"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-emerald-600 hover:bg-white hover:shadow-sm transition-all duration-200"
               >
-                <link.icon className="h-4 w-4" />
+                <link.icon size={14} className="opacity-70" />
                 {link.label}
               </Link>
             ))}
           </div>
 
-          <div className="flex items-center space-x-2 relative z-[110]">
-            {/* Auth Buttons - Desktop */}
-            <div className="hidden sm:flex items-center space-x-2">
+          {/* Auth Actions */}
+          <div className="flex items-center gap-4 relative z-[110]">
+            <div className="hidden sm:flex items-center gap-3">
               {!session ? (
                 <>
-                  <Button variant="ghost" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4" asChild>
-                    <Link href="/login">
-                      <LogIn className="h-4 w-4 mr-2" /> Login
-                    </Link>
-                  </Button>
-                  <Button className="font-black text-[10px] uppercase tracking-widest rounded-xl px-6" asChild>
-                    <Link href="/register">Join Free</Link>
+                  <Link href="/login" className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 hover:text-emerald-600 px-4 py-2 transition-colors">
+                    Login
+                  </Link>
+                  <Button className="h-12 px-8 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[10px] uppercase tracking-widest shadow-lg shadow-emerald-500/20 active:scale-[0.95] transition-all" asChild>
+                    <Link href="/register">JOIN THE ELITE</Link>
                   </Button>
                 </>
               ) : (
                 <>
-                  <Button variant="ghost" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4" asChild>
-                    <Link href="/dashboard">
-                      <LayoutDashboard
-  className="h-4 w-4 mr-2" /> Dashboard
-                    </Link>
-                  </Button>
-                  <Button variant="outline" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4 border-slate-200" onClick={() => signOut()}>
-                    <LogOut className="h-4 w-4 mr-2" /> Logout
-                  </Button>
+                  <Link href="/dashboard" className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-100 transition-all">
+                    <LayoutDashboard size={14} />
+                    My Dashboard
+                  </Link>
+                  <button
+                    onClick={() => signOut()}
+                    className="w-12 h-12 flex items-center justify-center rounded-xl bg-slate-100 text-slate-500 hover:bg-rose-50 hover:text-rose-600 border border-slate-200 hover:border-rose-100 transition-all group"
+                  >
+                    <LogOut size={18} className="group-hover:translate-x-0.5 transition-transform" />
+                  </button>
                 </>
               )}
             </div>
 
-            {/* Mobile Toggle Button */}
+            {/* Mobile Toggle */}
             <button
-              type="button"
               onClick={toggleMenu}
-              data-testid="mobile-menu-toggle"
-              className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-95 transition-all outline-none touch-manipulation"
-              aria-label="Toggle menu"
+              className="lg:hidden w-12 h-12 flex items-center justify-center rounded-xl bg-slate-900 text-white shadow-xl shadow-slate-900/20 active:scale-95 transition-all outline-none"
             >
-              {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
         </div>
       </nav>
 
-      {/* Mobile Menu Overlay */}
+      {/* Mobile Sidebar Navigation */}
       <div
-        className={`lg:hidden fixed inset-0 z-[150] bg-white flex flex-col transform transition-transform duration-300 ease-in-out ${
+        className={`fixed inset-0 z-[150] bg-slate-950/20 backdrop-blur-sm transition-opacity duration-500 ${
+          isMobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+        onClick={closeMenu}
+      />
+
+      <div
+        className={`fixed top-0 right-0 bottom-0 z-[160] w-[85%] max-w-sm bg-white shadow-2xl transform transition-transform duration-500 cubic-bezier(0.4, 0, 0.2, 1) ${
           isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        {/* Mobile Menu Header (matching navbar height/alignment) */}
-        <div className="h-20 flex items-center justify-between px-6 border-b shrink-0 bg-white">
-          <Link href="/" className="flex items-center gap-2" onClick={closeMenu}>
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg">
-              <GraduationCap className="h-6 w-6" />
-            </div>
-            <span className="text-2xl font-black text-slate-800 tracking-tighter">
-              SCORE<span className="text-orange-500">VAULT</span>
-            </span>
-          </Link>
-          <button
-            type="button"
-            onClick={closeMenu}
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 active:scale-95 transition-all touch-manipulation"
-          >
-            <X className="h-6 w-6" />
-          </button>
-        </div>
+        <div className="h-full flex flex-col p-8 pt-24">
+          <div className="space-y-4 flex-1">
+            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-8 px-4">Navigation Vault</p>
 
-        {/* Mobile Menu Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6 touch-auto">
-          {/* Mobile Auth (shown here if hidden in navbar) */}
-          {!session && (
-            <div className="grid grid-cols-2 gap-3 sm:hidden">
-              <Button variant="outline" className="rounded-2xl h-12 font-bold touch-manipulation" asChild onClick={closeMenu}>
-                <Link href="/login">Login</Link>
-              </Button>
-              <Button className="rounded-2xl h-12 font-bold touch-manipulation" asChild onClick={closeMenu}>
-                <Link href="/register">Join</Link>
-              </Button>
-            </div>
-          )}
-
-          {/* Admin Link if Admin */}
-          {session?.user && (session.user as any).role === "ADMIN" && (
-            <Link
-              href="/admin"
-              className="p-5 bg-primary/10 text-primary rounded-[2rem] font-bold flex items-center gap-4 border border-primary/20 shadow-sm touch-manipulation"
-              onClick={closeMenu}
-            >
-              <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
-                <LayoutDashboard
-  className="h-5 w-5" />
-              </div>
-              <span className="tracking-widest uppercase text-xs">Admin Dashboard</span>
-            </Link>
-          )}
-
-          {/* Navigation Links */}
-          <div className="grid grid-cols-1 gap-3">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl text-slate-700 font-bold flex items-center justify-between transition-colors border border-transparent hover:border-slate-200 group touch-manipulation"
                 onClick={closeMenu}
+                className="flex items-center justify-between p-5 rounded-3xl bg-slate-50 hover:bg-emerald-50 group border border-transparent hover:border-emerald-100 transition-all"
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm text-primary group-hover:scale-110 transition-transform">
-                    <link.icon className="h-5 w-5" />
+                  <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm text-slate-400 group-hover:text-emerald-600 group-hover:scale-110 transition-all">
+                    <link.icon size={20} />
                   </div>
-                  <span className="tracking-widest uppercase text-sm">{link.label}</span>
+                  <span className="font-black uppercase text-sm tracking-widest text-slate-700 group-hover:text-emerald-700">{link.label}</span>
                 </div>
-                <Trophy className="h-4 w-4 text-slate-300" />
+                <ChevronRight size={18} className="text-slate-300 group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
               </Link>
             ))}
 
             {session && (
               <Link
                 href="/dashboard"
-                className="p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl text-slate-700 font-bold flex items-center justify-between transition-colors border border-transparent hover:border-slate-200 touch-manipulation"
                 onClick={closeMenu}
+                className="flex items-center justify-between p-5 rounded-3xl bg-emerald-600 text-white shadow-xl shadow-emerald-600/20 active:scale-95 transition-all"
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm text-primary">
-                    <LayoutDashboard
-  className="h-5 w-5" />
-                  </div>
-                  <span className="tracking-widest uppercase text-sm">My Dashboard</span>
+                  <LayoutDashboard size={20} />
+                  <span className="font-black uppercase text-sm tracking-widest">Dashboard</span>
                 </div>
-                <Trophy className="h-4 w-4 text-slate-300" />
+                <Zap size={18} className="fill-current" />
               </Link>
             )}
           </div>
 
-          <div className="h-px bg-slate-100 my-4" />
-
-          {/* Bottom Actions */}
-          <div className="space-y-3">
-            {!session ? (
-              <Button size="lg" className="w-full h-16 rounded-[1.5rem] font-black text-lg shadow-xl shadow-primary/20 touch-manipulation" asChild onClick={closeMenu}>
-                <Link href="/register">GET STARTED FOR FREE</Link>
-              </Button>
-            ) : (
-              <Button
-                variant="destructive"
+          <div className="pt-8 border-t border-slate-100 space-y-4">
+             {!session ? (
+               <Button size="lg" className="w-full h-16 rounded-2xl bg-slate-900 font-black text-sm uppercase tracking-widest" asChild onClick={closeMenu}>
+                 <Link href="/register">JOIN THE ELITE</Link>
+               </Button>
+             ) : (
+               <Button
+                variant="outline"
                 size="lg"
-                className="w-full h-16 rounded-[1.5rem] font-black text-lg shadow-xl shadow-rose-100 touch-manipulation"
+                className="w-full h-16 rounded-2xl border-2 border-slate-100 font-black text-sm uppercase tracking-widest text-rose-600 hover:bg-rose-50 hover:border-rose-100"
                 onClick={() => { signOut(); closeMenu(); }}
-              >
-                <LogOut className="h-6 w-6 mr-3" /> SIGN OUT
-              </Button>
-            )}
+               >
+                 <LogOut className="mr-3" size={18} /> SIGN OUT
+               </Button>
+             )}
+             <p className="text-center text-[10px] font-black text-slate-300 uppercase tracking-widest">v2.0 Liquid Glass Engine</p>
           </div>
-        </div>
-
-        {/* Mobile Menu Footer */}
-        <div className="p-8 text-center bg-slate-50 border-t border-slate-100">
-           <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.6em]">Premium Exam Vault</p>
-           <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em] mt-2">© 2026 SCOREVAULT Platform</p>
         </div>
       </div>
     </>

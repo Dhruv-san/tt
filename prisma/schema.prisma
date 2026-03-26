@@ -26,10 +26,26 @@ model User {
   level           Int       @default(1)
   longestStreak   Int       @default(0)
   xp              Float     @default(0)
+  targetExam      String?
+  customExamName  String?
   accounts        Account[]
   attempts        Attempt[]
   sessions        Session[]
   questionAttempts QuestionAttempt[]
+  weaknesses      Weakness[]
+}
+
+model Weakness {
+  id              String   @id @default(cuid())
+  userId          String
+  topic           String
+  lastDetectedAt  DateTime @default(now())
+  priority        String   @default("NORMAL")
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, topic])
+  @@index([userId])
 }
 
 model Account {

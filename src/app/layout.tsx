@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { DiagnosticSyncProvider } from "@/components/providers/diagnostic-sync-provider";
 import { AuthProvider } from "@/components/providers/session-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Navbar } from "@/components/layout/navbar";
@@ -75,6 +76,20 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        {/* Google Analytics */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-P444L3ME92"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-P444L3ME92');
+          `}
+        </Script>
+
         {/* Educational Organization Schema */}
         <Script id="org-jsonld" type="application/ld+json" strategy="afterInteractive">
           {`
@@ -119,7 +134,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <AuthProvider>
+        <AuthProvider><DiagnosticSyncProvider>
           <div className="flex min-h-screen flex-col">
             <Navbar />
             <main className="flex-1">
@@ -144,7 +159,7 @@ export default function RootLayout({
               })();
             `}
           </Script>
-        </AuthProvider>
+        </DiagnosticSyncProvider></AuthProvider>
       </body>
     </html>
   );
