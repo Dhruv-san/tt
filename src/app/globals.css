@@ -47,7 +47,7 @@
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 1.5rem;
   --background: #f8fafc;
   --foreground: #0f172a;
   --card: #ffffff;
@@ -73,17 +73,30 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground selection:bg-emerald-100 selection:text-emerald-900;
   }
 }
 
-.glass {
-  @apply bg-white/80 backdrop-blur-md border-b sticky top-0 z-50;
+.liquid-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(255, 255, 255, 0.3) 100%
+  );
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
 }
 
-.gradient-bg {
-  background: radial-gradient(circle at top left, #dbeafe, transparent),
-              radial-gradient(circle at bottom right, #fef3c7, transparent);
+.glass-nav {
+  @apply sticky top-0 z-[100] bg-white/60 backdrop-blur-xl border-b border-white/20;
+}
+
+.gradient-mesh {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(79, 70, 229, 0.05) 0px, transparent 50%);
 }
 
 @layer utilities {
@@ -103,39 +116,49 @@
 }
 
 .logo-pattern {
-  background-image: radial-gradient(#c8a2cb 0.5px, transparent 0.5px);
+  background-image: radial-gradient(#059669 0.5px, transparent 0.5px);
   background-size: 24px 24px;
   background-color: transparent;
-  opacity: 0.1;
-}
-
-.card-glossy {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.85));
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  opacity: 0.03;
 }
 
 .sv-logo-css {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   position: relative;
-  background: #c8a2cb;
-  border-radius: 12px;
+  background: #059669;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.5);
+  box-shadow: 0 10px 20px -5px rgba(5, 150, 105, 0.3);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .sv-logo-css::after {
   content: 'SV';
   color: white;
-  font-weight: 900;
-  font-size: 14px;
-  letter-spacing: -1px;
+  font-weight: 950;
+  font-size: 16px;
+  letter-spacing: -1.5px;
+}
+
+.sv-logo-css:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 15px 30px -5px rgba(5, 150, 105, 0.4);
 }
 
 .container-dots {
-  background-image: radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px);
   background-size: 40px 40px;
+}
+
+/* Duolingo-style bouncy animation */
+@keyframes bounce-subtle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.animate-bounce-subtle {
+  animation: bounce-subtle 2s infinite ease-in-out;
 }

@@ -50,6 +50,10 @@ export const QuestionForm = ({
     setLoading(true);
     const formData = new FormData(e.currentTarget);
 
+    // Default values if not in form
+    if (!formData.get("topic")) formData.set("topic", initialData?.topic || "General");
+    if (!formData.get("type")) formData.set("type", initialData?.type || "CONCEPTUAL");
+
         // Ensure all state-managed values are in FormData
     if (imageUrl) formData.set("imageUrl", imageUrl);
     if (diagramSvg) formData.set("diagramSvg", diagramSvg);
@@ -104,7 +108,7 @@ export const QuestionForm = ({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="p-10 pt-0 space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div className="md:col-span-2 space-y-2">
               <Label htmlFor="text" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Question Content</Label>
               <Textarea id="text" name="text" defaultValue={initialData?.text} placeholder="Enter the question text..." className="rounded-2xl min-h-[120px] border-slate-200 p-6 text-lg font-medium" required />
@@ -121,7 +125,23 @@ export const QuestionForm = ({
                 />
                 <Tag className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
               </div>
-              <p className="text-[9px] text-slate-400 font-medium mt-1 ml-1">Unique identifier for this question's tag/topic.</p>
+              <p className="text-[9px] text-slate-400 font-medium mt-1 ml-1">Unique identifier for this question's tag.</p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="topic" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Topic/Subject Area</Label>
+              <Input id="topic" name="topic" defaultValue={initialData?.topic || "General"} className="rounded-2xl h-14 border-slate-200 p-6 font-bold" />
+              <Label htmlFor="type" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 block mt-4">Analysis Type</Label>
+              <Select name="type" defaultValue={initialData?.type || "CONCEPTUAL"}>
+                <SelectTrigger className="rounded-2xl h-14 border-slate-200 font-black">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl">
+                  <SelectItem value="CONCEPTUAL">Conceptual</SelectItem>
+                  <SelectItem value="CALCULATION">Calculation</SelectItem>
+                  <SelectItem value="WORD">Word</SelectItem>
+                  <SelectItem value="TRAP">Trap</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
 

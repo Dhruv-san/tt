@@ -2,10 +2,32 @@
 > web@0.1.0 dev
 > next dev
 
-   ▲ Next.js 15.1.7
-   - Local:        http://localhost:3007
-   - Network:      http://192.168.0.2:3007
-   - Environments: .env
+ ⚠ Port 3000 is in use by an unknown process, using available port 3001 instead.
+   ▲ Next.js 15.5.14
+   - Local:        http://localhost:3001
+   - Network:      http://192.168.0.2:3001
 
  ✓ Starting...
- ✓ Ready in 2s
+ ✓ Ready in 2.5s
+ ○ Compiling /tests ...
+ ✓ Compiled /tests in 7.9s (1064 modules)
+[DB] Initializing PrismaClient with standard connection pooling...
+ GET /tests 200 in 11684ms
+ ○ Compiling /api/auth/[...nextauth] ...
+ ✓ Compiled /pyqs in 2.6s (1295 modules)
+ GET /tests 200 in 1735ms
+ GET /api/auth/session 200 in 4338ms
+ GET /pyqs 200 in 4231ms
+[DB] Initializing PrismaClient with standard connection pooling...
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url
+ POST /api/auth/_log 200 in 489ms
+ GET /api/auth/session 200 in 54ms
+ ○ Compiling / ...
+[DB] Initializing PrismaClient with standard connection pooling...
+ ✓ Compiled / in 3s (2126 modules)
+ GET / 200 in 4072ms
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url
+ GET /api/auth/session 200 in 171ms
+[DB] Initializing PrismaClient with standard connection pooling...

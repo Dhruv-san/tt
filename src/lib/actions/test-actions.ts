@@ -1,3 +1,5 @@
+"use server";
+
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { TestType } from "@prisma/client";
@@ -74,6 +76,8 @@ export async function addQuestion(testId: string, formData: FormData) {
     const tagSerialNumber = formData.get("tagSerialNumber") as string;
     const imageUrl = formData.get("imageUrl") as string;
     const diagramSvg = formData.get("diagramSvg") as string;
+    const topic = formData.get("topic") as string;
+    const type = formData.get("type") as any;
 
     const question = await db.question.create({
       data: {
@@ -87,6 +91,8 @@ export async function addQuestion(testId: string, formData: FormData) {
         tagSerialNumber,
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
+        topic: topic || "General",
+        type: type || "CONCEPTUAL",
       },
     });
 
@@ -116,6 +122,8 @@ export async function updateQuestion(questionId: string, testId: string, formDat
     const tagSerialNumber = formData.get("tagSerialNumber") as string;
     const imageUrl = formData.get("imageUrl") as string;
     const diagramSvg = formData.get("diagramSvg") as string;
+    const topic = formData.get("topic") as string;
+    const type = formData.get("type") as any;
 
     const question = await db.question.update({
       where: { id: questionId },
@@ -129,6 +137,8 @@ export async function updateQuestion(questionId: string, testId: string, formDat
         tagSerialNumber,
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
+        topic: topic || "General",
+        type: type || "CONCEPTUAL",
       },
     });
 
@@ -195,14 +205,25 @@ export async function bulkAddQuestions(testId: string, questions: any[]) {
   }
 }
 
-export async function submitAttempt(testId: string, userId: string | null, answers: Record<string, number>, durationUsed: number) {
+export async function submitAttempt(
+  testId: string,
+  userId: string | null,
+  answers: Record<string, number>,
+  durationUsed: number,
+  questionTimes: Record<string, number> = {}
+) {
   try {
+    console.log("[SUBMIT_ATTEMPT_START]:", { testId, userId, answersCount: Object.keys(answers).length });
+
     const test = await db.test.findUnique({
       where: { id: testId },
       include: { questions: true },
     });
 
-    if (!test) throw new Error("Test not found");
+    if (!test) {
+      console.error("[SUBMIT_ATTEMPT_ERROR]: Test not found", { testId });
+      throw new Error("Test not found");
+    }
 
     let score = 0;
     let correctCount = 0;
@@ -224,48 +245,79 @@ export async function submitAttempt(testId: string, userId: string | null, answe
     });
 
     if (!userId) {
-       // Return calculated metrics for guests without saving to DB
+       console.log("[SUBMIT_ATTEMPT_GUEST_SUCCESS]");
        return {
          score,
          correctCount,
          incorrectCount,
          timeTaken: durationUsed,
          answers,
+         questionTimes,
          isGuest: true
        };
     }
 
-    const attempt = await db.attempt.create({
-      data: {
-        testId,
-        userId,
-        score,
-        correctCount,
-        incorrectCount,
-        timeTaken: durationUsed,
-        answers: answers as any,
-        completed: true,
-        endedAt: new Date(),
-      },
-    });
+    const user = await db.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      console.error("[SUBMIT_ATTEMPT_ERROR]: User not found", { userId });
+      throw new Error("User session invalid. Please log in again.");
+    }
 
-    // Update cumulative score
-    await db.user.update({
-      where: { id: userId },
-      data: {
-        cumulativeScore: {
-          increment: score,
+    const result = await db.$transaction(async (tx) => {
+      const attempt = await tx.attempt.create({
+        data: {
+          testId,
+          userId,
+          score,
+          correctCount,
+          incorrectCount,
+          timeTaken: durationUsed,
+          answers: answers as any,
+          completed: true,
+          endedAt: new Date(),
         },
-      },
+      });
+
+      // Save individual question attempts
+      const questionAttemptData = test.questions.map(q => {
+        const userAnswer = answers[q.id];
+        return {
+          userId,
+          testId,
+          questionId: q.id,
+          isCorrect: userAnswer === q.correctOption,
+          timeTaken: questionTimes[q.id] || 0,
+        };
+      });
+
+      if (questionAttemptData.length > 0) {
+        await tx.questionAttempt.createMany({
+          data: questionAttemptData,
+        });
+      }
+
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          cumulativeScore: {
+            increment: score,
+          },
+        },
+      });
+
+      return attempt;
+    }, {
+      timeout: 10000 // 10 seconds timeout for larger tests
     });
 
     revalidatePath("/leaderboard");
     revalidatePath("/dashboard");
 
-    return JSON.parse(JSON.stringify(attempt));
-  } catch (error) {
-    console.error("Error submitting attempt:", error);
-    throw new Error("Failed to submit attempt");
+    console.log("[SUBMIT_ATTEMPT_SUCCESS]:", result.id);
+    return JSON.parse(JSON.stringify(result));
+  } catch (error: any) {
+    console.error("[SUBMIT_ATTEMPT_ERROR]:", error);
+    throw new Error(error.message || "Failed to submit attempt. Please try again.");
   }
 }
 
@@ -334,5 +386,23 @@ export async function toggleAdminReview(questionId: string, testId: string) {
   } catch (error) {
     console.error("Error toggling admin review:", error);
     throw new Error("Failed to toggle review status");
+  }
+}
+
+export async function getTopicPractice(topic: string, count: number = 10) {
+  try {
+    const questions = await db.question.findMany({
+      where: { topic },
+      take: count * 3, // Fetch more to allow randomness
+    });
+
+    if (questions.length === 0) return [];
+
+    // Simple shuffle
+    const shuffled = questions.sort(() => 0.5 - Math.random());
+    return JSON.parse(JSON.stringify(shuffled.slice(0, count)));
+  } catch (error) {
+    console.error("Error fetching topic practice:", error);
+    return [];
   }
 }

@@ -1,0 +1,116 @@
+<<<<<<< SEARCH
+export async function submitAttempt(testId: string, userId: string | null, answers: Record<string, number>, durationUsed: number) {
+  try {
+    console.log("[SUBMIT_ATTEMPT_START]:", { testId, userId, answersCount: Object.keys(answers).length });
+=======
+export async function submitAttempt(
+  testId: string,
+  userId: string | null,
+  answers: Record<string, number>,
+  durationUsed: number,
+  questionTimes: Record<string, number> = {}
+) {
+  try {
+    console.log("[SUBMIT_ATTEMPT_START]:", { testId, userId, answersCount: Object.keys(answers).length });
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    if (!userId) {
+       console.log("[SUBMIT_ATTEMPT_GUEST_SUCCESS]");
+       return {
+         score,
+         correctCount,
+         incorrectCount,
+         timeTaken: durationUsed,
+         answers,
+         isGuest: true
+       };
+    }
+=======
+    if (!userId) {
+       console.log("[SUBMIT_ATTEMPT_GUEST_SUCCESS]");
+       return {
+         score,
+         correctCount,
+         incorrectCount,
+         timeTaken: durationUsed,
+         answers,
+         questionTimes,
+         isGuest: true
+       };
+    }
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    const result = await db.$transaction(async (tx) => {
+      const attempt = await tx.attempt.create({
+        data: {
+          testId,
+          userId,
+          score,
+          correctCount,
+          incorrectCount,
+          timeTaken: durationUsed,
+          answers: answers as any,
+          completed: true,
+          endedAt: new Date(),
+        },
+      });
+
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          cumulativeScore: {
+            increment: score,
+          },
+        },
+      });
+
+      return attempt;
+    });
+=======
+    const result = await db.$transaction(async (tx) => {
+      const attempt = await tx.attempt.create({
+        data: {
+          testId,
+          userId,
+          score,
+          correctCount,
+          incorrectCount,
+          timeTaken: durationUsed,
+          answers: answers as any,
+          completed: true,
+          endedAt: new Date(),
+        },
+      });
+
+      // Save individual question attempts
+      const questionAttemptData = test.questions.map(q => {
+        const userAnswer = answers[q.id];
+        return {
+          userId,
+          testId,
+          questionId: q.id,
+          isCorrect: userAnswer === q.correctOption,
+          timeTaken: questionTimes[q.id] || 0,
+        };
+      });
+
+      if (questionAttemptData.length > 0) {
+        await tx.questionAttempt.createMany({
+          data: questionAttemptData,
+        });
+      }
+
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          cumulativeScore: {
+            increment: score,
+          },
+        },
+      });
+
+      return attempt;
+    }, {
+      timeout: 10000 // 10 seconds timeout for larger tests
+    });
+>>>>>>> REPLACE

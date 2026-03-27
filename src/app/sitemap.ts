@@ -3,7 +3,7 @@ import { db } from '@/lib/db'
 import { EXAM_CATEGORIES } from '@/lib/constants'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://examready.co'
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://scorevault.co'
 
   // Static routes
   const staticRoutes = [
@@ -22,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route === '' ? 1 : 0.8,
   }))
 
-  // Dynamic Exam Categories
+  // Dynamic Exam Categories from constants
   const categories = Object.keys(EXAM_CATEGORIES).map((cat) => ({
     url: `${baseUrl}/tests/${cat}`,
     lastModified: new Date(),
@@ -30,9 +30,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }))
 
-  let dynamicCategoryRoutes: any[] = [];
-  let subjectRoutes: any[] = [];
-  let testRoutes: any[] = [];
+  let dynamicCategoryRoutes: any[] = []
+  let subjectRoutes: any[] = []
+  let testRoutes: any[] = []
 
   try {
     // Database-driven Exam Categories
@@ -62,7 +62,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     }))
   } catch (error) {
-    console.warn("Skipping dynamic sitemap routes: Database connection not available during build.");
+    console.error('Error generating dynamic sitemap routes:', error)
+    // Fallback to empty arrays if DB is unavailable during build
   }
 
   return [

@@ -11,8 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Flag,
-  Send,
-  Clock,
+  Send, Clock, LayoutList,
   Menu,
   X
 } from "lucide-react";
@@ -87,6 +86,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
   const router = useRouter();
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [questionTime, setQuestionTime] = useState<Record<string, number>>({}); // tracks time spent per question ID in seconds
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [markedForReview, setMarkedForReview] = useState<Set<string>>(new Set());
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -96,30 +96,61 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
   // Ref to track time without triggering root re-renders
   const timeLeftRef = useRef(test.duration * 60);
   const answersRef = useRef(answers);
+  const questionTimeRef = useRef(questionTime);
   const isSubmittingRef = useRef(isSubmitting);
+  const currentIdxRef = useRef(currentIdx);
 
   useEffect(() => {
     answersRef.current = answers;
+    questionTimeRef.current = questionTime;
     isSubmittingRef.current = isSubmitting;
-  }, [answers, isSubmitting]);
+    currentIdxRef.current = currentIdx;
+  }, [answers, questionTime, isSubmitting, currentIdx]);
 
   const handleTick = useCallback((time: number) => {
     timeLeftRef.current = time;
-  }, []);
+
+    // Also increment time for the current question
+    const curQ = test.questions[currentIdxRef.current];
+    if (curQ) {
+      setQuestionTime(prev => ({
+        ...prev,
+        [curQ.id]: (prev[curQ.id] || 0) + 1
+      }));
+    }
+  }, [test.questions]);
 
   const handleFinalSubmit = useCallback(async (currentUserId: string) => {
+    console.log("[DEBUG] handleFinalSubmit called for user:", currentUserId);
     if (isSubmittingRef.current) return;
+
+    // Immediate lock
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
+
     try {
-      const timeTaken = test.duration * 60 - timeLeftRef.current;
-      const finalAnswers = pendingResults?.answers || answersRef.current;
-      await submitAttempt(test.id, currentUserId, finalAnswers, timeTaken);
-      toast.success("Test submitted successfully!");
-      router.push("/tests/paper/results");
+      const timeTaken = Math.max(0, test.duration * 60 - timeLeftRef.current);
+      const finalAnswers = pendingResults?.answers || { ...answersRef.current };
+
+      const finalQuestionTimes = pendingResults?.questionTime || { ...questionTimeRef.current };
+      console.log("[SUBMITTING]:", { testId: test.id, userId: currentUserId, answersCount: Object.keys(finalAnswers).length });
+
+      const result = await submitAttempt(test.id, currentUserId, finalAnswers, timeTaken, finalQuestionTimes);
+
+      if (result) {
+        toast.success("Test submitted successfully!");
+        // Small delay to allow state to settle
+        setTimeout(() => {
+          router.push("/tests/paper/results");
+        }, 500);
+      } else {
+        throw new Error("No result returned from server");
+      }
     } catch (error) {
-      console.error(error);
-      toast.error("Failed to submit test");
+      console.error("[SUBMISSION_FAILED]:", error); toast.error(`Submission Error: ${error instanceof Error ? error.message : "Network problem"}`);
+      toast.error("Failed to submit test. Please check your connection.");
       setIsSubmitting(false);
+      isSubmittingRef.current = false;
     }
   }, [test.id, test.duration, router, pendingResults]);
 
@@ -129,7 +160,11 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
     // If guest, show auth modal instead of submitting directly
     if (!userId) {
       const timeTaken = test.duration * 60 - timeLeftRef.current;
-      setPendingResults({ answers: { ...answersRef.current }, timeTaken });
+      setPendingResults({
+        answers: { ...answersRef.current },
+        questionTime: { ...questionTimeRef.current },
+        timeTaken
+      });
       setIsAuthModalOpen(true);
       return;
     }
@@ -183,6 +218,20 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
                {test.category}
              </div>
              <h2 className="font-black text-slate-800 tracking-tight hidden sm:block truncate max-w-[200px] md:max-w-md">{test.title}</h2>
+          </div>
+
+          {/* Desktop Progress Bar */}
+          <div className="hidden md:flex flex-1 max-w-xs mx-8 flex-col gap-1.5">
+            <div className="flex items-center justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest">
+              <span>Progress</span>
+              <span>{Math.round((Object.keys(answers).length / test.questions.length) * 100)}%</span>
+            </div>
+            <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200/50">
+              <div
+                className="h-full bg-emerald-500 transition-all duration-500 ease-out"
+                style={{ width: `${(Object.keys(answers).length / test.questions.length) * 100}%` }}
+              />
+            </div>
           </div>
 
           <div className="flex items-center gap-2 md:gap-6">
@@ -383,6 +432,23 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
             <div>
               <h3 className="text-xl md:text-2xl font-black text-slate-800 tracking-tighter mb-2 uppercase">Palette</h3>
               <div className="h-1 w-12 bg-primary rounded-full" />
+
+            {/* Progress Bar */}
+            <div className="mt-4 mb-6">
+              <div className="flex items-center justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">
+                <div className="flex items-center gap-1.5">
+                   <LayoutList className="h-3 w-3" />
+                   <span>Test Progress</span>
+                </div>
+                <span>{Math.round((Object.keys(answers).length / test.questions.length) * 100)}%</span>
+              </div>
+              <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200/50 shadow-inner">
+                <div
+                  className="h-full bg-emerald-500 transition-all duration-500 ease-out shadow-[0_0_10px_rgba(16,185,129,0.3)]"
+                  style={{ width: `${(Object.keys(answers).length / test.questions.length) * 100}%` }}
+                />
+              </div>
+            </div>
             </div>
             <button
               className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 active:scale-95 transition-all touch-manipulation"

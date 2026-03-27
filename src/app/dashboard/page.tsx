@@ -1,30 +1,48 @@
-export const dynamic = "force-dynamic";
 import { db } from "@/lib/db";
-import { getServerSession } from "next-auth";
+import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth-options";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
 import {
-  User,
-  TrendingUp,
-  Target,
-  TrendingDown,
-  Zap,
   BarChart3,
-  Award
+  Target,
+  TrendingUp,
+  TrendingDown,
+  User,
+  Zap,
+  Award,
+  AlertCircle,
+  Clock,
+  ChevronRight,
+  BookOpen,
+  ArrowRight
 } from "lucide-react";
+import Link from "next/link";
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
 
-  // Mock user for testing if no session
-  const userEmail = session?.user?.email || "test@example.com";
+  if (!session?.user?.email) {
+     return (
+       <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 p-6">
+         <div className="w-20 h-20 bg-emerald-100 rounded-[2rem] flex items-center justify-center mb-8">
+           <User size={40} className="text-emerald-600" />
+         </div>
+         <h1 className="text-4xl font-black text-slate-900 tracking-tight uppercase mb-4">Identity Verification Required</h1>
+         <p className="text-slate-500 font-bold mb-10 max-w-sm text-center">You need to be logged in to access your precision analytics and performance vault.</p>
+         <Button size="lg" className="h-16 px-12 text-xl font-black rounded-2xl bg-emerald-600" asChild>
+           <Link href="/login">LOG IN TO VAULT</Link>
+         </Button>
+       </div>
+     );
+  }
 
   let user: any = null;
   try {
     const rawUser = await db.user.findUnique({
-      where: { email: userEmail },
+      where: { email: session.user.email },
       include: {
         attempts: {
           where: { completed: true },
@@ -33,6 +51,10 @@ export default async function DashboardPage() {
           },
           orderBy: { createdAt: "desc" },
         },
+        weaknesses: {
+          orderBy: { lastDetectedAt: "desc" },
+          take: 5
+        }
       },
     });
     if (rawUser) {
@@ -42,14 +64,7 @@ export default async function DashboardPage() {
     console.error("Dashboard DB error:", error);
   }
 
-  if (!user) {
-     return (
-       <div className="p-20 text-center">
-         <h1 className="text-4xl font-bold">Please login to view dashboard</h1>
-         <p className="mt-4">You need to be logged in to track your progress.</p>
-       </div>
-     );
-  }
+  if (!user) return null;
 
   // Calculate Rank
   const higherScoreCount = await db.user.count({
@@ -78,141 +93,186 @@ export default async function DashboardPage() {
     }))
     .sort((a, b) => b.accuracy - a.accuracy);
 
-  const strongSubjects = subjectPerformances.filter(p => p.accuracy >= 70);
-  const weakSubjects = subjectPerformances.filter(p => p.accuracy < 50);
-
   return (
-    <div className="min-h-screen gradient-bg py-12 px-4">
-      <div className="container mx-auto max-w-6xl">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-12 gap-6 bg-white/40 backdrop-blur-xl p-8 rounded-[3rem] border border-white/60 shadow-2xl">
-          <div className="flex items-center gap-6">
-            <div className="w-20 h-20 rounded-3xl bg-primary flex items-center justify-center text-white shadow-2xl shadow-primary/20">
-              <User className="h-10 w-10" />
+    <div className="min-h-screen bg-slate-50/50 py-12 px-4 md:px-8">
+      <div className="container mx-auto max-w-7xl">
+        {/* Profile & Target Header */}
+        <div className="flex flex-col lg:flex-row gap-6 mb-12">
+          <div className="flex-1 bg-white p-8 md:p-12 rounded-[3.5rem] border border-slate-100 shadow-2xl flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-50 rounded-full -mr-32 -mt-32 -z-10" />
+            <div className="w-24 h-24 md:w-32 md:h-32 rounded-[2.5rem] bg-emerald-600 flex items-center justify-center text-white shadow-2xl shadow-emerald-200">
+              <User size={64} />
             </div>
-            <div>
-              <h1 className="text-4xl font-black tracking-tighter text-slate-800">{user.name}</h1>
-              <p className="text-slate-500 font-bold uppercase tracking-widest text-xs mt-1">{user.email}</p>
-              <div className="flex gap-2 mt-3">
-                <Badge className="bg-orange-500 hover:bg-orange-600 font-black text-[10px] uppercase tracking-widest px-3 py-1 rounded-full border-none">
-                  Student Rank # {currentRank}
-                </Badge>
-                <Badge className="bg-primary hover:bg-primary font-black text-[10px] uppercase tracking-widest px-3 py-1 rounded-full border-none">
-                  Score: {user.cumulativeScore.toFixed(1)}
-                </Badge>
+            <div className="text-center md:text-left flex-1">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-700 font-black text-[10px] uppercase tracking-widest mb-4">
+                Aspirant Tier {user.level}
+              </div>
+              <h1 className="text-5xl md:text-6xl font-black tracking-tighter text-slate-900 leading-none mb-4 uppercase">{user.name}</h1>
+              <div className="flex flex-wrap gap-4 justify-center md:justify-start">
+                <div className="flex items-center gap-2 text-slate-400 font-black text-xs uppercase tracking-widest">
+                  <Target size={14} className="text-emerald-500" />
+                  Target: {user.targetExam === 'OTHER' ? user.customExamName : user.targetExam?.replace('_', ' ') || 'None Set'}
+                </div>
+                <div className="flex items-center gap-2 text-slate-400 font-black text-xs uppercase tracking-widest">
+                  <Award size={14} className="text-emerald-500" />
+                  Global Rank: #{currentRank}
+                </div>
               </div>
             </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4 w-full md:w-auto">
-             <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm text-center">
-                <div className="text-2xl font-black text-slate-800">{user.attempts.length}</div>
-                <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Tests Taken</div>
-             </div>
-             <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm text-center">
-                <div className="text-2xl font-black text-primary flex items-center justify-center gap-1">
-                  <Zap className="h-5 w-5 fill-current" />
-                  {Math.round(subjectPerformances.reduce((acc, curr) => acc + curr.accuracy, 0) / (subjectPerformances.length || 1))}%
-                </div>
-                <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Avg Accuracy</div>
-             </div>
+            <Button className="h-20 px-8 rounded-[2rem] bg-slate-900 text-white font-black text-xl hover:bg-slate-800" asChild>
+              <Link href="/tests">GO TO VAULT <ChevronRight className="ml-2" /></Link>
+            </Button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <Card className="lg:col-span-2 border-none shadow-2xl rounded-[3rem] bg-white/80 backdrop-blur-md overflow-hidden">
-            <CardHeader className="p-8 border-b border-slate-50">
-              <div className="flex items-center gap-3">
-                <BarChart3 className="h-6 w-6 text-primary" />
-                <CardTitle className="text-2xl font-black tracking-tight">Subject-wise Analytics</CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent className="p-8 space-y-8">
-              {subjectPerformances.length > 0 ? (
-                subjectPerformances.map((perf) => (
-                  <div key={perf.subject} className="space-y-3">
-                    <div className="flex justify-between items-end">
-                      <div>
-                        <span className="text-sm font-black text-slate-800 uppercase tracking-wider">{perf.subject}</span>
-                        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{perf.attempts} attempts</div>
-                      </div>
-                      <span className={`text-sm font-black ${perf.accuracy >= 70 ? 'text-emerald-500' : perf.accuracy < 50 ? 'text-rose-500' : 'text-amber-500'}`}>
-                        {perf.accuracy.toFixed(1)}% Accuracy
-                      </span>
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          {/* Performance Heatmap */}
+          <div className="lg:col-span-3 space-y-8">
+            <Card className="border-none shadow-2xl rounded-[3.5rem] bg-white overflow-hidden p-8 md:p-12">
+               <div className="flex items-center justify-between mb-12">
+                  <div>
+                    <h2 className="text-3xl font-black text-slate-900 uppercase tracking-tight leading-none mb-2">Performance Analytics</h2>
+                    <p className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">Subject-wise precision mapping</p>
+                  </div>
+                  <div className="flex items-center gap-6">
+                    <div className="text-right">
+                       <div className="text-3xl font-black text-slate-900 leading-none">{user.cumulativeScore.toFixed(0)}</div>
+                       <div className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mt-1">Total Score</div>
                     </div>
-                    <Progress value={perf.accuracy} className="h-3 rounded-full bg-slate-100" />
                   </div>
-                ))
-              ) : (
-                <div className="py-20 text-center">
-                  <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                    <Target className="h-8 w-8 text-slate-300" />
-                  </div>
-                  <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">Take some tests to see your analytics</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+               </div>
 
+               <div className="grid gap-10">
+                 {subjectPerformances.length > 0 ? (
+                   subjectPerformances.map((perf) => (
+                     <div key={perf.subject} className="space-y-4">
+                       <div className="flex justify-between items-end">
+                         <div className="flex items-center gap-3">
+                           <div className={`w-3 h-3 rounded-full ${perf.accuracy >= 70 ? 'bg-emerald-500' : perf.accuracy < 50 ? 'bg-rose-500' : 'bg-amber-500'}`} />
+                           <span className="text-lg font-black text-slate-800 uppercase tracking-tight">{perf.subject}</span>
+                         </div>
+                         <div className="text-right">
+                            <span className="text-lg font-black text-slate-900">{perf.accuracy.toFixed(1)}%</span>
+                            <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{perf.attempts} Sets Taken</div>
+                         </div>
+                       </div>
+                       <Progress value={perf.accuracy} className="h-5 rounded-2xl bg-slate-50 border-none shadow-inner" />
+                     </div>
+                   ))
+                 ) : (
+                   <div className="py-24 text-center">
+                     <div className="w-24 h-24 bg-slate-50 rounded-[2rem] flex items-center justify-center mx-auto mb-8 border-2 border-dashed border-slate-200">
+                       <BarChart3 size={40} className="text-slate-200" />
+                     </div>
+                     <p className="text-slate-400 font-black uppercase tracking-widest text-xs">Analytics vault empty. Take your first test.</p>
+                     <Button variant="outline" className="mt-8 h-14 px-8 rounded-2xl border-2 border-slate-200 font-black text-slate-600 uppercase text-xs tracking-widest" asChild>
+                       <Link href="/tests">Launch Mock Engine</Link>
+                     </Button>
+                   </div>
+                 )}
+               </div>
+            </Card>
+
+            {/* Recent Activity */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+               <Card className="border-none shadow-2xl rounded-[3rem] bg-white p-10">
+                  <h3 className="text-xl font-black text-slate-900 uppercase tracking-tight mb-8">Daily Momentum</h3>
+                  <div className="flex items-center gap-8">
+                    <div className="flex-1">
+                       <div className="text-5xl font-black text-emerald-600 leading-none mb-2">{user.currentStreak}</div>
+                       <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Active Streak (Days)</div>
+                    </div>
+                    <div className="w-px h-16 bg-slate-100" />
+                    <div className="flex-1">
+                       <div className="text-5xl font-black text-slate-900 leading-none mb-2">{user.longestStreak}</div>
+                       <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Longest Streak</div>
+                    </div>
+                  </div>
+               </Card>
+               <Card className="border-none shadow-2xl rounded-[3rem] bg-slate-900 text-white p-10 flex flex-col justify-between">
+                  <div>
+                    <h3 className="text-xl font-black uppercase tracking-tight mb-2">Vault Level</h3>
+                    <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">Level Up Rewards</p>
+                  </div>
+                  <div className="flex items-center justify-between mt-10">
+                    <span className="text-4xl font-black text-emerald-400">Lv.{user.level}</span>
+                    <Zap className="text-emerald-400 fill-emerald-400" size={32} />
+                  </div>
+               </Card>
+            </div>
+          </div>
+
+          {/* Precision Fixes Sidebar */}
           <div className="space-y-8">
-            <Card className="border-none shadow-2xl rounded-[3rem] bg-emerald-500 text-white overflow-hidden">
-              <CardHeader className="p-8 pb-4">
-                <div className="flex items-center gap-3">
-                  <TrendingUp className="h-6 w-6" />
-                  <CardTitle className="text-xl font-black">Strong Areas</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="p-8 pt-0">
-                {strongSubjects.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {strongSubjects.map(s => (
-                      <Badge key={s.subject} className="bg-white/20 hover:bg-white/30 text-white border-none font-black text-[10px] uppercase tracking-widest px-4 py-2 rounded-xl">
-                        {s.subject}
-                      </Badge>
-                    ))}
+            <Card className="border-none shadow-2xl rounded-[3.5rem] bg-white overflow-hidden">
+               <div className="bg-rose-600 p-8 text-white">
+                  <div className="flex items-center gap-3 mb-2">
+                    <AlertCircle size={20} className="text-rose-200" />
+                    <h3 className="text-xl font-black uppercase tracking-tight">Weakness Log</h3>
                   </div>
-                ) : (
-                  <p className="text-emerald-100 text-xs font-bold italic">Keep practicing to build your strong subjects!</p>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card className="border-none shadow-2xl rounded-[3rem] bg-rose-500 text-white overflow-hidden">
-              <CardHeader className="p-8 pb-4">
-                <div className="flex items-center gap-3">
-                  <TrendingDown className="h-6 w-6" />
-                  <CardTitle className="text-xl font-black">Needs Improvement</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="p-8 pt-0">
-                {weakSubjects.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {weakSubjects.map(s => (
-                      <Badge key={s.subject} className="bg-white/20 hover:bg-white/30 text-white border-none font-black text-[10px] uppercase tracking-widest px-4 py-2 rounded-xl">
-                        {s.subject}
-                      </Badge>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-rose-100 text-xs font-bold italic">No weak areas identified yet. Great job!</p>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card className="border-none shadow-2xl rounded-[3rem] bg-white overflow-hidden">
-               <CardContent className="p-8 flex flex-col items-center text-center">
-                  <div className="w-16 h-16 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-300 mb-6">
-                    <Award className="h-8 w-8" />
-                  </div>
-                  <h3 className="text-lg font-black text-slate-800 mb-2 uppercase tracking-tight">Daily Goal</h3>
-                  <p className="text-xs text-slate-400 font-bold leading-relaxed mb-6">Complete at least 3 practice sets daily to stay on top of the leaderboard.</p>
-                  <Progress value={Math.min((user.attempts.filter((a: any) => new Date(a.createdAt).toDateString() === new Date().toDateString()).length / 3) * 100, 100)} className="h-2 w-full mb-2" />
-                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                    {user.attempts.filter((a: any) => new Date(a.createdAt).toDateString() === new Date().toDateString()).length}/3 Completed
-                  </span>
+                  <p className="text-rose-100 font-bold uppercase text-[9px] tracking-widest opacity-80">Deterministic Pattern Mapping</p>
+               </div>
+               <CardContent className="p-8 space-y-4">
+                  {user.weaknesses && user.weaknesses.length > 0 ? (
+                    user.weaknesses.map((w: any) => (
+                      <div key={w.id} className="p-5 rounded-3xl bg-rose-50 border border-rose-100 group hover:bg-rose-100 transition-all cursor-pointer">
+                        <div className="flex justify-between items-start mb-2">
+                          <p className="font-black text-sm text-rose-900 uppercase tracking-tight">{w.topic}</p>
+                          <ChevronRight size={14} className="text-rose-300 group-hover:translate-x-1 transition-transform" />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge className="bg-rose-600 text-white font-black text-[8px] uppercase tracking-widest px-2 py-0.5 rounded-full border-none">
+                            {w.priority}
+                          </Badge>
+                          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Fix Detected</span>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="py-12 text-center">
+                       <div className="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-4 border-2 border-emerald-100">
+                         <Zap size={32} className="text-emerald-500" />
+                       </div>
+                       <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Zero Weaknesses</p>
+                    </div>
+                  )}
                </CardContent>
+            </Card>
+
+            <Card className="border-none shadow-2xl rounded-[3.5rem] bg-emerald-600 text-white overflow-hidden p-10 text-center flex flex-col items-center group">
+               <div className="w-20 h-20 bg-white/10 rounded-[2rem] flex items-center justify-center mb-8 backdrop-blur-md group-hover:scale-110 transition-transform">
+                 <BookOpen size={32} />
+               </div>
+               <h3 className="text-2xl font-black uppercase tracking-tight mb-4">Mastery Challenge</h3>
+               <p className="text-emerald-50 font-bold text-xs uppercase tracking-widest leading-relaxed mb-10 opacity-80">The engine has curated 15 questions based on your detected gaps.</p>
+               <Button variant="secondary" className="w-full h-16 rounded-2xl bg-white text-emerald-600 font-black text-lg uppercase tracking-widest shadow-xl shadow-black/10 hover:bg-emerald-50" asChild>
+                 <Link href="/tests">FIX NOW <ArrowRight size={20} className="ml-2" /></Link>
+               </Button>
             </Card>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+// Add simple SVG icon replacements
+function CheckCircle2(props: any) {
+  return (
+    <svg
+      {...props}
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
   );
 }

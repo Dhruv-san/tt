@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 import { db } from "@/lib/db";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ subject: 
   const name = subjectRecord?.name || decodedSlug;
 
   return {
-    title: `${name} Practice Tests - EXAMREADY`,
-    description: `Master ${name} for your competitive exams with curated practice tests and questions on EXAMREADY.`,
+    title: `${name} Practice Tests - SCOREVAULT`,
+    description: `Master ${name} for your competitive exams with curated practice tests and questions on SCOREVAULT.`,
   };
 }
 

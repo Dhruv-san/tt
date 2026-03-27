@@ -1,10 +1,11 @@
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["driverAdapters"]
+
 }
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -17,20 +18,34 @@ model User {
   role            Role      @default(STUDENT)
   cumulativeScore Float     @default(0)
   rank            Int?
-
-  // Gamification
-  xp              Float     @default(0)
-  level           Int       @default(1)
-  currentStreak   Int       @default(0)
-  longestStreak   Int       @default(0)
-  lastTestDate    DateTime?
-  badges          Json?     @default("[]")
-
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
+  badges          Json?     @default("[]")
+  currentStreak   Int       @default(0)
+  lastTestDate    DateTime?
+  level           Int       @default(1)
+  longestStreak   Int       @default(0)
+  xp              Float     @default(0)
+  targetExam      String?
+  customExamName  String?
   accounts        Account[]
   attempts        Attempt[]
   sessions        Session[]
+  questionAttempts QuestionAttempt[]
+  weaknesses      Weakness[]
+}
+
+model Weakness {
+  id              String   @id @default(cuid())
+  userId          String
+  topic           String
+  lastDetectedAt  DateTime @default(now())
+  priority        String   @default("NORMAL")
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, topic])
+  @@index([userId])
 }
 
 model Account {
@@ -39,12 +54,12 @@ model Account {
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
   user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -68,45 +83,63 @@ model VerificationToken {
 }
 
 model Test {
-  id                    String     @id @default(cuid())
-  title                 String
-  description           String?
-  category              String
-  type                  TestType
-  duration              Int
-  totalMarks            Int
-  hasNegativeMarking    Boolean    @default(false)
-  negativeMarkingValue  Float      @default(0.25)
-  createdAt             DateTime   @default(now())
-  updatedAt             DateTime   @updatedAt
-  pdfUrl                String?
-  subject               String?
-  year                  Int?
-  attempts              Attempt[]
-  questions             Question[]
+  id                   String     @id @default(cuid())
+  title                String
+  description          String?
+  category             String
+  type                 TestType
+  duration             Int
+  totalMarks           Int
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+  pdfUrl               String?
+  subject              String?
+  year                 Int?
+  hasNegativeMarking   Boolean    @default(false)
+  negativeMarkingValue Float      @default(0.25)
+  attempts             Attempt[]
+  questions            Question[]
+  questionAttempts     QuestionAttempt[]
 }
 
 model Question {
-  id              String   @id @default(cuid())
+  id              String     @id @default(cuid())
   testId          String
   text            String
   options         String[]
   correctOption   Int
   explanation     String?
-  marks           Int      @default(1)
-  tagSerialNumber String?
-
-  // Analytics
-  topic           String?
-  difficulty      Difficulty @default(MEDIUM)
-
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  marks           Int        @default(1)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
   imageUrl        String?
-  diagramSvg      String?  @db.Text
-  isAdminReviewed Boolean  @default(false)
-  subject         String   @default("General")
+  subject         String     @default("General")
+  isAdminReviewed Boolean    @default(false)
+  diagramSvg      String?
+  tagSerialNumber String?
+  difficulty      Difficulty @default(MEDIUM)
+  topic           String?
+  type            QuestionType @default(CONCEPTUAL)
+  test            Test       @relation(fields: [testId], references: [id], onDelete: Cascade)
+  questionAttempts QuestionAttempt[]
+}
+
+model QuestionAttempt {
+  id              String   @id @default(cuid())
+  userId          String
+  testId          String
+  questionId      String
+  isCorrect       Boolean
+  timeTaken       Int      // in seconds
+  createdAt       DateTime @default(now())
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   test            Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
+  question        Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([testId])
+  @@index([questionId])
 }
 
 model Attempt {
@@ -162,4 +195,11 @@ enum Difficulty {
   EASY
   MEDIUM
   HARD
+}
+
+enum QuestionType {
+  CONCEPTUAL
+  CALCULATION
+  WORD
+  TRAP
 }
