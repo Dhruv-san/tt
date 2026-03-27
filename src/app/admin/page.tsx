@@ -38,8 +38,8 @@ export default async function AdminPage() {
   }
 
   return (
-    <div className="container mx-auto py-24 px-6 md:px-12">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 mb-16 bg-white p-10 rounded-[3rem] border border-slate-100 shadow-2xl relative overflow-hidden">
+    <div className="container mx-auto py-12 md:py-24 px-4 md:px-12">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 mb-8 bg-white p-6 md:p-10 rounded-3xl md:rounded-[3rem] border border-slate-100 shadow-2xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-50 rounded-full -mr-32 -mt-32 -z-10" />
         <div className="flex items-center gap-6">
           <div className="w-20 h-20 rounded-3xl bg-slate-900 flex items-center justify-center text-white shadow-2xl">
@@ -69,9 +69,9 @@ export default async function AdminPage() {
         </div>
       </div>
 
-      <div className="border-none shadow-2xl rounded-[3.5rem] bg-white overflow-hidden p-2">
+      <div className="border-none shadow-2xl rounded-3xl md:rounded-[3.5rem] bg-white overflow-hidden p-2">
         <div className="overflow-x-auto">
-          <div className="min-w-[1000px]">
+          <div className="min-w-[800px]">
             <Table>
               <TableHeader className="bg-slate-50/50">
                 <TableRow className="border-none">

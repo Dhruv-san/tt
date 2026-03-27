@@ -28,7 +28,7 @@ export function ManageQuestionsClient({ test, availableSubjects }: { test: any, 
   return (
     <div className="space-y-10">
       {/* Actions Bar */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-white p-6 rounded-[2rem] shadow-sm border border-slate-50">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-white p-4 md:p-6 rounded-[2rem] shadow-sm border border-slate-50">
         <div className="relative w-full md:max-w-md">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input
@@ -46,7 +46,7 @@ export function ManageQuestionsClient({ test, availableSubjects }: { test: any, 
       </div>
 
       {/* Table Section */}
-      <div className="border-none shadow-2xl rounded-[2.5rem] bg-white overflow-x-auto">
+      <div className="border-none shadow-2xl rounded-3xl md:rounded-[2.5rem] bg-white overflow-x-auto">
         <div className="min-w-[800px]">
           <Table>
             <TableHeader className="bg-slate-50">

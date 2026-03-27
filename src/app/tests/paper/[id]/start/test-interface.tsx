@@ -209,10 +209,10 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
   }, []);
 
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-slate-50 relative overflow-hidden">
+    <div className="flex flex-col md:flex-row h-[100dvh] bg-slate-50 relative overflow-hidden">
       {/* Main Examination Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-20 bg-white border-b flex items-center justify-between px-4 md:px-8 shrink-0 z-30">
+        <header className="h-20 bg-white border-b flex items-center justify-between px-4 md:px-8 shrink-0 z-40">
           <div className="flex items-center gap-4">
              <div className="px-3 py-1 rounded bg-blue-50 border border-blue-100 text-blue-700 font-bold text-sm">
                {test.category}
@@ -309,10 +309,10 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
                 </div>
               </div>
 
-              <CardFooter className="bg-white/95 backdrop-blur-sm border-t p-3 md:p-6 flex flex-col sm:flex-row justify-between gap-3 md:gap-4 shrink-0 z-20 sticky bottom-0">
+              <CardFooter className="bg-white/95 backdrop-blur-sm border-t p-3 md:p-6 flex flex-col sm:flex-row justify-between gap-3 md:gap-4 shrink-0 z-40 sticky bottom-0">
                 <div className="flex flex-col w-full gap-3">
                   {/* Mobile navigation row - Fixed and simple */}
-                  <div className="flex md:hidden items-center gap-2 w-full overflow-x-auto scrollbar-hide pb-1">
+                  <div className="flex md:hidden items-center gap-2 w-full overflow-x-auto no-scrollbar pb-1">
                     <Button
                       variant="outline"
                       size="sm"

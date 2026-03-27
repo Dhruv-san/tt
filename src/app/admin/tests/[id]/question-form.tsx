@@ -101,13 +101,13 @@ export const QuestionForm = ({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-5xl rounded-[2.5rem] overflow-y-auto max-h-[90vh] bg-white p-0">
-        <DialogHeader className="p-10 pb-4">
+      <DialogContent className="max-w-[100vw] sm:max-w-5xl rounded-none sm:rounded-[2.5rem] overflow-y-auto max-h-[90vh] bg-white p-0">
+        <DialogHeader className="p-4 sm:p-10 pb-4">
           <DialogTitle className="text-3xl font-black tracking-tight text-slate-800">{initialData ? "Edit Question" : "Add New Question"}</DialogTitle>
           <DialogDescription className="text-slate-500 font-medium">Configure diagrams and question text below.</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="p-10 pt-0 space-y-8">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-10 pt-0 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div className="md:col-span-2 space-y-2">
               <Label htmlFor="text" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Question Content</Label>
@@ -280,7 +280,7 @@ export const QuestionForm = ({
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-8 border-t border-slate-50 p-10">
+          <div className="flex justify-end gap-3 pt-8 border-t border-slate-50 p-4 sm:p-10">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)} className="rounded-xl font-black uppercase tracking-widest text-xs h-12 px-8">Discard</Button>
             <Button type="submit" disabled={loading} className="rounded-xl font-black uppercase tracking-widest text-xs h-12 px-10 shadow-xl shadow-primary/20">
               {loading ? "Processing..." : (initialData ? "Save Changes" : "Create Question")}
