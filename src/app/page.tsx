@@ -20,7 +20,7 @@ import {
   Smartphone
 } from "lucide-react";
 import Link from "next/link";
-import { DiagnosticQuiz } from "@/components/diagnostic-quiz";
+import { DiagnosticModal } from "@/components/diagnostic-modal";
 
 export const dynamic = "force-dynamic";
 
@@ -30,61 +30,57 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
+      <DiagnosticModal />
+
       {/* Hero Section */}
       <section className="relative pt-24 pb-40 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.08),transparent_50%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(79,70,229,0.05),transparent_50%)]" />
 
         <div className="container mx-auto px-6 relative z-10">
-          <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-16">
-            <div className="flex-1 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-emerald-50 text-emerald-600 font-black text-[10px] uppercase tracking-[0.2em] mb-12 animate-bounce shadow-sm border border-emerald-100/50">
-                <Sparkles size={14} className="animate-pulse" /> 2026 Pattern Intelligence Live
-              </div>
-
-              <h1 className="text-6xl md:text-[10rem] font-black mb-8 tracking-tighter text-slate-900 leading-[0.8] uppercase">
-                Predict <span className="text-emerald-600 drop-shadow-sm">Your</span> Success.
-              </h1>
-
-              <div className="max-w-2xl mb-16">
-                <p className="text-slate-500 text-xl md:text-2xl font-bold leading-relaxed tracking-tight">
-                  India's most sophisticated 2026 preparation engine. Mirroring real exam algorithms with <span className="text-slate-900 underline decoration-emerald-400 decoration-4 underline-offset-4">ML-driven analytics</span> for यूपीएससी, एसएससी, और बैंकिंग.
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-center gap-6 mb-24 justify-center lg:justify-start">
-                <Button size="lg" className="h-20 px-12 text-2xl font-black rounded-[2rem] shadow-2xl shadow-emerald-200 active:scale-[0.95] transition-all w-full sm:w-auto text-white group" asChild>
-                  <Link href="/tests">
-                    Enter The Vault <ArrowRight className="ml-3 h-8 w-8 group-hover:translate-x-2 transition-transform" />
-                  </Link>
-                </Button>
-                <Button size="lg" variant="outline" className="h-20 px-12 text-2xl font-black rounded-[2rem] border-2 border-slate-200 hover:bg-slate-50 active:scale-[0.95] transition-all w-full sm:w-auto text-slate-700" asChild>
-                  <Link href="/leaderboard">View Rankings</Link>
-                </Button>
-              </div>
-
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-3xl opacity-60">
-                 <div className="flex flex-col items-center lg:items-start gap-2">
-                   <ShieldCheck className="text-emerald-500" size={24} />
-                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Verified Content</span>
-                 </div>
-                 <div className="flex flex-col items-center lg:items-start gap-2">
-                   <BrainCircuit className="text-emerald-500" size={24} />
-                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">ML Analytics</span>
-                 </div>
-                 <div className="flex flex-col items-center lg:items-start gap-2">
-                   <Smartphone className="text-emerald-500" size={24} />
-                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Mobile Ready</span>
-                 </div>
-                 <div className="flex flex-col items-center lg:items-start gap-2">
-                   <Target className="text-emerald-500" size={24} />
-                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Exam Precision</span>
-                 </div>
-              </div>
+          <div className="max-w-4xl mx-auto text-center">
+            <div className="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-emerald-50 text-emerald-600 font-black text-[10px] uppercase tracking-[0.2em] mb-12 animate-bounce shadow-sm border border-emerald-100/50">
+              <Sparkles size={14} className="animate-pulse" /> 2026 Pattern Intelligence Live
             </div>
 
-            <div className="flex-1 w-full max-w-md">
-              <DiagnosticQuiz />
+            <h1 className="text-7xl md:text-[11rem] font-black mb-8 tracking-tighter text-slate-900 leading-[0.8] uppercase">
+              Predict <span className="text-emerald-600 drop-shadow-sm">Your</span> Success.
+            </h1>
+
+            <div className="max-w-2xl mx-auto mb-16">
+              <p className="text-slate-500 text-xl md:text-2xl font-bold leading-relaxed tracking-tight">
+                India's most sophisticated 2026 preparation engine. Mirroring real exam algorithms with <span className="text-slate-900 underline decoration-emerald-400 decoration-4 underline-offset-4">ML-driven analytics</span> for यूपीएससी, एसएससी, और बैंकिंग.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-24">
+              <Button size="lg" className="h-20 px-12 text-2xl font-black rounded-[2rem] shadow-2xl shadow-emerald-200 active:scale-95 transition-all w-full sm:w-auto text-white group" asChild>
+                <Link href="/tests">
+                  Enter The Vault <ArrowRight className="ml-3 h-8 w-8 group-hover:translate-x-2 transition-transform" />
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" className="h-20 px-12 text-2xl font-black rounded-[2rem] border-2 border-slate-200 hover:bg-slate-50 active:scale-95 transition-all w-full sm:w-auto text-slate-700" asChild>
+                <Link href="/leaderboard">View Rankings</Link>
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-3xl mx-auto opacity-60">
+               <div className="flex flex-col items-center gap-2">
+                 <ShieldCheck className="text-emerald-500" size={24} />
+                 <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Verified Content</span>
+               </div>
+               <div className="flex flex-col items-center gap-2">
+                 <BrainCircuit className="text-emerald-500" size={24} />
+                 <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">ML Analytics</span>
+               </div>
+               <div className="flex flex-col items-center gap-2">
+                 <Smartphone className="text-emerald-500" size={24} />
+                 <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Mobile Ready</span>
+               </div>
+               <div className="flex flex-col items-center gap-2">
+                 <Target className="text-emerald-500" size={24} />
+                 <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Exam Precision</span>
+               </div>
             </div>
           </div>
         </div>

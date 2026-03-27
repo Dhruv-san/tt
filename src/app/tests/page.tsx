@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
-import { ArrowRight, GraduationCap } from "lucide-react";
+import { ArrowRight, GraduationCap, Zap } from "lucide-react";
 import { getExams } from "@/lib/actions/exam-actions";
 
 export default async function TestsPage() {
@@ -21,25 +21,25 @@ export default async function TestsPage() {
         name: exam.name,
         desc: exam.description || "National level competitive examination",
         icon: GraduationCap,
-        bg: "bg-primary/10",
-        accent: "text-primary",
-        color: "from-primary to-blue-600"
+        bg: "bg-emerald-100",
+        accent: "text-emerald-600",
+        color: "from-emerald-500 to-emerald-700"
       };
     }
   });
 
   return (
-    <div className="min-h-screen gradient-bg py-20 px-6">
+    <div className="min-h-screen bg-slate-50/50 py-20 px-6">
       <div className="container mx-auto max-w-6xl">
         <div className="text-center mb-20">
-          <Badge className="mb-4 px-4 py-1.5 rounded-full bg-primary/10 text-primary font-black uppercase tracking-[0.2em] text-[10px] border-none">
-            Test Series Explorer
+          <Badge className="mb-4 px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-700 font-black uppercase tracking-[0.2em] text-[10px] border-none">
+            Mock Test Engine
           </Badge>
-          <h1 className="text-6xl md:text-7xl font-black text-slate-800 tracking-tighter uppercase mb-6">
-            Choose Your <span className="text-primary">Exam</span>
+          <h1 className="text-6xl md:text-7xl font-black text-slate-900 tracking-tighter uppercase mb-6">
+            Practice <span className="text-emerald-600">Mocks</span>
           </h1>
           <p className="text-slate-500 text-lg font-medium max-w-2xl mx-auto">
-            Select an exam category to browse available mock tests, previous year papers, and specialized practice sets.
+            High-precision mock papers designed to mirror the actual exam environment and difficulty.
           </p>
         </div>
 
@@ -51,24 +51,16 @@ export default async function TestsPage() {
                 <div className={`h-3 w-full bg-gradient-to-r ${cat.color}`} />
                 <CardHeader className="p-12 text-center">
                   <div className={`w-20 h-20 rounded-[2rem] ${cat.bg} ${cat.accent} flex items-center justify-center shadow-lg mx-auto mb-8 group-hover:scale-110 transition-transform duration-300`}>
-                    <Icon className="h-10 w-10" />
+                    <Icon size={40} />
                   </div>
-                  <CardTitle className="text-3xl font-black text-slate-800 mb-2">{cat.name}</CardTitle>
+                  <CardTitle className="text-3xl font-black text-slate-900 mb-2">{cat.name}</CardTitle>
                   <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">{cat.desc}</p>
                 </CardHeader>
 
-                <CardContent className="px-12 pb-8">
-                  <div className="flex flex-wrap justify-center gap-2">
-                    <Badge variant="outline" className="rounded-lg font-bold text-[10px] uppercase text-slate-400 border-slate-100">Mock Tests</Badge>
-                    <Badge variant="outline" className="rounded-lg font-bold text-[10px] uppercase text-slate-400 border-slate-100">PYQs</Badge>
-                    <Badge variant="outline" className="rounded-lg font-bold text-[10px] uppercase text-slate-400 border-slate-100">Practice</Badge>
-                  </div>
-                </CardContent>
-
                 <CardFooter className="px-12 pb-12">
-                  <Button className="w-full h-16 rounded-2xl font-black text-lg shadow-lg shadow-primary/20 group-hover:bg-primary transition-all" asChild>
-                    <Link href={`/tests/${key}`}>
-                      Explore Tests <ArrowRight className="ml-2 h-5 w-5" />
+                  <Button className="w-full h-16 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-lg shadow-lg shadow-emerald-500/20 group-hover:translate-y-[-2px] transition-all" asChild>
+                    <Link href={`/tests/${key}?type=MOCK_TEST`}>
+                      Explore Mocks <ArrowRight className="ml-2 h-5 w-5" />
                     </Link>
                   </Button>
                 </CardFooter>

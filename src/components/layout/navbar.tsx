@@ -15,7 +15,9 @@ import {
   History,
   Tags,
   Zap,
-  ChevronRight
+  ChevronRight,
+  ShieldCheck,
+  FileText
 } from "lucide-react";
 import { useState, useEffect } from "react";
 
@@ -32,13 +34,15 @@ export const Navbar = () => {
   }, [isMobileMenuOpen]);
 
   const navLinks = [
-    { href: "/tests", label: "Vault", icon: BookOpen },
+    { href: "/tests", label: "Mock Tests", icon: Zap },
+    { href: "/pyqs", label: "PYQs", icon: FileText },
     { href: "/leaderboard", label: "Rankings", icon: Trophy },
-    { href: "/subjects", label: "Subjects", icon: Tags },
   ];
 
   const toggleMenu = () => setIsMobileMenuOpen(prev => !prev);
   const closeMenu = () => setIsMobileMenuOpen(false);
+
+  const isAdmin = session?.user && (session.user as any).role === "ADMIN";
 
   return (
     <>
@@ -69,6 +73,13 @@ export const Navbar = () => {
           {/* Auth Actions */}
           <div className="flex items-center gap-4 relative z-[110]">
             <div className="hidden sm:flex items-center gap-3">
+              {isAdmin && (
+                <Link href="/admin" className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-100 transition-all mr-2">
+                  <ShieldCheck size={14} />
+                  Admin Dashboard
+                </Link>
+              )}
+
               {!session ? (
                 <>
                   <Link href="/login" className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 hover:text-emerald-600 px-4 py-2 transition-colors">
@@ -121,6 +132,22 @@ export const Navbar = () => {
         <div className="h-full flex flex-col p-8 pt-24">
           <div className="space-y-4 flex-1">
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-8 px-4">Navigation Vault</p>
+
+            {isAdmin && (
+              <Link
+                href="/admin"
+                onClick={closeMenu}
+                className="flex items-center justify-between p-5 rounded-3xl bg-emerald-50 text-emerald-700 border border-emerald-100 group transition-all mb-4"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm">
+                    <ShieldCheck size={20} />
+                  </div>
+                  <span className="font-black uppercase text-sm tracking-widest">Admin Control</span>
+                </div>
+                <ChevronRight size={18} className="group-hover:translate-x-1 transition-all" />
+              </Link>
+            )}
 
             {navLinks.map((link) => (
               <Link
