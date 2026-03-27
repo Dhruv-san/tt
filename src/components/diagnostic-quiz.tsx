@@ -20,43 +20,68 @@ interface Question {
 const TRAP_QUESTIONS: Question[] = [
   {
     id: 1,
-    text: "True or False: The speed of light is constant in all mediums (glass, water, vacuum).",
-    options: ["True", "False"],
+    text: "A company is analyzing its Customer Lifecycle Value (CLV). They notice a high 'Churn Rate' in the 'Retention' stage of the CRM cycle. According to the RFM Model, which group of customers should the marketing team prioritize to most efficiently improve long-term profitability?",
+    options: [
+      "Customers with high Recency and high Frequency, but low Monetary value.",
+      "Customers with low Recency, but high Frequency and high Monetary value.",
+      "New customers who have only made one high-Monetary purchase (high Recency).",
+      "Customers with low Recency, low Frequency, and low Monetary value."
+    ],
     correctIndex: 1,
-    trapType: "Conceptual Overgeneralization",
-    topic: "Physics: Optics"
+    trapType: "RFM Strategy Gap",
+    topic: "Customer Relationship Management (CRM)"
   },
   {
     id: 2,
-    text: "Which value is strictly larger?",
-    options: ["2/3", "0.66", "They are equal"],
+    text: "When an organization develops an Information Systems Strategy, it must ensure 'Strategic Alignment.' According to the Henderson-Venkatraman Strategic Alignment Model, what are the four fundamental domains that must be balanced?",
+    options: [
+      "Business Strategy, IT Strategy, Organizational Infrastructure, and IT Infrastructure.",
+      "Data, Hardware, Software, and Human Resources.",
+      "Cost, Quality, Speed, and Flexibility.",
+      "Cloud Computing, Big Data, Cybersecurity, and Social Media."
+    ],
     correctIndex: 0,
-    trapType: "Precision/Rounding Trap",
-    topic: "Mathematics: Fractions"
+    trapType: "Alignment Domain Balance",
+    topic: "Information Resources Management (IRM)"
   },
   {
     id: 3,
-    text: "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?",
-    options: ["$0.10", "$0.05", "$0.15"],
+    text: "In the context of the Economic Order Quantity (EOQ) model, what happens to the optimal order quantity (Q^*) if the annual holding cost per unit increases, while the setup/ordering cost and annual demand remain constant?",
+    options: [
+      "The Q^* will increase to take advantage of economies of scale.",
+      "The Q^* will decrease to reduce the total capital tied up in inventory.",
+      "The Q^* will remain the same because demand has not changed.",
+      "The Q^* will double to compensate for the higher holding risks."
+    ],
     correctIndex: 1,
-    trapType: "Cognitive Reflection (Impulse)",
-    topic: "Quantitative Aptitude"
+    trapType: "Inventory Optimization Logic",
+    topic: "Supply & Logistics Management"
   },
   {
     id: 4,
-    text: "If 5 machines take 5 minutes to make 5 widgets, how long would it take 100 machines to make 100 widgets?",
-    options: ["100 Minutes", "5 Minutes", "1 Minute"],
-    correctIndex: 1,
-    trapType: "Linear Scaling Illusion",
-    topic: "Logical Reasoning"
+    text: "You are a Team Leader. One of your members is high in 'Competence' but has recently shown low 'Commitment' to a new task. According to the Hersey-Blanchard Situational Leadership Model, which leadership style should you adopt for this specific individual?",
+    options: [
+      "S1: Directing (High Task, Low Relationship) – Give specific instructions and supervise closely.",
+      "S2: Coaching (High Task, High Relationship) – Explain decisions and provide opportunity for clarification.",
+      "S3: Supporting (Low Task, High Relationship) – Share ideas and facilitate in decision-making.",
+      "S4: Delegating (Low Task, Low Relationship) – Turn over responsibility for decisions and implementation."
+    ],
+    correctIndex: 2,
+    trapType: "Leadership Style Matching",
+    topic: "Role Play (Management/Communication)"
   },
   {
     id: 5,
-    text: "Is there a spelling or grammatical error in this sentence: 'The occurrence of the incident was unnecessary.'",
-    options: ["Yes, Spelling", "Yes, Grammar", "No Error"],
-    correctIndex: 2,
-    trapType: "Over-analysis Trap",
-    topic: "English: Grammar"
+    text: "In the B2C E-Commerce value chain, the 'Last Mile' is often the most expensive and complex. Which of the following best describes the 'Disintermediation' phenomenon caused by the rise of e-commerce?",
+    options: [
+      "Adding more wholesalers to the supply chain to reach more global regions.",
+      "The removal of traditional intermediaries (like retailers or brokers) to allow manufacturers to sell directly to consumers.",
+      "Switching from a physical storefront to a 'Click-and-Mortar' hybrid model.",
+      "Using third-party logistics (3PL) to handle all warehousing and shipping."
+    ],
+    correctIndex: 1,
+    trapType: "Value Chain Evolution",
+    topic: "E-Commerce"
   }
 ];
 

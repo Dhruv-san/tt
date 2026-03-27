@@ -13,8 +13,9 @@ import Script from "next/script";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const test = await db.test.findUnique({ where: { id } });
-  if (!test) return { title: 'Test Not Found' };
+  const rawTest = await db.test.findUnique({ where: { id } });
+  if (!rawTest) return { title: 'Test Not Found' };
+  const test = JSON.parse(JSON.stringify(rawTest));
 
   return {
     title: `Free ${test.title} 2026 Mock Test - SCOREVAULT`,
@@ -27,7 +28,7 @@ export default async function TestDetailPage({ params }: { params: Promise<{ id:
 
   let test: any = null;
   try {
-    test = await db.test.findUnique({
+    const rawTest = await db.test.findUnique({
       where: { id },
       include: {
         _count: {
@@ -35,6 +36,9 @@ export default async function TestDetailPage({ params }: { params: Promise<{ id:
         },
       },
     });
+    if (rawTest) {
+      test = JSON.parse(JSON.stringify(rawTest));
+    }
   } catch (e) {
     return <div className="min-h-screen gradient-bg flex items-center justify-center"><ErrorState title="Database Error" message="Could not fetch test details." /></div>;
   }

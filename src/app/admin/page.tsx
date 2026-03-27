@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { db } from "@/lib/db";
 import { Button } from "@/components/ui/button";
-import { Plus, BookOpen, Trophy, ShieldCheck, LayoutDashboard } from "lucide-react";
+import { Plus, BookOpen, Trophy, ShieldCheck, LayoutDashboard, Clock } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";

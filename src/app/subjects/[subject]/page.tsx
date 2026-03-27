@@ -35,7 +35,7 @@ export default async function SubjectTestsPage({ params }: { params: Promise<{ s
 
   let tests: any[] = [];
   try {
-    tests = await db.test.findMany({
+    const rawTests = await db.test.findMany({
       where: {
         OR: [
           { subject: { equals: displayName, mode: 'insensitive' } },
@@ -51,6 +51,7 @@ export default async function SubjectTestsPage({ params }: { params: Promise<{ s
       },
       orderBy: { createdAt: "desc" },
     });
+    tests = JSON.parse(JSON.stringify(rawTests));
   } catch (e) {
     return <div className="min-h-screen gradient-bg flex items-center justify-center"><ErrorState title="Database Error" message="Could not fetch practice tests for this subject." /></div>;
   }
