@@ -406,3 +406,28 @@ export async function getTopicPractice(topic: string, count: number = 10) {
     return [];
   }
 }
+
+export async function bulkUpdateQuestions(testId: string, topic: string, tag: string) {
+  try {
+    await db.question.updateMany({
+      where: { testId },
+      data: {
+        topic: topic || undefined,
+        tagSerialNumber: tag || undefined,
+      },
+    });
+
+    const test = await db.test.findUnique({ where: { id: testId } });
+
+    revalidatePath(`/admin/tests/${testId}`);
+    revalidatePath(`/tests/paper/${testId}`);
+    if (test) {
+      revalidatePath(`/tests/${test.category}`);
+      if (test.subject) revalidatePath(`/subjects/${test.subject}`);
+    }
+    return { success: true };
+  } catch (error) {
+    console.error("Error in bulk update questions:", error);
+    throw new Error("Failed to bulk update questions");
+  }
+}
