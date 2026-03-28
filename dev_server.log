@@ -25,10 +25,185 @@ https://next-auth.js.org/warnings#nextauth_url
 [DB] Initializing PrismaClient with standard connection pooling...
  GET / 200 in 612ms
  GET /api/auth/session 200 in 118ms
-[DB] Initializing PrismaClient with standard connection pooling...
- GET / 200 in 667ms
- GET /api/auth/session 200 in 75ms
-[DB] Initializing PrismaClient with standard connection pooling...
- GET / 200 in 347ms
- GET /api/auth/session 200 in 66ms
-[DB] Initializing PrismaClient with standard connection pooling...
+[DB] Initializin ✓ Compiled in 155.5s (1873 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/server-development/0.pack.gz_' -> '/app/.next/cache/webpack/server-development/0.pack.gz'
+prisma:error Error in PostgreSQL connection: Error { kind: Io, cause: Some(Os { code: 104, kind: ConnectionReset, message: "Connection reset by peer" }) }
+ ✓ Compiled in 5.5s (1873 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/server-development/2.pack.gz_' -> '/app/.next/cache/webpack/server-development/2.pack.gz'
+ ✓ Compiled in 2.8s (1873 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'
+ ✓ Compiled in 2.6s (1873 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/server-development/0.pack.gz_' -> '/app/.next/cache/webpack/server-development/0.pack.gz'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'
+ ✓ Compiled in 3.2s (1873 modules)
+ ✓ Compiled in 1098ms (836 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'
+ ✓ Compiled in 4.8s (1873 modules)
+ ✓ Compiled in 2.5s (1873 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'
+ ⨯ ./src/components/layout/navbar.tsx
+Error:   [31mx[0m Unexpected token `{`. Expected identifier, string literal, numeric literal or [ for the computed key
+    ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:39:1]
+ [2m36[0m |   const navLinks = [
+ [2m37[0m |     { href: "/tests", label: "Mock Tests", icon: Zap },
+ [2m38[0m |     { href: "/pyqs", label: "PYQs", icon: FileText },
+ [2m39[0m |     { href: "/subjects", { label: "Subjects", icon: BookOpen, testid: "subjects-link" },
+    : [35;1m                         ^[0m
+ [2m40[0m |     { href: "/leaderboard", label: "Rankings", icon: Trophy },
+ [2m41[0m |   ];
+    `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/layout/navbar.tsx
+./src/app/layout.tsx
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/server-development/0.pack.gz_' -> '/app/.next/cache/webpack/server-development/0.pack.gz'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'
+ ⨯ ./src/components/layout/navbar.tsx
+Error:   [31mx[0m Expected '</',  ⨯ ./src/components/layout/navbar.tsx
+Error:   [31mx[0m Expected '</', got 'onClick'
+     ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:120:1]
+ [2m117[0m |       {/* Mobile Sidebar Navigation */}
+ [2m118[0m |       <div
+ [2m119[0m |         className={}
+ [2m120[0m |         onClick={closeMenu}
+     : [35;1m        ^^^^^^^[0m
+ [2m121[0m |       />
+ [2m122[0m |
+ [2m123[0m |       <div
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for ✓ Compiled in 2.3s (1871 modules)
+ ✓ Compiled in 2.6s (1871 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/server-development/0.pack.gz_' -> '/app/.next/cache/webpack/server-development/0.pack.gz'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'
+ ✓ Compiled in 2.4s (1871 modules)
+ ✓ Compiled in 1752ms (1871 modules)
+ ✓ Compiled in 1537ms (1871 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'
+
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'
+ ✓ Compiled in 1758ms (1871 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/server-development/0.pack.gz_' -> '/app/.next/cache/webpack/server-development/0.pack.gz'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'
+ ✓ Compiled in 1523ms (1871 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/server-development/0.pack.gz_' -> '/app/.next/cache/webpack/server-development/0.pack.gz'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'
+gz'
+ ⨯ ./src/components/layout/navbar.tsx
+Error:   [31mx[0m Unexpected token `{`. Expected identifier, string literal, numeric literal or [ for the computed key
+    ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:39:1]
+ [2m36[0m |   const navLinks = [
+ [2m37[0m |     { href: "/tests", label: "Mock Tests", icon: Zap },
+ [2m38[0m |     { href: "/pyqs", label: "PYQs", icon: FileText },
+ [2m39[0m |     { href: "/subjects", { label: "Subjects", icon: BookOpen, testid: "subjects-link" },
+    : [35;1m                         ^[0m
+ [2m40[0m |     { href: "/leaderboard", label: "Rankings", icon: Trophy },
+ [2m41[0m |   ];
+    `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/layout/navbar.tsx
+./src/app/layout.tsx
+ ○ Compiling /_error ...
+ ⨯ ./src/components/layout/navbar.tsx
+Error:   [31mx[0m Unexpected token `{`. Expected identifier, string literal, numeric literal or [ for the computed key
+    ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:39:1]
+ [2m36[0m |   const navLinks = [
+ [2m37[0m |     { href: "/tests", label: "Mock Tests", icon: Zap },
+ [2m38[0m |     { href: "/pyqs", label: "PYQs", icon: FileText },
+ [2m39[0m |     { href: "/subjects", { label: "Subjects", icon: BookOpen, testid: "subjects-link" },
+    : [35;1m                         ^[0m
+ [2m40[0m |     { href: "/leaderboard", label: "Rankings", icon: Trophy },
+ [2m41[0m |   ];
+    `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/layout/navbar.tsx
+./src/app/layout.tsx
+ GET / 500 in 6831ms
+ ⨯ ./src/components/layout/navbar.tsx
+Error:   [31mx[0m Expected '</', got 'onClick'
+     ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:120:1]
+ [2m117[0m |       {/* Mobile Sidebar Navigation */}
+ [2m118[0m |       <div
+ [2m119[0m |         className={}
+ [2m120[0m |         onClick={closeMenu}
+     : [35;1m        ^^^^^^^[0m
+ [2m121[0m |       />
+ [2m122[0m |
+ [2m123[0m |       <div
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/layout/navbar.tsx
+./src/app/layout.tsx
+ GET / 500 in 42ms
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/server-development/2.pack.gz_' -> '/app/.next/cache/webpack/server-development/2.pack.gz'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'
+ ✓ Compiled /_error in 3.2s (2235 modules)
+ GET / 200 in 1101ms
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/server-development/0.pack.gz_' -> '/app/.next/cache/webpack/server-development/0.pack.gz'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'
+ ✓ Compiled in 2.8s (2235 modules)
+ GET / 200 in 921ms
+ GET / 200 in 304ms
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/server-development/0.pack.gz_' -> '/app/.next/cache/webpack/server-development/0.pack.gz'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'
+ ✓ Compiled in 2.4s (2235 modules)
+ ⨯ SyntaxError: Unexpected non-whitespace character after JSON at position 388 (line 20 column 2)
+    at JSON.parse (<anonymous>) {
+  page: '/'
+}
+ ⨯ SyntaxError: Unexpected non-whitespace character after JSON at position 4 (line 1 column 5)
+    at JSON.parse (<anonymous>)
+SyntaxError: Unexpected non-whitespace character after JSON at position 388 (line 20 column 2)
+    at JSON.parse (<anonymous>) {
+  page: '/'
+}
+ ⨯ SyntaxError: Unexpected non-whitespace character after JSON at position 4 (line 1 column 5)
+    at JSON.parse (<anonymous>)
+SyntaxError: Unexpected non-whitespace character after JSON at position 388 (line 20 column 2)
+    at JSON.parse (<anonymous>)
+ GET / 500 in 445ms
+ GET / 500 in 89ms
+ ⨯ SyntaxError: Unexpected non-whitespace character after JSON at position 388 (line 20 column 2)
+    at JSON.parse (<anonymous>) {
+  page: '/'
+}
+ ⨯ SyntaxError: Unexpected non-whitespace character after JSON at position 4 (line 1 column 5)
+    at JSON.parse (<anonymous>)
+SyntaxError: Unexpected non-whitespace character after JSON at position 388 (line 20 column 2)
+    at JSON.parse (<anonymous>) {
+  page: '/'
+}
+ ⨯ SyntaxError: Unexpected non-whitespace character after JSON at position 4 (line 1 column 5)
+    at JSON.parse (<anonymous>)
+SyntaxError: Unexpected non-whitespace character after JSON at position 388 (line 20 column 2)
+    at JSON.parse (<anonymous>)
+ GET / 500 in 414ms
+ GET / 500 in 76ms
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/server-development/0.pack.gz_' -> '/app/.next/cache/webpack/server-development/0.pack.gz'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'
+ ✓ Compiled in 1884ms (2235 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/server-development/0.pack.gz_' -> '/app/.next/cache/webpack/server-development/0.pack.gz'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'
+ GET / 200 in 743ms
+ GET / 200 in 280ms
+ ✓ Compiled in 1624ms (2235 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/server-development/0.pack.gz_' -> '/app/.next/cache/webpack/server-development/0.pack.gz'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/app/.next/cache/webpack/client-development/0.pack.gz_' -> '/app/.next/cache/webpack/client-development/0.pack.gz'

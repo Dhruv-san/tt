@@ -221,7 +221,7 @@ export function DiagnosticQuiz() {
 
       <div className="text-center mb-8">
         <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 rounded-full bg-emerald-500/20 mb-6 border-4 border-emerald-500/30">
-          <Zap className="text-emerald-400 fill-emerald-400" size={24} className="md:size-32" />
+          <Zap className="text-emerald-400 fill-emerald-400" size={24} className="w-16 h-16" />
         </div>
         <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tight mb-2">Analysis Complete</h2>
         <p className="text-slate-400 font-bold">You scored {score}/{TRAP_QUESTIONS.length}</p>

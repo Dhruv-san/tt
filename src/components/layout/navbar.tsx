@@ -8,12 +8,8 @@ import {
   LogOut,
   Menu,
   X,
-  LogIn,
   Trophy,
   BookOpen,
-  Sparkles,
-  History,
-  Tags,
   Zap,
   ChevronRight,
   ShieldCheck,
@@ -34,9 +30,10 @@ export const Navbar = () => {
   }, [isMobileMenuOpen]);
 
   const navLinks = [
-    { href: "/tests", label: "Mock Tests", icon: Zap },
-    { href: "/pyqs", label: "PYQs", icon: FileText },
-    { href: "/leaderboard", label: "Rankings", icon: Trophy },
+    { href: "/tests", label: "Mock Tests", icon: Zap, testid: "mock-tests-link" },
+    { href: "/pyqs", label: "PYQs", icon: FileText, testid: "pyqs-link" },
+    { href: "/subjects", label: "Subjects", icon: BookOpen, testid: "subjects-link" },
+    { href: "/leaderboard", label: "Rankings", icon: Trophy, testid: "rankings-link" },
   ];
 
   const toggleMenu = () => setIsMobileMenuOpen(prev => !prev);
@@ -62,6 +59,7 @@ export const Navbar = () => {
               <Link
                 key={link.href}
                 href={link.href}
+                data-testid={link.testid}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-emerald-600 hover:bg-white hover:shadow-sm transition-all duration-200"
               >
                 <link.icon size={14} className="opacity-70" />
@@ -154,6 +152,7 @@ export const Navbar = () => {
                 key={link.href}
                 href={link.href}
                 onClick={closeMenu}
+                data-testid={link.testid}
                 className="flex items-center justify-between p-5 rounded-3xl bg-slate-50 hover:bg-emerald-50 group border border-transparent hover:border-emerald-100 transition-all"
               >
                 <div className="flex items-center gap-4">
