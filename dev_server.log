@@ -2,21 +2,20 @@
 > web@0.1.0 dev
 > next dev
 
- ⚠ Port 3000 is in use by an unknown process, using available port 3005 instead.
+ ⚠ Port 3000 is in use by an unknown process, using available port 3006 instead.
    ▲ Next.js 15.5.14
-   - Local:        http://localhost:3005
-   - Network:      http://192.168.0.2:3005
+   - Local:        http://localhost:3006
+   - Network:      http://192.168.0.2:3006
 
  ✓ Starting...
- ✓ Ready in 2.4s
+ ✓ Ready in 5.1s
  ○ Compiling / ...
- ✓ Compiled / in 10.8s (1888 modules)
+ ✓ Compiled / in 10.1s (1856 modules)
 [DB] Initializing PrismaClient with standard connection pooling...
- GET / 200 in 14269ms
+ GET / 200 in 14070ms
  ○ Compiling /api/auth/[...nextauth] ...
- ✓ Compiled /api/auth/[...nextauth] in 2.9s (2110 modules)
- GET / 200 in 701ms
+ ✓ Compiled /api/auth/[...nextauth] in 1857ms (2096 modules)
+ GET /api/auth/session 200 in 2877ms
 [DB] Initializing PrismaClient with standard connection pooling...
 [next-auth][warn][NEXTAUTH_URL]
 https://next-auth.js.org/warnings#nextauth_url
- GET /api/auth/session 200 in 5557ms
