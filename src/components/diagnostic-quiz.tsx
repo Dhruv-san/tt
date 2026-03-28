@@ -137,7 +137,7 @@ export function DiagnosticQuiz() {
 
   if (step === 'intro') {
     return (
-      <Card className="p-8 bg-emerald-600 border-none text-white shadow-2xl rounded-[2.5rem] relative overflow-hidden group">
+      <Card className="p-6 md:p-8 bg-emerald-600 border-none text-white shadow-2xl rounded-[2.5rem] relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 blur-3xl -mr-20 -mt-20 rounded-full" />
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-6">
@@ -146,7 +146,7 @@ export function DiagnosticQuiz() {
             </div>
             <span className="font-black uppercase tracking-widest text-sm">Diagnostic Engine v2.0</span>
           </div>
-          <h2 className="text-4xl font-black mb-4 tracking-tight leading-none uppercase">The 60-Second <br /><span className="text-emerald-200">Trap Test</span></h2>
+          <h2 className="text-3xl md:text-4xl font-black mb-4 tracking-tight leading-none uppercase">The 60-Second <br /><span className="text-emerald-200">Trap Test</span></h2>
           <p className="text-emerald-50/80 font-bold mb-8 max-w-sm">94% of aspirants fall for these common exam traps. Can you spot them in under a minute?</p>
           <Button
             onClick={handleStart}
@@ -162,7 +162,7 @@ export function DiagnosticQuiz() {
   if (step === 'quiz') {
     const question = TRAP_QUESTIONS[currentIdx];
     return (
-      <Card className="p-8 bg-white border-none shadow-2xl rounded-[2.5rem] relative min-h-[450px] flex flex-col justify-between">
+      <Card className="p-6 md:p-8 bg-white border-none shadow-2xl rounded-[2.5rem] relative min-h-[450px] flex flex-col justify-between">
         <div>
           <div className="flex justify-between items-center mb-8">
             <div className="flex gap-1">
@@ -190,7 +190,7 @@ export function DiagnosticQuiz() {
               className="space-y-6"
             >
               <span className="text-emerald-600 font-black text-xs uppercase tracking-[0.2em]">{question.topic}</span>
-              <h3 className="text-2xl font-black text-slate-900 leading-tight tracking-tight">
+              <h3 className="text-xl md:text-2xl font-black text-slate-900 leading-tight tracking-tight">
                 {question.text}
               </h3>
               <div className="grid gap-3">
@@ -198,7 +198,7 @@ export function DiagnosticQuiz() {
                   <button
                     key={i}
                     onClick={() => handleAnswer(i)}
-                    className="group flex items-center justify-between p-5 text-left rounded-2xl border-2 border-slate-100 hover:border-emerald-500 hover:bg-emerald-50 transition-all duration-200"
+                    className="group flex items-center justify-between p-4 md:p-5 text-left rounded-2xl border-2 border-slate-100 hover:border-emerald-500 hover:bg-emerald-50 transition-all duration-200"
                   >
                     <span className="font-bold text-slate-700 group-hover:text-emerald-700">{opt}</span>
                     <ArrowRight size={18} className="text-slate-300 group-hover:text-emerald-500 group-hover:translate-x-1 transition-all" />
@@ -216,14 +216,14 @@ export function DiagnosticQuiz() {
   const incorrectQuestions = TRAP_QUESTIONS.filter((q, i) => answers[i] !== q.correctIndex);
 
   return (
-    <Card className="p-8 bg-slate-950 border-none text-white shadow-2xl rounded-[2.5rem] relative overflow-hidden">
+    <Card className="p-6 md:p-8 bg-slate-950 border-none text-white shadow-2xl rounded-[2.5rem] relative overflow-hidden">
       <div className="absolute top-0 right-0 w-full h-full bg-emerald-500/10 blur-[120px] -z-10" />
 
       <div className="text-center mb-8">
-        <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-500/20 mb-6 border-4 border-emerald-500/30">
-          <Zap className="text-emerald-400 fill-emerald-400" size={32} />
+        <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 rounded-full bg-emerald-500/20 mb-6 border-4 border-emerald-500/30">
+          <Zap className="text-emerald-400 fill-emerald-400" size={24} className="md:size-32" />
         </div>
-        <h2 className="text-3xl font-black uppercase tracking-tight mb-2">Analysis Complete</h2>
+        <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tight mb-2">Analysis Complete</h2>
         <p className="text-slate-400 font-bold">You scored {score}/{TRAP_QUESTIONS.length}</p>
       </div>
 

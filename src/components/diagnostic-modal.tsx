@@ -36,7 +36,7 @@ export function DiagnosticModal() {
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-[500px] p-0 border-none bg-transparent shadow-none overflow-hidden">
+      <DialogContent className="w-[95vw] max-w-[500px] p-0 border-none bg-transparent shadow-none overflow-hidden max-h-[90vh] overflow-y-auto">
         <DialogHeader className="hidden">
             <DialogTitle>Diagnostic Quiz</DialogTitle>
             <DialogDescription>Quick diagnostic trap test for new users</DialogDescription>

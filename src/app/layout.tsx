@@ -5,6 +5,7 @@ import { DiagnosticSyncProvider } from "@/components/providers/diagnostic-sync-p
 import { AuthProvider } from "@/components/providers/session-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Navbar } from "@/components/layout/navbar";
+import { DiagnosticModal } from "@/components/diagnostic-modal";
 import Script from "next/script";
 
 const geistSans = Geist({
@@ -82,17 +83,17 @@ export default function RootLayout({
           strategy="afterInteractive"
         />
         <Script id="google-analytics" strategy="afterInteractive">
-          {`
+          { `
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', 'G-P444L3ME92');
-          `}
+          ` }
         </Script>
 
         {/* Educational Organization Schema */}
         <Script id="org-jsonld" type="application/ld+json" strategy="afterInteractive">
-          {`
+          { `
             {
               "@context": "https://schema.org",
               "@type": "EducationalOrganization",
@@ -112,11 +113,11 @@ export default function RootLayout({
                 "https://youtube.com/@DhruvFinance-m4n"
               ]
             }
-          `}
+          ` }
         </Script>
         {/* WebSite Schema with SearchAction */}
         <Script id="site-jsonld" type="application/ld+json" strategy="afterInteractive">
-          {`
+          { `
             {
               "@context": "https://schema.org",
               "@type": "WebSite",
@@ -128,7 +129,7 @@ export default function RootLayout({
                 "query-input": "required name=search_term_string"
               }
             }
-          `}
+          ` }
         </Script>
       </head>
       <body
@@ -137,13 +138,14 @@ export default function RootLayout({
         <AuthProvider><DiagnosticSyncProvider>
           <div className="flex min-h-screen flex-col">
             <Navbar />
+            <DiagnosticModal />
             <main className="flex-1">
               {children}
             </main>
           </div>
           <Toaster position="top-center" expand={false} richColors />
           <Script id="performance-patch" strategy="beforeInteractive">
-            {`
+            { `
               (function() {
                 var originalAddEventListener = EventTarget.prototype.addEventListener;
                 EventTarget.prototype.addEventListener = function(type, listener, options) {
@@ -157,7 +159,7 @@ export default function RootLayout({
                   return originalAddEventListener.call(this, type, listener, options);
                 };
               })();
-            `}
+            ` }
           </Script>
         </DiagnosticSyncProvider></AuthProvider>
       </body>
