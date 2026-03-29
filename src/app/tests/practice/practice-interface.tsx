@@ -137,7 +137,7 @@ export function PracticeInterface({ questions, topic }: { questions: any[], topi
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <Button className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest text-xs h-14" onClick={() => window.location.reload()}>
+                <Button className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest text-xs h-14" onClick={() => { setResults(null); setCurrentIdx(0); setAnswers({}); }}>
                   <RotateCcw className="mr-2 h-4 w-4" /> Try 15 More
                 </Button>
                 <Button variant="outline" className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest text-xs h-14" asChild>
@@ -208,14 +208,14 @@ export function PracticeInterface({ questions, topic }: { questions: any[], topi
 
                 <RadioGroup
                   className="space-y-4"
-                  value={answers[currentQuestion.id]?.toString()}
+                  value={answers[currentQuestion.id]?.toString() || ""}
                   onValueChange={(val) => handleSelect(parseInt(val))}
                 >
                   {currentQuestion.options.map((option: string, i: number) => (
                     <div key={i}>
-                      <RadioGroupItem value={i.toString()} id={`q-${i}`} className="peer sr-only" />
+                      <RadioGroupItem value={i.toString()} id={`practice-q-${currentIdx}-${i}`} className="peer sr-only" />
                       <Label
-                        htmlFor={`q-${i}`}
+                        htmlFor={`practice-q-${currentIdx}-${i}`}
                         className="flex items-center gap-4 p-5 md:p-6 rounded-2xl md:rounded-3xl border-2 border-slate-100 hover:border-primary/30 hover:bg-slate-50 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 transition-all cursor-pointer group active:scale-[0.99] touch-manipulation"
                       >
                         <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl border-2 border-slate-100 group-hover:border-primary/20 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary flex items-center justify-center font-black text-slate-400 peer-data-[state=checked]:text-white text-base md:text-lg transition-all shrink-0">

@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   ArrowRight,
   CheckCircle2,
@@ -116,10 +117,21 @@ export default async function Home() {
             <Link href="/tests" className="text-primary font-black uppercase tracking-widest text-[10px] hover:underline">View All Exams</Link>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
-            {["UPSC CSE", "SSC CGL", "IBPS PO", "CAT 2026", "JEE Main", "NEET UG"].map((exam, i) => (
+            {[
+              { name: "UPSC CSE", status: "New Pattern", students: "50k+" },
+              { name: "SSC CGL", status: "Latest Mock", students: "120k+" },
+              { name: "IBPS PO", status: "Bankers Special", students: "30k+" },
+              { name: "CAT 2026", status: "Percentile Plus", students: "15k+" },
+              { name: "JEE Main", status: "Concept Focus", students: "200k+" },
+              { name: "NEET UG", status: "Biology Drills", students: "180k+" }
+            ].map((exam, i) => (
               <div key={i} className="bg-slate-50 border border-slate-100 p-8 rounded-3xl hover:bg-emerald-50 hover:border-emerald-100 transition-all cursor-pointer group text-center">
-                 <div className="text-slate-400 group-hover:text-emerald-600 font-black text-xs uppercase tracking-tighter mb-2">{exam.split(" ")[0]}</div>
-                 <div className="text-slate-800 font-black text-lg leading-tight uppercase tracking-tighter">{exam}</div>
+                 <div className="flex justify-between items-start mb-6">
+                    <Badge variant="outline" className="text-[8px] font-black uppercase tracking-widest text-emerald-600 bg-emerald-50 border-none px-2 py-0.5 rounded-full">{exam.status}</Badge>
+                    <div className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{exam.students}</div>
+                 </div>
+                 <div className="text-slate-900 font-black text-xl leading-tight uppercase tracking-tighter group-hover:text-emerald-600 transition-colors">{exam.name}</div>
+                 <div className="mt-8 text-[8px] font-black text-slate-300 uppercase tracking-widest group-hover:text-slate-500 transition-colors">Start Prep →</div>
               </div>
             ))}
           </div>
@@ -246,7 +258,48 @@ export default async function Home() {
         </div>
       </section>
 
-      <footer className="py-24 border-t bg-white">
+
+      {/* Testimonials Section */}
+      <section className="py-32 bg-white relative overflow-hidden">
+        <div className="container mx-auto px-6">
+          <div className="flex flex-col md:flex-row items-center justify-between mb-24 gap-12">
+            <div className="max-w-2xl">
+              <h2 className="text-5xl font-black text-slate-900 tracking-tighter uppercase mb-6 leading-none">Aspirant <span className="text-emerald-600">Stories.</span></h2>
+              <p className="text-slate-500 font-bold text-xl leading-relaxed">Hear from those who transformed their preparation from chaos to clarity using SCOREVAULT intelligence.</p>
+            </div>
+            <div className="flex -space-x-4">
+              {[1,2,3,4,5].map(i => (
+                <div key={i} className="w-16 h-16 rounded-full border-4 border-white bg-slate-100 flex items-center justify-center font-black text-slate-400">
+                  U{i}
+                </div>
+              ))}
+              <div className="w-16 h-16 rounded-full border-4 border-white bg-emerald-500 flex items-center justify-center font-black text-white text-xs">
+                +2k
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              { name: "Ananya Sharma", rank: "AIR 12, SSC CGL", text: "The mistake analyzer is a game changer. It pinpointed my weakness in Algebra which I never realized was the reason for my low scores." },
+              { name: "Rahul Verma", rank: "99.8 Percentile, CAT", text: "Authentic interface. It felt like I was sitting in the actual exam hall. The timing analytics helped me shave off 10 mins from my DILR section." },
+              { name: "Priya Patel", rank: "Selected, IBPS PO", text: "I love the 15-question quick practice sessions. They are perfect for daily consistency when I dont have time for a full mock." }
+            ].map((t, i) => (
+              <div key={i} className="bg-slate-50 p-10 rounded-[3rem] border border-slate-100 hover:shadow-2xl hover:bg-white transition-all duration-500 group">
+                <div className="text-emerald-500 mb-6 flex gap-1">
+                   {[1,2,3,4,5].map(s => <Sparkles key={s} size={16} fill="currentColor" />)}
+                </div>
+                <p className="text-slate-600 font-medium text-lg italic mb-8 leading-relaxed">\"{t.text}\"</p>
+                <div className="pt-8 border-t border-slate-100">
+                   <div className="font-black text-slate-900 uppercase tracking-tighter text-xl">{t.name}</div>
+                   <div className="text-emerald-600 font-black text-[10px] uppercase tracking-widest mt-1">{t.rank}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+<footer className="py-24 border-t bg-white">
         <div className="container mx-auto px-6">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-16 mb-20">
             <div className="flex flex-col gap-4">
