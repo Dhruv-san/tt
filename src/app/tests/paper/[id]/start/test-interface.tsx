@@ -309,7 +309,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
                 </div>
               </div>
 
-              <CardFooter className="bg-white/95 backdrop-blur-sm border-t p-3 md:p-6 flex flex-col sm:flex-row justify-between gap-3 md:gap-4 shrink-0 z-40 sticky bottom-0">
+              <CardFooter className="bg-white/95 backdrop-blur-sm border-t p-3 md:p-6 flex flex-col sm:flex-row justify-between gap-3 md:gap-4 shrink-0 z-40">
                 <div className="flex flex-col w-full gap-3">
                   {/* Mobile navigation row - Fixed and simple */}
                   <div className="flex md:hidden items-center gap-2 w-full overflow-x-auto no-scrollbar pb-1">

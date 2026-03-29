@@ -4,16 +4,26 @@
 
 Prisma schema loaded from prisma/schema.prisma
 
-✔ Generated Prisma Client (v6.2.1) to ./node_modules/@prisma/client in 705ms
+✔ Generated Prisma Client (v6.2.1) to ./node_modules/@prisma/client in 882ms
 
 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
 Tip: Easily identify and fix slow SQL queries in your app. Optimize helps you enhance your visibility: https://pris.ly/--optimize
 
+┌─────────────────────────────────────────────────────────┐
+│  Update available 6.2.1 -> 7.6.0                        │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
    ▲ Next.js 15.5.14
 
    Creating an optimized production build ...
- ✓ Compiled successfully in 30.6s
+ ✓ Compiled successfully in 25.2s
    Skipping validation of types
    Skipping linting
    Collecting page data ...
@@ -52,7 +62,7 @@ Route (app)                                 Size  First Load JS
 ├ ƒ /tests                                 331 B         180 kB
 ├ ƒ /tests/[category]                    2.59 kB         190 kB
 ├ ƒ /tests/paper/[id]                    4.13 kB         191 kB
-├ ƒ /tests/paper/[id]/start              9.23 kB         162 kB
+├ ƒ /tests/paper/[id]/start              9.21 kB         162 kB
 ├ ƒ /tests/paper/results                   331 B         180 kB
 ├ ƒ /tests/practice                      8.72 kB         135 kB
 └ ○ /updates                               331 B         180 kB

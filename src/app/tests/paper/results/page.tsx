@@ -80,11 +80,12 @@ export default async function ResultsPage() {
             questionId: q.id,
             isCorrect: answers[q.id] === q.correctOption,
             timeTaken: questionTimes[q.id] || 0,
-            topic: q.topic || attempt.test.subject || "General",
+            topic: q.topic || q.tagSerialNumber || attempt.test.subject || "",
             type: q.type || "CONCEPTUAL"
           }));
 
-          const { topicStats, typeStats } = analyzePerformance(engineAttempts);
+          const { topicStats: rawTopicStats, typeStats } = analyzePerformance(engineAttempts);
+          const topicStats = rawTopicStats.filter(ts => ts.topic && ts.topic !== "General");
           const feedback = generateFeedback(topicStats, typeStats);
 
           return (

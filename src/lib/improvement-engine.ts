@@ -37,7 +37,7 @@ export function analyzePerformance(attempts: QuestionAttemptResult[]) {
 
   attempts.forEach((a) => {
     // Topic Stats
-    const topic = a.topic || "General";
+    const topic = a.topic || "";
     if (!topicMap[topic]) topicMap[topic] = { total: 0, correct: 0, time: 0 };
     topicMap[topic].total += 1;
     if (a.isCorrect) topicMap[topic].correct += 1;

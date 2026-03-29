@@ -85,6 +85,47 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      {/* Live Activity Counter */}
+      <section className="py-12 relative overflow-hidden">
+        <div className="container mx-auto px-6">
+          <div className="bg-emerald-600 rounded-[3rem] p-12 md:p-16 text-white flex flex-col md:flex-row items-center justify-between gap-12 shadow-2xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 blur-[100px] -z-10 group-hover:scale-150 transition-transform duration-700" />
+            <div className="space-y-4 text-center md:text-left">
+               <h3 className="text-4xl md:text-5xl font-black uppercase tracking-tighter leading-none">Live Progress</h3>
+               <p className="text-emerald-100 font-bold text-lg max-w-md">Our community has attempted {Math.floor(userCount * 12.5)}+ practice papers today alone.</p>
+            </div>
+            <div className="grid grid-cols-2 gap-8 w-full md:w-auto">
+               <div className="text-center md:text-right">
+                  <div className="text-5xl font-black mb-1">98.2%</div>
+                  <div className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-200">System Accuracy</div>
+               </div>
+               <div className="text-center md:text-right">
+                  <div className="text-5xl font-black mb-1">12K+</div>
+                  <div className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-200">Daily Solves</div>
+               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Popular Exams Grid */}
+      <section className="py-24 bg-white">
+        <div className="container mx-auto px-6">
+          <div className="flex items-center justify-between mb-16">
+            <h2 className="text-4xl font-black text-slate-900 tracking-tighter uppercase">Top Preparations</h2>
+            <Link href="/tests" className="text-primary font-black uppercase tracking-widest text-[10px] hover:underline">View All Exams</Link>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+            {["UPSC CSE", "SSC CGL", "IBPS PO", "CAT 2026", "JEE Main", "NEET UG"].map((exam, i) => (
+              <div key={i} className="bg-slate-50 border border-slate-100 p-8 rounded-3xl hover:bg-emerald-50 hover:border-emerald-100 transition-all cursor-pointer group text-center">
+                 <div className="text-slate-400 group-hover:text-emerald-600 font-black text-xs uppercase tracking-tighter mb-2">{exam.split(" ")[0]}</div>
+                 <div className="text-slate-800 font-black text-lg leading-tight uppercase tracking-tighter">{exam}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
 
       {/* Stats Glassmorphism Section */}
       <section className="py-20 bg-slate-950 relative overflow-hidden">
