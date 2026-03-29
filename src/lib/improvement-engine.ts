@@ -83,7 +83,7 @@ export function generateFeedback(topicStats: TopicPerformance[], typeStats: Type
     if (stat.accuracy < 50) {
       feedback = `You are weak in ${stat.topic}. Focus on building basic concepts.`;
       actions.push(`Review fundamental theory for ${stat.topic}`);
-      actions.push(`Practice 15 beginner-level questions in ${stat.topic}`);
+      actions.push(`Practice More Questions To improve in ${stat.topic}`);
     } else if (stat.avgTime > 45 && stat.accuracy >= 75) {
       feedback = `You are slow in ${stat.topic}. Practice timed drills to improve speed.`;
       actions.push(`Solve 10 questions in ${stat.topic} with a 30s timer per question`);

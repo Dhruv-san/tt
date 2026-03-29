@@ -1,0 +1,66 @@
+
+> web@0.1.0 build
+> prisma generate && next build
+
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v6.2.1) to ./node_modules/@prisma/client in 705ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Easily identify and fix slow SQL queries in your app. Optimize helps you enhance your visibility: https://pris.ly/--optimize
+
+   ▲ Next.js 15.5.14
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 30.6s
+   Skipping validation of types
+   Skipping linting
+   Collecting page data ...
+[DB] Initializing PrismaClient with standard connection pooling...
+[DB] Initializing PrismaClient with standard connection pooling...
+[DB] Initializing PrismaClient with standard connection pooling...
+   Generating static pages (0/13) ...
+[DB] Initializing PrismaClient with standard connection pooling...
+   Generating static pages (3/13)
+   Generating static pages (6/13)
+   Generating static pages (9/13)
+ ✓ Generating static pages (13/13)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ƒ /                                    1.24 kB         244 kB
+├ ○ /_not-found                             1 kB         103 kB
+├ ƒ /admin                               3.64 kB         201 kB
+├ ƒ /admin/exams                         1.63 kB         138 kB
+├ ƒ /admin/subjects                      1.59 kB         138 kB
+├ ƒ /admin/tests/[id]                      53 kB         256 kB
+├ ○ /admin/tests/new                     8.11 kB         157 kB
+├ ƒ /api/auth/[...nextauth]                142 B         102 kB
+├ ƒ /api/register                          142 B         102 kB
+├ ƒ /api/user/sync-diagnostic              142 B         102 kB
+├ ƒ /dashboard                             728 B         188 kB
+├ ƒ /leaderboard                         3.46 kB         113 kB
+├ ○ /login                                 145 B         162 kB
+├ ƒ /pyqs                                  331 B         180 kB
+├ ○ /register                              145 B         162 kB
+├ ○ /robots.txt                            142 B         102 kB
+├ ○ /sitemap.xml                           142 B         102 kB
+├ ƒ /subjects                              166 B         105 kB
+├ ƒ /subjects/[subject]                  2.59 kB         190 kB
+├ ƒ /tests                                 331 B         180 kB
+├ ƒ /tests/[category]                    2.59 kB         190 kB
+├ ƒ /tests/paper/[id]                    4.13 kB         191 kB
+├ ƒ /tests/paper/[id]/start              9.23 kB         162 kB
+├ ƒ /tests/paper/results                   331 B         180 kB
+├ ƒ /tests/practice                      8.72 kB         135 kB
+└ ○ /updates                               331 B         180 kB
++ First Load JS shared by all             102 kB
+  ├ chunks/1255-dfb5f8d642ae4426.js      45.7 kB
+  ├ chunks/4bd1b696-100b9d70ed4e49c1.js  54.2 kB
+  └ other shared chunks (total)          1.95 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

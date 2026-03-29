@@ -389,18 +389,32 @@ export async function toggleAdminReview(questionId: string, testId: string) {
   }
 }
 
-export async function getTopicPractice(topic: string, count: number = 10) {
+export async function getTopicPractice(topic: string, count: number = 15) {
   try {
     const questions = await db.question.findMany({
-      where: { topic },
-      take: count * 3, // Fetch more to allow randomness
+      where: {
+        OR: [
+          { topic: { equals: topic, mode: "insensitive" } },
+          { subject: { equals: topic, mode: "insensitive" } }
+        ]
+      },
+      include: {
+        test: {
+          select: {
+             title: true,
+             category: true,
+             hasNegativeMarking: true,
+             negativeMarkingValue: true
+          }
+        }
+      }
     });
 
     if (questions.length === 0) return [];
 
     // Simple shuffle
     const shuffled = questions.sort(() => 0.5 - Math.random());
-    return JSON.parse(JSON.stringify(shuffled.slice(0, count)));
+    return JSON.parse(JSON.stringify(shuffled.slice(0, Math.min(count, questions.length))));
   } catch (error) {
     console.error("Error fetching topic practice:", error);
     return [];

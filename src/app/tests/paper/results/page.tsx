@@ -80,7 +80,7 @@ export default async function ResultsPage() {
             questionId: q.id,
             isCorrect: answers[q.id] === q.correctOption,
             timeTaken: questionTimes[q.id] || 0,
-            topic: q.topic || "General",
+            topic: q.topic || attempt.test.subject || "General",
             type: q.type || "CONCEPTUAL"
           }));
 
@@ -227,7 +227,7 @@ export default async function ResultsPage() {
                            ))}
                         </div>
                         <Button variant="secondary" size="sm" className="w-full mt-2 font-black text-[10px] uppercase tracking-widest h-10 rounded-xl" asChild>
-                          <Link href={`/subjects/${item.topic.toLowerCase()}`}>
+                          <Link href={`/tests/practice?topic=${encodeURIComponent(item.topic)}`}>
                             Practice Now <ArrowRight size={14} className="ml-2" />
                           </Link>
                         </Button>
