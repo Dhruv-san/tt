@@ -50,7 +50,7 @@ const TimerDisplay = ({ initialTime, onTimeUp, onTick }: { initialTime: number, 
   );
 };
 
-export function PracticeInterface({ questions = [], topic = "General" }: { questions: any[], topic: string }) {
+export function PracticeInterface({ questions = [], topic = "General", tag = "" }: { questions: any[], topic: string, tag?: string }) {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -119,14 +119,16 @@ export function PracticeInterface({ questions = [], topic = "General" }: { quest
 
     return (
       <div className="min-h-screen gradient-bg py-12 px-4 md:px-8 flex items-center justify-center">
-        <Card className="max-w-4xl w-full border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white/95 backdrop-blur-md">
+        <Card className="max-w-2xl w-full border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white/95 backdrop-blur-md">
            <div className="h-4 w-full bg-emerald-500" />
            <div className="p-10 text-center">
               <div className="w-20 h-20 bg-emerald-50 rounded-[2rem] flex items-center justify-center mx-auto mb-6 shadow-inner">
                 <Trophy className="h-10 w-10 text-emerald-600" />
               </div>
               <h2 className="text-4xl font-black text-slate-800 uppercase tracking-tighter">Practice Results</h2>
-              <p className="text-slate-500 font-bold mt-2 text-[10px] uppercase tracking-[0.2em] italic">Topic: {topic}</p>
+              <p className="text-slate-500 font-bold mt-2 text-[10px] uppercase tracking-[0.2em] italic">
+                 Topic: {topic} {tag ? `| Subtopic: ${tag}` : ""}
+              </p>
            </div>
            <div className="px-10 pb-10">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10 text-center">
@@ -157,7 +159,7 @@ export function PracticeInterface({ questions = [], topic = "General" }: { quest
                   className="w-full h-16 bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase tracking-widest text-[10px] rounded-2xl shadow-xl shadow-emerald-100"
                   onClick={handleReload}
                 >
-                   Practice 15 More Randomly <RotateCcw className="ml-2 h-4 w-4" />
+                   Retry these {tag || topic} questions <RotateCcw className="ml-2 h-4 w-4" />
                 </Button>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button variant="outline" className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest text-[10px] border-2 border-slate-100" asChild>
@@ -179,7 +181,16 @@ export function PracticeInterface({ questions = [], topic = "General" }: { quest
   return (
     <div className="min-h-screen gradient-bg flex flex-col relative overflow-hidden">
       <header className="sticky top-0 z-30 w-full bg-white/80 backdrop-blur-lg border-b px-6 py-5 flex items-center justify-between shadow-sm">
-        <h1 className="text-xl font-black text-slate-800 uppercase tracking-tighter truncate max-w-[200px]">{topic}</h1>
+        <div className="flex flex-col">
+           <h1 className="text-xl font-black text-slate-800 uppercase tracking-tighter truncate max-w-[200px] md:max-w-md">
+              {topic}
+           </h1>
+           {tag && (
+             <span className="text-[9px] font-black text-emerald-600 uppercase tracking-widest leading-none mt-1 italic">
+                Subtopic: {tag}
+             </span>
+           )}
+        </div>
         <TimerDisplay
           initialTime={15 * 60}
           onTimeUp={handleSubmit}
@@ -200,8 +211,15 @@ export function PracticeInterface({ questions = [], topic = "General" }: { quest
               <div className="h-4 w-full bg-gradient-to-r from-emerald-400 via-emerald-500 to-emerald-600" />
 
               <div className="p-10 md:p-16 pb-8">
-                 <div className="px-5 py-2 rounded-full bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest w-fit mb-8 shadow-lg">
-                    CHALLENGE {currentIdx + 1} / {totalQuestions}
+                 <div className="flex items-center gap-3 mb-8">
+                    <div className="px-5 py-2 rounded-full bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest shadow-lg">
+                       CHALLENGE {currentIdx + 1} / {totalQuestions}
+                    </div>
+                    {activeQuestion?.tagSerialNumber && activeQuestion.tagSerialNumber !== tag && (
+                       <Badge variant="secondary" className="bg-emerald-50 text-emerald-600 font-black text-[8px] border-none px-3 py-1 rounded-full uppercase">
+                          {activeQuestion.tagSerialNumber}
+                       </Badge>
+                    )}
                  </div>
                  <div className="text-2xl md:text-3xl font-black text-slate-800 leading-tight mb-4">
                     {activeQuestion?.text}

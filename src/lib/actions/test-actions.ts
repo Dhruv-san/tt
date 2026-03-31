@@ -387,15 +387,22 @@ export async function toggleAdminReview(questionId: string, isReviewed: boolean)
   }
 }
 
-export async function getTopicPractice(topic: string, count: number = 15) {
+export async function getTopicPractice(topic: string, count: number = 15, tag?: string) {
   try {
+    const whereClause: any = {
+      OR: [
+        { topic: { equals: topic, mode: "insensitive" } },
+        { subject: { equals: topic, mode: "insensitive" } }
+      ]
+    };
+
+    if (tag) {
+      // If tag is provided, we prioritize questions that match BOTH topic and tag
+      whereClause.tagSerialNumber = { equals: tag, mode: "insensitive" };
+    }
+
     const questions = await db.question.findMany({
-      where: {
-        OR: [
-          { topic: { equals: topic, mode: "insensitive" } },
-          { subject: { equals: topic, mode: "insensitive" } }
-        ]
-      },
+      where: whereClause,
       include: {
         test: {
           select: {
@@ -408,7 +415,13 @@ export async function getTopicPractice(topic: string, count: number = 15) {
       }
     });
 
-    if (questions.length === 0) return [];
+    if (questions.length === 0) {
+       // If strict matching with tag failed, fallback to topic only
+       if (tag) {
+         return getTopicPractice(topic, count);
+       }
+       return [];
+    }
 
     const shuffled = questions.sort(() => 0.5 - Math.random());
     return JSON.parse(JSON.stringify(shuffled.slice(0, Math.min(count, questions.length))));

@@ -30,7 +30,7 @@ export default async function ResultsPage() {
               select: { questions: true }
             },
             questions: {
-              select: { id: true, topic: true, type: true, marks: true, correctOption: true }
+              select: { id: true, topic: true, type: true, marks: true, correctOption: true, tagSerialNumber: true }
             }
           }
         }
@@ -51,7 +51,7 @@ export default async function ResultsPage() {
          },
          include: {
            question: {
-             select: { topic: true, type: true }
+             select: { topic: true, type: true, tagSerialNumber: true }
            }
          }
        });
@@ -98,6 +98,7 @@ export default async function ResultsPage() {
                 isCorrect: qa.isCorrect,
                 timeTaken: qa.timeTaken,
                 topic: qa.question?.topic || attempt.test?.subject || "General",
+                tag: qa.question?.tagSerialNumber || "",
                 type: qa.question?.type || "CONCEPTUAL"
               }))
             : attempt.test?.questions?.map((q: any) => ({
@@ -105,11 +106,11 @@ export default async function ResultsPage() {
                 isCorrect: (attempt.answers as any)?.[q.id] === q.correctOption,
                 timeTaken: 0,
                 topic: q.topic || attempt.test?.subject || "General",
+                tag: q.tagSerialNumber || "",
                 type: q.type || "CONCEPTUAL"
               })) || [];
 
           const { topicStats: rawTopicStats, typeStats } = analyzePerformance(engineAttempts);
-          // Allow all topics to ensure feedback is generated
           const topicStats = rawTopicStats.filter(ts => ts.topic);
           const feedback = generateFeedback(topicStats, typeStats);
 
@@ -202,9 +203,12 @@ export default async function ResultsPage() {
                   </div>
                   <div className="space-y-6">
                     {topicStats.length > 0 ? topicStats.map((stat) => (
-                      <div key={stat.topic} className="space-y-2">
+                      <div key={`${stat.topic}-${stat.tag}`} className="space-y-2">
                         <div className="flex justify-between items-end">
-                          <span className="font-bold text-slate-700 text-sm">{stat.topic}</span>
+                          <div className="flex flex-col">
+                             <span className="font-bold text-slate-700 text-sm">{stat.topic}</span>
+                             {stat.tag && <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{stat.tag}</span>}
+                          </div>
                           <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest ${
                             stat.status === "Weak" ? "bg-red-50 text-red-600" :
                             stat.status === "Moderate" ? "bg-orange-50 text-orange-600" :
@@ -243,7 +247,7 @@ export default async function ResultsPage() {
                   </div>
                   <div className="space-y-6">
                     {feedback.length > 0 ? feedback.slice(0, 2).map((item) => (
-                      <div key={item.topic} className="bg-white/10 p-5 rounded-2xl border border-white/10 space-y-4">
+                      <div key={`${item.topic}-${item.tag}`} className="bg-white/10 p-5 rounded-2xl border border-white/10 space-y-4">
                         <p className="font-bold text-emerald-50 text-sm italic">"{item.feedback}"</p>
                         <div className="space-y-2">
                            {item.actions.map((action, i) => (
@@ -254,7 +258,7 @@ export default async function ResultsPage() {
                            ))}
                         </div>
                         <Button variant="secondary" size="sm" className="w-full mt-2 font-black text-[10px] uppercase tracking-widest h-10 rounded-xl shadow-lg" asChild>
-                          <Link href={`/tests/practice?topic=${encodeURIComponent(item.topic)}`}>
+                          <Link href={`/tests/practice?topic=${encodeURIComponent(item.topic)}&tag=${encodeURIComponent(item.tag || "")}`}>
                             Start Practice <ArrowRight size={14} className="ml-2" />
                           </Link>
                         </Button>

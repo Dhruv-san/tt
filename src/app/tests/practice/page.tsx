@@ -4,8 +4,8 @@ import { PracticeInterface } from "./practice-interface";
 import { notFound, redirect } from "next/navigation";
 import { ErrorState } from "@/components/error-state";
 
-export default async function PracticePage({ searchParams }: { searchParams: Promise<{ topic: string }> }) {
-  const { topic } = await searchParams;
+export default async function PracticePage({ searchParams }: { searchParams: Promise<{ topic: string, tag?: string }> }) {
+  const { topic, tag } = await searchParams;
 
   if (!topic) {
     redirect("/subjects");
@@ -15,13 +15,21 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
   try {
     decodedTopic = decodeURIComponent(topic);
   } catch (e) {
-    console.error("Malformed URI in practice topic:", topic);
-    decodedTopic = topic.replace(/%/g, ""); // Brutal fallback if malformed
+    decodedTopic = topic.replace(/%/g, "");
+  }
+
+  let decodedTag = "";
+  if (tag) {
+    try {
+      decodedTag = decodeURIComponent(tag);
+    } catch (e) {
+      decodedTag = tag.replace(/%/g, "");
+    }
   }
 
   let questions: any[] = [];
   try {
-    questions = await getTopicPractice(decodedTopic, 15);
+    questions = await getTopicPractice(decodedTopic, 15, decodedTag);
   } catch (e) {
     return (
       <div className="min-h-screen gradient-bg flex items-center justify-center">
@@ -38,12 +46,12 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
               <span className="text-4xl text-slate-300">?</span>
            </div>
            <h2 className="text-3xl font-black text-slate-800 uppercase tracking-tighter mb-4">No Questions Found</h2>
-           <p className="text-slate-500 font-bold mb-8 italic">We could not find any questions for "{decodedTopic}" in our database yet.</p>
+           <p className="text-slate-500 font-bold mb-8 italic">We could not find any questions for "${decodedTopic}${decodedTag ? ' (' + decodedTag + ')' : ''}" in our database yet.</p>
            <a href="/subjects" className="px-10 py-5 bg-primary text-white font-black rounded-2xl uppercase tracking-widest text-xs inline-block">Try Another Subject</a>
         </div>
       </div>
     );
   }
 
-  return <PracticeInterface questions={questions} topic={decodedTopic} />;
+  return <PracticeInterface questions={questions} topic={decodedTopic} tag={decodedTag} />;
 }

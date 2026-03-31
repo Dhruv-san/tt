@@ -5,11 +5,13 @@ export interface QuestionAttemptResult {
   isCorrect: boolean;
   timeTaken: number;
   topic: string;
+  tag?: string; // This represents our "subtopic"
   type: QuestionType;
 }
 
 export interface TopicPerformance {
   topic: string;
+  tag?: string;
   total: number;
   correct: number;
   accuracy: number;
@@ -27,21 +29,25 @@ export interface TypePerformance {
 
 export interface ImprovementFeedback {
   topic: string;
+  tag?: string;
   feedback: string;
   actions: string[];
 }
 
 export function analyzePerformance(attempts: QuestionAttemptResult[]) {
-  const topicMap: Record<string, { total: number; correct: number; time: number }> = {};
+  const topicMap: Record<string, { total: number; correct: number; time: number, topic: string, tag?: string }> = {};
   const typeMap: Record<string, { total: number; correct: number; time: number }> = {};
 
   attempts.forEach((a) => {
-    // Topic Stats
-    const topic = a.topic || "";
-    if (!topicMap[topic]) topicMap[topic] = { total: 0, correct: 0, time: 0 };
-    topicMap[topic].total += 1;
-    if (a.isCorrect) topicMap[topic].correct += 1;
-    topicMap[topic].time += a.timeTaken;
+    // Topic & Subtopic Stats
+    const topic = a.topic || "General";
+    const tag = a.tag || "";
+    const key = tag ? `${topic}|||${tag}` : topic;
+
+    if (!topicMap[key]) topicMap[key] = { total: 0, correct: 0, time: 0, topic, tag };
+    topicMap[key].total += 1;
+    if (a.isCorrect) topicMap[key].correct += 1;
+    topicMap[key].time += a.timeTaken;
 
     // Type Stats
     const type = a.type;
@@ -51,10 +57,11 @@ export function analyzePerformance(attempts: QuestionAttemptResult[]) {
     typeMap[type].time += a.timeTaken;
   });
 
-  const topicStats: TopicPerformance[] = Object.entries(topicMap).map(([topic, stats]) => {
+  const topicStats: TopicPerformance[] = Object.entries(topicMap).map(([key, stats]) => {
     const accuracy = (stats.correct / stats.total) * 100;
     return {
-      topic,
+      topic: stats.topic,
+      tag: stats.tag,
       total: stats.total,
       correct: stats.correct,
       accuracy,
@@ -78,28 +85,30 @@ export function generateFeedback(topicStats: TopicPerformance[], typeStats: Type
   return topicStats.map((stat) => {
     let feedback = "";
     const actions: string[] = [];
+    const label = stat.tag ? `${stat.topic} (${stat.tag})` : stat.topic;
 
     // Rule-based logic
     if (stat.accuracy < 50) {
-      feedback = `You are weak in ${stat.topic}. Focus on building basic concepts.`;
-      actions.push(`Review fundamental theory for ${stat.topic}`);
-      actions.push(`Practice More Questions To improve in ${stat.topic}`);
+      feedback = `You are weak in ${label}. Focus on building basic concepts.`;
+      actions.push(`Review fundamental theory for ${label}`);
+      actions.push(`Practice More Questions To improve in ${label}`);
     } else if (stat.avgTime > 45 && stat.accuracy >= 75) {
-      feedback = `You are slow in ${stat.topic}. Practice timed drills to improve speed.`;
-      actions.push(`Solve 10 questions in ${stat.topic} with a 30s timer per question`);
+      feedback = `You are slow in ${label}. Practice timed drills to improve speed.`;
+      actions.push(`Solve 10 questions in ${label} with a 30s timer per question`);
     } else if (stat.avgTime < 10 && stat.accuracy < 70) {
-      feedback = `You are rushing in ${stat.topic}. Read questions more carefully.`;
-      actions.push(`Retry incorrect questions in ${stat.topic} without a timer`);
+      feedback = `You are rushing in ${label}. Read questions more carefully.`;
+      actions.push(`Retry incorrect questions in ${label} without a timer`);
     } else if (stat.accuracy >= 80 && stat.avgTime < 30) {
-      feedback = `You are strong in ${stat.topic}. Maintain this consistency.`;
-      actions.push(`Attempt advanced-level challenges in ${stat.topic}`);
+      feedback = `You are strong in ${label}. Maintain this consistency.`;
+      actions.push(`Attempt advanced-level challenges in ${label}`);
     } else {
-      feedback = `You have moderate grip on ${stat.topic}. Consistent practice will help.`;
-      actions.push(`Practice 10 random questions in ${stat.topic}`);
+      feedback = `You have moderate grip on ${label}. Consistent practice will help.`;
+      actions.push(`Practice 10 random questions in ${label}`);
     }
 
     return {
       topic: stat.topic,
+      tag: stat.tag,
       feedback,
       actions,
     };
