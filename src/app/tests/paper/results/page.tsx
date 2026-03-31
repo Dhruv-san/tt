@@ -77,8 +77,8 @@ export default async function ResultsPage() {
           <BarChart3 className="h-6 w-6" />
         </div>
         <div>
-          <h1 className="text-4xl font-black text-slate-800 tracking-tight uppercase">Score Improvement Hub</h1>
-          <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] mt-1">AI-Powered Analysis & Actionable Insights</p>
+          <h1 className="text-4xl font-black text-slate-800 tracking-tight uppercase">Performance Vault</h1>
+          <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] mt-1">Advanced Pattern Analysis & Score Improvement</p>
         </div>
       </div>
 
@@ -87,9 +87,9 @@ export default async function ResultsPage() {
           const analysis = analyzeMistakes(
             attempt.correctCount,
             attempt.incorrectCount,
-            attempt.test._count?.questions || 0,
+            attempt.test?._count?.questions || 0,
             attempt.timeTaken,
-            attempt.test.duration * 60
+            attempt.test?.duration * 60
           );
 
           const engineAttempts = attempt.qAttempts && attempt.qAttempts.length > 0
@@ -97,19 +97,19 @@ export default async function ResultsPage() {
                 questionId: qa.questionId,
                 isCorrect: qa.isCorrect,
                 timeTaken: qa.timeTaken,
-                topic: qa.question?.topic || "General",
+                topic: qa.question?.topic || attempt.test?.subject || "General",
                 type: qa.question?.type || "CONCEPTUAL"
               }))
-            : attempt.test.questions.map((q: any) => ({
+            : attempt.test?.questions?.map((q: any) => ({
                 questionId: q.id,
-                isCorrect: (attempt.answers as any)[q.id] === q.correctOption,
+                isCorrect: (attempt.answers as any)?.[q.id] === q.correctOption,
                 timeTaken: 0,
-                topic: q.topic || "General",
+                topic: q.topic || attempt.test?.subject || "General",
                 type: q.type || "CONCEPTUAL"
-              }));
+              })) || [];
 
           const { topicStats: rawTopicStats, typeStats } = analyzePerformance(engineAttempts);
-          // Allow General to show up if it's the only data we have to prevent "Take more tests" empty state
+          // Allow all topics to ensure feedback is generated
           const topicStats = rawTopicStats.filter(ts => ts.topic);
           const feedback = generateFeedback(topicStats, typeStats);
 
@@ -127,9 +127,9 @@ export default async function ResultsPage() {
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
                       <div>
                         <Badge variant="outline" className="mb-4 font-black text-emerald-600 border-emerald-100 bg-emerald-50 px-4 py-1.5 uppercase tracking-widest text-[10px] rounded-full">
-                          {attempt.test.category} • {attempt.test.type?.replace("_", " ")}
+                          {attempt.test?.category} • {attempt.test?.type?.replace("_", " ")}
                         </Badge>
-                        <h2 className="text-3xl font-black text-slate-800 tracking-tight leading-none">{attempt.test.title}</h2>
+                        <h2 className="text-3xl font-black text-slate-800 tracking-tight leading-none">{attempt.test?.title}</h2>
                         <p className="text-slate-400 font-bold text-xs uppercase tracking-widest mt-2 flex items-center gap-2">
                            Attempted {new Date(attempt.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}
                         </p>
@@ -229,8 +229,8 @@ export default async function ResultsPage() {
                         </div>
                       </div>
                     )) : (
-                      <div className="text-center py-10 text-slate-400 text-sm italic text-center">
-                         No topic data available for detailed mapping.
+                      <div className="text-center py-10 text-slate-400 text-sm italic">
+                         Topic analytics are being compiled.
                       </div>
                     )}
                   </div>
@@ -239,10 +239,10 @@ export default async function ResultsPage() {
                 <Card className="border-none shadow-xl rounded-[2.5rem] p-8 bg-emerald-600 text-white">
                   <div className="flex items-center gap-3 mb-8">
                     <Zap className="text-emerald-200 h-6 w-6" />
-                    <h3 className="text-xl font-black uppercase tracking-tighter">Actionable Next Steps</h3>
+                    <h3 className="text-xl font-black uppercase tracking-tighter">Score Improvement Loop</h3>
                   </div>
                   <div className="space-y-6">
-                    {feedback.slice(0, 2).map((item) => (
+                    {feedback.length > 0 ? feedback.slice(0, 2).map((item) => (
                       <div key={item.topic} className="bg-white/10 p-5 rounded-2xl border border-white/10 space-y-4">
                         <p className="font-bold text-emerald-50 text-sm italic">"{item.feedback}"</p>
                         <div className="space-y-2">
@@ -253,19 +253,20 @@ export default async function ResultsPage() {
                              </div>
                            ))}
                         </div>
-                        <Button variant="secondary" size="sm" className="w-full mt-2 font-black text-[10px] uppercase tracking-widest h-10 rounded-xl" asChild>
+                        <Button variant="secondary" size="sm" className="w-full mt-2 font-black text-[10px] uppercase tracking-widest h-10 rounded-xl shadow-lg" asChild>
                           <Link href={`/tests/practice?topic=${encodeURIComponent(item.topic)}`}>
-                            Practice Now <ArrowRight size={14} className="ml-2" />
+                            Start Practice <ArrowRight size={14} className="ml-2" />
                           </Link>
                         </Button>
                       </div>
-                    ))}
-                    {feedback.length === 0 && (
-                       <p className="text-xs text-emerald-100/60 italic text-center">Complete more tests to generate detailed actionable steps.</p>
+                    )) : (
+                       <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
+                          <p className="text-xs text-emerald-100 italic leading-relaxed">The engine recommends attempting a dedicated Mock Test to generate actionable improvement data for your profile.</p>
+                       </div>
                     )}
                     <Button variant="outline" className="w-full h-12 rounded-xl bg-emerald-700/30 border-emerald-400/30 font-black uppercase tracking-widest text-[10px] hover:bg-emerald-700/50 text-white" asChild>
                        <Link href={`/tests/paper/${attempt.testId}/start`}>
-                         <RotateCcw size={14} className="mr-2" /> Retry Full Test
+                         <RotateCcw size={14} className="mr-2" /> Full Retry
                        </Link>
                     </Button>
                   </div>
@@ -280,8 +281,8 @@ export default async function ResultsPage() {
             <div className="w-20 h-20 bg-white rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-sm">
                <Trophy className="h-10 w-10 text-slate-300" />
             </div>
-            <h3 className="text-2xl font-black text-slate-800 uppercase tracking-tighter mb-2">No preparation data found</h3>
-            <p className="text-slate-400 font-bold text-lg">Start your first mock test to unlock preparation analytics.</p>
+            <h3 className="text-2xl font-black text-slate-800 uppercase tracking-tighter mb-2">Vault Entry Empty</h3>
+            <p className="text-slate-400 font-bold text-lg">Initialize your profile with a mock test.</p>
           </div>
         )}
       </div>

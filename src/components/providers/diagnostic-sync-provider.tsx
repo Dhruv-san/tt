@@ -1,39 +1,45 @@
 "use client";
 
-import { useEffect } from 'react';
-import { useSession } from 'next-auth/react';
+import { useSession } from "next-auth/react";
+import { useEffect, ReactNode } from "react";
 
-export function DiagnosticSyncProvider({ children }: { children: React.ReactNode }) {
+export function DiagnosticSyncProvider({ children }: { children: ReactNode }) {
   const { data: session, status } = useSession();
 
   useEffect(() => {
-    const syncDiagnostic = async () => {
-      if (status === 'authenticated' && typeof window !== 'undefined') {
-        const resultsRaw = localStorage.getItem('diagnostic_results');
-        if (resultsRaw) {
-          try {
-            const results = JSON.parse(resultsRaw);
-            // We'll use a new endpoint or the update-profile endpoint if exists
-            // For now, let's create a small sync endpoint
-            const res = await fetch('/api/user/sync-diagnostic', {
+    async function syncDiagnostic() {
+      if (status === "authenticated" && session?.user) {
+        try {
+          const resultsRaw = localStorage.getItem('diagnostic_results');
+          if (resultsRaw) {
+            let results;
+            try {
+              results = JSON.parse(resultsRaw);
+            } catch (e) {
+              console.error("Failed to parse diagnostic results from localStorage");
+              localStorage.removeItem('diagnostic_results');
+              return;
+            }
+
+            const response = await fetch('/api/user/sync-diagnostic', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(results),
+              body: JSON.stringify({ diagnosticResults: results })
             });
 
-            if (res.ok) {
+            if (response.ok) {
               localStorage.removeItem('diagnostic_results');
-              console.log('Diagnostic results synced to profile.');
+              console.log("Diagnostic results synced successfully");
             }
-          } catch (e) {
-            console.error('Failed to sync diagnostic results:', e);
           }
+        } catch (error) {
+          console.error("Error during diagnostic sync:", error);
         }
       }
-    };
+    }
 
     syncDiagnostic();
-  }, [status]);
+  }, [session, status]);
 
   return <>{children}</>;
 }
