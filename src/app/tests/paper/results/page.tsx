@@ -109,7 +109,8 @@ export default async function ResultsPage() {
               }));
 
           const { topicStats: rawTopicStats, typeStats } = analyzePerformance(engineAttempts);
-          const topicStats = rawTopicStats.filter(ts => ts.topic && ts.topic !== "General");
+          // Allow General to show up if it's the only data we have to prevent "Take more tests" empty state
+          const topicStats = rawTopicStats.filter(ts => ts.topic);
           const feedback = generateFeedback(topicStats, typeStats);
 
           return (
@@ -228,7 +229,7 @@ export default async function ResultsPage() {
                         </div>
                       </div>
                     )) : (
-                      <div className="text-center py-10 text-slate-400 text-sm italic">
+                      <div className="text-center py-10 text-slate-400 text-sm italic text-center">
                          No topic data available for detailed mapping.
                       </div>
                     )}
@@ -241,7 +242,7 @@ export default async function ResultsPage() {
                     <h3 className="text-xl font-black uppercase tracking-tighter">Actionable Next Steps</h3>
                   </div>
                   <div className="space-y-6">
-                    {feedback.filter(f => topicStats.find(ts => ts.topic === f.topic)?.status !== "Strong").slice(0, 2).map((item) => (
+                    {feedback.slice(0, 2).map((item) => (
                       <div key={item.topic} className="bg-white/10 p-5 rounded-2xl border border-white/10 space-y-4">
                         <p className="font-bold text-emerald-50 text-sm italic">"{item.feedback}"</p>
                         <div className="space-y-2">

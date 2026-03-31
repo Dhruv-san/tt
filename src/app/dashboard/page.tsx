@@ -93,22 +93,28 @@ export default async function DashboardPage() {
     }))
     .sort((a, b) => b.accuracy - a.accuracy);
 
+  // Determine Practice Topic for Mastery Challenge
+  const latestWeakness = user.weaknesses && user.weaknesses[0]?.topic;
+  const bottomSubject = subjectPerformances.length > 0
+    ? subjectPerformances[subjectPerformances.length - 1].subject
+    : "General";
+  const recommendedTopic = latestWeakness || bottomSubject;
+
   return (
     <div className="min-h-screen bg-slate-50/50 py-12 px-4 md:px-8">
       <div className="container mx-auto max-w-7xl">
         {/* Profile & Target Header */}
         <div className="flex flex-col lg:flex-row gap-6 mb-12">
-          <div className="flex-1 bg-white p-8 md:p-12 rounded-[3.5rem] border border-slate-100 shadow-2xl flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-50 rounded-full -mr-32 -mt-32 -z-10" />
-            <div className="w-24 h-24 md:w-32 md:h-32 rounded-[2.5rem] bg-emerald-600 flex items-center justify-center text-white shadow-2xl shadow-emerald-200">
-              <User size={64} />
+          <div className="flex-1 bg-white p-10 rounded-[3.5rem] shadow-xl border border-slate-100 flex flex-col md:flex-row items-center gap-8 group">
+            <div className="w-24 h-24 rounded-[2.5rem] bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform duration-500">
+               <User size={48} />
             </div>
-            <div className="text-center md:text-left flex-1">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-700 font-black text-[10px] uppercase tracking-widest mb-4">
-                Aspirant Tier {user.level}
+            <div className="flex-1 text-center md:text-left">
+              <div className="flex items-center justify-center md:justify-start gap-3 mb-2">
+                <h1 className="text-4xl font-black text-slate-900 tracking-tight leading-none uppercase">{user.name}</h1>
+                <Badge className="bg-emerald-600 text-white font-black text-[10px] px-2 py-0.5 rounded-full uppercase tracking-widest border-none">Pro</Badge>
               </div>
-              <h1 className="text-5xl md:text-6xl font-black tracking-tighter text-slate-900 leading-none mb-4 uppercase">{user.name}</h1>
-              <div className="flex flex-wrap gap-4 justify-center md:justify-start">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-4 justify-center md:justify-start">
                 <div className="flex items-center gap-2 text-slate-400 font-black text-xs uppercase tracking-widest">
                   <Target size={14} className="text-emerald-500" />
                   Target: {user.targetExam === 'OTHER' ? user.customExamName : user.targetExam?.replace('_', ' ') || 'None Set'}
@@ -215,18 +221,20 @@ export default async function DashboardPage() {
                <CardContent className="p-8 space-y-4">
                   {user.weaknesses && user.weaknesses.length > 0 ? (
                     user.weaknesses.map((w: any) => (
-                      <div key={w.id} className="p-5 rounded-3xl bg-rose-50 border border-rose-100 group hover:bg-rose-100 transition-all cursor-pointer">
-                        <div className="flex justify-between items-start mb-2">
-                          <p className="font-black text-sm text-rose-900 uppercase tracking-tight">{w.topic}</p>
-                          <ChevronRight size={14} className="text-rose-300 group-hover:translate-x-1 transition-transform" />
+                      <Link href={`/tests/practice?topic=${encodeURIComponent(w.topic)}`} key={w.id} className="block group">
+                        <div className="p-5 rounded-3xl bg-rose-50 border border-rose-100 group-hover:bg-rose-100 transition-all cursor-pointer">
+                          <div className="flex justify-between items-start mb-2">
+                            <p className="font-black text-sm text-rose-900 uppercase tracking-tight">{w.topic}</p>
+                            <ChevronRight size={14} className="text-rose-300 group-hover:translate-x-1 transition-transform" />
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Badge className="bg-rose-600 text-white font-black text-[8px] uppercase tracking-widest px-2 py-0.5 rounded-full border-none">
+                              {w.priority}
+                            </Badge>
+                            <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Fix Detected</span>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Badge className="bg-rose-600 text-white font-black text-[8px] uppercase tracking-widest px-2 py-0.5 rounded-full border-none">
-                            {w.priority}
-                          </Badge>
-                          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Fix Detected</span>
-                        </div>
-                      </div>
+                      </Link>
                     ))
                   ) : (
                     <div className="py-12 text-center">
@@ -244,35 +252,17 @@ export default async function DashboardPage() {
                  <BookOpen size={32} />
                </div>
                <h3 className="text-2xl font-black uppercase tracking-tight mb-4">Mastery Challenge</h3>
-               <p className="text-emerald-50 font-bold text-xs uppercase tracking-widest leading-relaxed mb-10 opacity-80">The engine has curated 15 questions based on your detected gaps.</p>
+               <p className="text-emerald-50 font-bold text-[10px] uppercase tracking-[0.2em] leading-relaxed mb-10 opacity-80">
+                 Topic: {recommendedTopic}<br/>
+                 15 CURATED QUESTIONS BASED ON DETECTED GAPS.
+               </p>
                <Button variant="secondary" className="w-full h-16 rounded-2xl bg-white text-emerald-600 font-black text-lg uppercase tracking-widest shadow-xl shadow-black/10 hover:bg-emerald-50" asChild>
-                 <Link href="/tests">FIX NOW <ArrowRight size={20} className="ml-2" /></Link>
+                 <Link href={`/tests/practice?topic=${encodeURIComponent(recommendedTopic)}`}>FIX NOW <ArrowRight size={20} className="ml-2" /></Link>
                </Button>
             </Card>
           </div>
         </div>
       </div>
     </div>
-  );
-}
-
-// Add simple SVG icon replacements
-function CheckCircle2(props: any) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
-      <path d="m9 12 2 2 4-4" />
-    </svg>
   );
 }

@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { TestType } from "@prisma/client";
+import { TestType, QuestionType } from "@prisma/client";
 
 export async function createTest(formData: FormData) {
   try {
@@ -20,10 +20,10 @@ export async function createTest(formData: FormData) {
 
     const test = await db.test.create({
       data: {
-        title: title || "Untitled Test",
+        title,
         description,
         category: category || "OTHERS",
-        type: type || "MOCK_TEST",
+        type,
         duration,
         totalMarks,
         hasNegativeMarking,
@@ -35,11 +35,10 @@ export async function createTest(formData: FormData) {
     });
 
     revalidatePath("/admin");
-    revalidatePath("/tests");
-    revalidatePath("/pyqs");
     revalidatePath(`/tests/${category}`);
     if (subject) revalidatePath(`/subjects/${subject}`);
-    return JSON.parse(JSON.stringify(test));
+
+    return { success: true, id: test.id };
   } catch (error) {
     console.error("Error creating test:", error);
     throw new Error("Failed to create test");
@@ -50,15 +49,15 @@ export async function deleteTest(id: string) {
   try {
     const test = await db.test.findUnique({ where: { id } });
     await db.test.delete({
-      where: { id }
+      where: { id },
     });
+
     revalidatePath("/admin");
-    revalidatePath("/tests");
-    revalidatePath("/pyqs");
     if (test) {
       revalidatePath(`/tests/${test.category}`);
       if (test.subject) revalidatePath(`/subjects/${test.subject}`);
     }
+    return { success: true };
   } catch (error) {
     console.error("Error deleting test:", error);
     throw new Error("Failed to delete test");
@@ -68,30 +67,36 @@ export async function deleteTest(id: string) {
 export async function addQuestion(testId: string, formData: FormData) {
   try {
     const text = formData.get("text") as string;
-    const subject = formData.get("subject") as string;
-    const options = formData.getAll("options") as string[];
-    const correctOption = parseInt(formData.get("correctOption") as string) || 0;
     const explanation = formData.get("explanation") as string;
+    const correctOption = parseInt(formData.get("correctOption") as string);
     const marks = parseInt(formData.get("marks") as string) || 1;
-    const tagSerialNumber = formData.get("tagSerialNumber") as string;
     const imageUrl = formData.get("imageUrl") as string;
     const diagramSvg = formData.get("diagramSvg") as string;
+    const tagSerialNumber = formData.get("tagSerialNumber") as string;
+    const subject = formData.get("subject") as string;
     const topic = formData.get("topic") as string;
-    const type = formData.get("type") as any;
+    const type = formData.get("type") as QuestionType;
+
+    const options: string[] = [];
+    formData.forEach((value, key) => {
+      if (key.startsWith("options[")) {
+        options.push(value as string);
+      }
+    });
 
     const question = await db.question.create({
       data: {
         testId,
-        text: text || "Question text missing",
-        subject: subject || "General",
-        options: options.length > 0 ? options : ["Option 1", "Option 2", "Option 3", "Option 4"],
+        text,
+        options,
         correctOption,
-        explanation,
+        explanation: explanation || null,
         marks,
-        tagSerialNumber,
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
-        topic: topic || "General",
+        tagSerialNumber: tagSerialNumber || null,
+        subject: subject || "General",
+        topic: topic || null,
         type: type || "CONCEPTUAL",
       },
     });
@@ -104,63 +109,69 @@ export async function addQuestion(testId: string, formData: FormData) {
       revalidatePath(`/tests/${test.category}`);
       if (test.subject) revalidatePath(`/subjects/${test.subject}`);
     }
-    return JSON.parse(JSON.stringify(question));
+    return { success: true, id: question.id };
   } catch (error) {
     console.error("Error adding question:", error);
     throw new Error("Failed to add question");
   }
 }
 
-export async function updateQuestion(questionId: string, testId: string, formData: FormData) {
+export async function updateQuestion(questionId: string, formData: FormData) {
   try {
     const text = formData.get("text") as string;
-    const subject = formData.get("subject") as string;
-    const options = formData.getAll("options") as string[];
-    const correctOption = parseInt(formData.get("correctOption") as string) || 0;
     const explanation = formData.get("explanation") as string;
+    const correctOption = parseInt(formData.get("correctOption") as string);
     const marks = parseInt(formData.get("marks") as string) || 1;
-    const tagSerialNumber = formData.get("tagSerialNumber") as string;
     const imageUrl = formData.get("imageUrl") as string;
     const diagramSvg = formData.get("diagramSvg") as string;
+    const tagSerialNumber = formData.get("tagSerialNumber") as string;
+    const subject = formData.get("subject") as string;
     const topic = formData.get("topic") as string;
-    const type = formData.get("type") as any;
+    const type = formData.get("type") as QuestionType;
+
+    const options: string[] = [];
+    formData.forEach((value, key) => {
+      if (key.startsWith("options[")) {
+        options.push(value as string);
+      }
+    });
 
     const question = await db.question.update({
       where: { id: questionId },
       data: {
         text,
-        subject: subject || "General",
         options,
         correctOption,
-        explanation,
+        explanation: explanation || null,
         marks,
-        tagSerialNumber,
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
-        topic: topic || "General",
+        tagSerialNumber: tagSerialNumber || null,
+        subject: subject || "General",
+        topic: topic || null,
         type: type || "CONCEPTUAL",
       },
     });
 
-    const test = await db.test.findUnique({ where: { id: testId } });
+    const test = await db.test.findUnique({ where: { id: question.testId } });
 
-    revalidatePath(`/admin/tests/${testId}`);
-    revalidatePath(`/tests/paper/${testId}`);
+    revalidatePath(`/admin/tests/${question.testId}`);
+    revalidatePath(`/tests/paper/${question.testId}`);
     if (test) {
       revalidatePath(`/tests/${test.category}`);
       if (test.subject) revalidatePath(`/subjects/${test.subject}`);
     }
-    return JSON.parse(JSON.stringify(question));
+    return { success: true };
   } catch (error) {
     console.error("Error updating question:", error);
     throw new Error("Failed to update question");
   }
 }
 
-export async function deleteQuestion(questionId: string, testId: string) {
+export async function deleteQuestion(id: string, testId: string) {
   try {
     await db.question.delete({
-      where: { id: questionId }
+      where: { id },
     });
 
     const test = await db.test.findUnique({ where: { id: testId } });
@@ -171,6 +182,7 @@ export async function deleteQuestion(questionId: string, testId: string) {
       revalidatePath(`/tests/${test.category}`);
       if (test.subject) revalidatePath(`/subjects/${test.subject}`);
     }
+    return { success: true };
   } catch (error) {
     console.error("Error deleting question:", error);
     throw new Error("Failed to delete question");
@@ -179,16 +191,20 @@ export async function deleteQuestion(questionId: string, testId: string) {
 
 export async function bulkAddQuestions(testId: string, questions: any[]) {
   try {
+    const questionsData = questions.map((q) => ({
+      testId,
+      text: q.text,
+      options: q.options,
+      correctOption: q.correctOption,
+      marks: q.marks || 1,
+      explanation: q.explanation || null,
+      tagSerialNumber: q.tagSerialNumber || null,
+      subject: q.subject || "General",
+      topic: q.topic || null,
+    }));
+
     await db.question.createMany({
-      data: questions.map(q => ({
-        testId,
-        text: q.text,
-        subject: q.subject || "General",
-        options: q.options,
-        correctOption: parseInt(q.correctOption) || 0,
-        marks: parseInt(q.marks) || 1,
-        tagSerialNumber: q.tagSerialNumber || null,
-      })),
+      data: questionsData,
     });
 
     const test = await db.test.findUnique({ where: { id: testId } });
@@ -199,6 +215,7 @@ export async function bulkAddQuestions(testId: string, questions: any[]) {
       revalidatePath(`/tests/${test.category}`);
       if (test.subject) revalidatePath(`/subjects/${test.subject}`);
     }
+    return { success: true };
   } catch (error) {
     console.error("Error in bulk add questions:", error);
     throw new Error("Failed to bulk add questions");
@@ -213,17 +230,12 @@ export async function submitAttempt(
   questionTimes: Record<string, number> = {}
 ) {
   try {
-    console.log("[SUBMIT_ATTEMPT_START]:", { testId, userId, answersCount: Object.keys(answers).length });
-
     const test = await db.test.findUnique({
       where: { id: testId },
       include: { questions: true },
     });
 
-    if (!test) {
-      console.error("[SUBMIT_ATTEMPT_ERROR]: Test not found", { testId });
-      throw new Error("Test not found");
-    }
+    if (!test) throw new Error("Test not found");
 
     let score = 0;
     let correctCount = 0;
@@ -245,22 +257,14 @@ export async function submitAttempt(
     });
 
     if (!userId) {
-       console.log("[SUBMIT_ATTEMPT_GUEST_SUCCESS]");
        return {
          score,
          correctCount,
          incorrectCount,
          timeTaken: durationUsed,
          answers,
-         questionTimes,
          isGuest: true
        };
-    }
-
-    const user = await db.user.findUnique({ where: { id: userId } });
-    if (!user) {
-      console.error("[SUBMIT_ATTEMPT_ERROR]: User not found", { userId });
-      throw new Error("User session invalid. Please log in again.");
     }
 
     const result = await db.$transaction(async (tx) => {
@@ -306,18 +310,15 @@ export async function submitAttempt(
       });
 
       return attempt;
-    }, {
-      timeout: 10000 // 10 seconds timeout for larger tests
     });
 
     revalidatePath("/leaderboard");
     revalidatePath("/dashboard");
 
-    console.log("[SUBMIT_ATTEMPT_SUCCESS]:", result.id);
     return JSON.parse(JSON.stringify(result));
-  } catch (error: any) {
-    console.error("[SUBMIT_ATTEMPT_ERROR]:", error);
-    throw new Error(error.message || "Failed to submit attempt. Please try again.");
+  } catch (error) {
+    console.error("Error submitting attempt:", error);
+    throw new Error("Failed to submit attempt");
   }
 }
 
@@ -354,38 +355,35 @@ export async function updateTest(testId: string, formData: FormData) {
 
     revalidatePath("/admin");
     revalidatePath(`/admin/tests/${testId}`);
-    revalidatePath("/tests");
-    revalidatePath("/pyqs");
     revalidatePath(`/tests/${category}`);
     if (subject) revalidatePath(`/subjects/${subject}`);
-    return JSON.parse(JSON.stringify(test));
+
+    return { success: true };
   } catch (error) {
     console.error("Error updating test:", error);
-    throw new Error("Failed to update test details");
+    throw new Error("Failed to update test");
   }
 }
 
-export async function toggleAdminReview(questionId: string, testId: string) {
+export async function toggleAdminReview(questionId: string, isReviewed: boolean) {
   try {
     const question = await db.question.findUnique({
       where: { id: questionId },
-      select: { isAdminReviewed: true }
+      select: { testId: true }
     });
-
-    if (!question) throw new Error("Question not found");
 
     await db.question.update({
       where: { id: questionId },
-      data: {
-        isAdminReviewed: !question.isAdminReviewed
-      }
+      data: { isAdminReviewed: isReviewed },
     });
 
-    revalidatePath(`/admin/tests/${testId}`);
+    if (question?.testId) {
+      revalidatePath(`/admin/tests/${question.testId}`);
+    }
     return { success: true };
   } catch (error) {
-    console.error("Error toggling admin review:", error);
-    throw new Error("Failed to toggle review status");
+    console.error("Error toggling review:", error);
+    throw new Error("Failed to update review status");
   }
 }
 
@@ -412,7 +410,6 @@ export async function getTopicPractice(topic: string, count: number = 15) {
 
     if (questions.length === 0) return [];
 
-    // Simple shuffle
     const shuffled = questions.sort(() => 0.5 - Math.random());
     return JSON.parse(JSON.stringify(shuffled.slice(0, Math.min(count, questions.length))));
   } catch (error) {
