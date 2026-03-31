@@ -1,12 +1,21 @@
 import { PrismaClient } from "@prisma/client";
 
 const createPrismaClient = () => {
+  const url = process.env.DATABASE_URL;
+
+  if (!url) {
+    console.warn("[DB] WARNING: DATABASE_URL is not set. Using default from schema or environment.");
+    return new PrismaClient({
+      log: ["error"],
+    });
+  }
+
   console.log("[DB] Initializing PrismaClient with standard connection pooling...");
   return new PrismaClient({
-    log: ["error"],
+    log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
     datasources: {
       db: {
-        url: process.env.DATABASE_URL
+        url: url
       }
     }
   });
