@@ -38,8 +38,27 @@ export default async function ResultsPage() {
       orderBy: { createdAt: "desc" },
       take: 2,
     });
-    // Serialize
-    attempts = JSON.parse(JSON.stringify(rawAttempts));
+
+    const enrichedAttempts = await Promise.all(rawAttempts.map(async (att) => {
+       const qAttempts = await db.questionAttempt.findMany({
+         where: {
+           userId: (session.user as any).id,
+           testId: att.testId,
+           createdAt: {
+             gte: new Date(att.createdAt.getTime() - 1000 * 60 * 5),
+             lte: att.endedAt || new Date(att.createdAt.getTime() + 1000 * 60 * 180)
+           }
+         },
+         include: {
+           question: {
+             select: { topic: true, type: true }
+           }
+         }
+       });
+       return { ...att, qAttempts };
+    }));
+
+    attempts = JSON.parse(JSON.stringify(enrichedAttempts));
   } catch (error) {
     console.error("Failed to fetch results:", error);
     attempts = [];
@@ -64,7 +83,7 @@ export default async function ResultsPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-12">
-        {attempts.map((attempt, index) => {
+        {attempts.map((attempt: any, index: number) => {
           const analysis = analyzeMistakes(
             attempt.correctCount,
             attempt.incorrectCount,
@@ -73,16 +92,21 @@ export default async function ResultsPage() {
             attempt.test.duration * 60
           );
 
-          // Get per-question data for our engine
-          const questionTimes = attempt.questionTimes || {};
-          const answers = attempt.answers || {};
-          const engineAttempts = attempt.test.questions.map((q: any) => ({
-            questionId: q.id,
-            isCorrect: answers[q.id] === q.correctOption,
-            timeTaken: questionTimes[q.id] || 0,
-            topic: q.topic || q.tagSerialNumber || attempt.test.subject || "",
-            type: q.type || "CONCEPTUAL"
-          }));
+          const engineAttempts = attempt.qAttempts && attempt.qAttempts.length > 0
+            ? attempt.qAttempts.map((qa: any) => ({
+                questionId: qa.questionId,
+                isCorrect: qa.isCorrect,
+                timeTaken: qa.timeTaken,
+                topic: qa.question?.topic || "General",
+                type: qa.question?.type || "CONCEPTUAL"
+              }))
+            : attempt.test.questions.map((q: any) => ({
+                questionId: q.id,
+                isCorrect: (attempt.answers as any)[q.id] === q.correctOption,
+                timeTaken: 0,
+                topic: q.topic || "General",
+                type: q.type || "CONCEPTUAL"
+              }));
 
           const { topicStats: rawTopicStats, typeStats } = analyzePerformance(engineAttempts);
           const topicStats = rawTopicStats.filter(ts => ts.topic && ts.topic !== "General");
@@ -97,13 +121,12 @@ export default async function ResultsPage() {
               )}
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Main Stats */}
                 <Card className="lg:col-span-2 border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white group">
                   <div className="p-8 md:p-12">
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
                       <div>
                         <Badge variant="outline" className="mb-4 font-black text-emerald-600 border-emerald-100 bg-emerald-50 px-4 py-1.5 uppercase tracking-widest text-[10px] rounded-full">
-                          {attempt.test.category} • {attempt.test.type.replace("_", " ")}
+                          {attempt.test.category} • {attempt.test.type?.replace("_", " ")}
                         </Badge>
                         <h2 className="text-3xl font-black text-slate-800 tracking-tight leading-none">{attempt.test.title}</h2>
                         <p className="text-slate-400 font-bold text-xs uppercase tracking-widest mt-2 flex items-center gap-2">
@@ -144,7 +167,6 @@ export default async function ResultsPage() {
                   </div>
                 </Card>
 
-                {/* Engine Feedback Card */}
                 <Card className="border-none shadow-2xl rounded-[3rem] overflow-hidden bg-slate-900 text-white flex flex-col relative group">
                   <div className="p-10 flex-1 relative z-10 flex flex-col">
                     <div className="flex items-center gap-3 mb-8">
@@ -171,7 +193,6 @@ export default async function ResultsPage() {
                 </Card>
               </div>
 
-              {/* Topic-Wise Score Improvement Analysis */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <Card className="border-none shadow-xl rounded-[2.5rem] p-8 bg-white">
                   <div className="flex items-center gap-3 mb-8">
@@ -179,7 +200,7 @@ export default async function ResultsPage() {
                     <h3 className="text-xl font-black text-slate-800 uppercase tracking-tighter">Topic Weakness Mapping</h3>
                   </div>
                   <div className="space-y-6">
-                    {topicStats.map((stat) => (
+                    {topicStats.length > 0 ? topicStats.map((stat) => (
                       <div key={stat.topic} className="space-y-2">
                         <div className="flex justify-between items-end">
                           <span className="font-bold text-slate-700 text-sm">{stat.topic}</span>
@@ -206,7 +227,11 @@ export default async function ResultsPage() {
                           <span>Avg. Time: {Math.round(stat.avgTime)}s</span>
                         </div>
                       </div>
-                    ))}
+                    )) : (
+                      <div className="text-center py-10 text-slate-400 text-sm italic">
+                         No topic data available for detailed mapping.
+                      </div>
+                    )}
                   </div>
                 </Card>
 
@@ -234,13 +259,14 @@ export default async function ResultsPage() {
                         </Button>
                       </div>
                     ))}
-                    {feedback.length > 0 && (
-                      <Button variant="outline" className="w-full h-12 rounded-xl bg-emerald-700/30 border-emerald-400/30 font-black uppercase tracking-widest text-[10px] hover:bg-emerald-700/50 text-white" asChild>
-                         <Link href={`/tests/paper/${attempt.testId}/start`}>
-                           <RotateCcw size={14} className="mr-2" /> Retry Full Test
-                         </Link>
-                      </Button>
+                    {feedback.length === 0 && (
+                       <p className="text-xs text-emerald-100/60 italic text-center">Complete more tests to generate detailed actionable steps.</p>
                     )}
+                    <Button variant="outline" className="w-full h-12 rounded-xl bg-emerald-700/30 border-emerald-400/30 font-black uppercase tracking-widest text-[10px] hover:bg-emerald-700/50 text-white" asChild>
+                       <Link href={`/tests/paper/${attempt.testId}/start`}>
+                         <RotateCcw size={14} className="mr-2" /> Retry Full Test
+                       </Link>
+                    </Button>
                   </div>
                 </Card>
               </div>

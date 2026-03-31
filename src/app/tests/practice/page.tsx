@@ -11,7 +11,13 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
     redirect("/subjects");
   }
 
-  const decodedTopic = decodeURIComponent(topic);
+  let decodedTopic = "";
+  try {
+    decodedTopic = decodeURIComponent(topic);
+  } catch (e) {
+    console.error("Malformed URI in practice topic:", topic);
+    decodedTopic = topic.replace(/%/g, ""); // Brutal fallback if malformed
+  }
 
   let questions: any[] = [];
   try {
