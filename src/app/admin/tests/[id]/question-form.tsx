@@ -54,7 +54,7 @@ export const QuestionForm = ({
     if (!formData.get("topic")) formData.set("topic", initialData?.topic || "General");
     if (!formData.get("type")) formData.set("type", initialData?.type || "CONCEPTUAL");
 
-        // Ensure all state-managed values are in FormData
+    // Ensure all state-managed values are in FormData
     if (imageUrl) formData.set("imageUrl", imageUrl);
     if (diagramSvg) formData.set("diagramSvg", diagramSvg);
     formData.set("subject", subject);
@@ -66,11 +66,10 @@ export const QuestionForm = ({
       options.forEach(opt => formData.append("options", opt as string));
     }
 
-
-
     try {
       if (initialData) {
-        await updateQuestion(initialData.id, testId, formData);
+        // Fix: updateQuestion only takes 2 arguments in src/lib/actions/test-actions.ts
+        await updateQuestion(initialData.id, formData);
         toast.success("Question updated!");
       } else {
         await addQuestion(testId, formData);
@@ -82,7 +81,7 @@ export const QuestionForm = ({
         setDiagramSvg("");
       }
     } catch (error) {
-      toast.error("Something went wrong");
+      toast.error("Operation failed. Please check inputs.");
     } finally {
       setLoading(false);
     }
@@ -92,37 +91,42 @@ export const QuestionForm = ({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {initialData ? (
-          <Button variant="ghost" size="sm" className="rounded-lg font-bold text-slate-400 hover:text-primary">
-            <Pencil className="h-4 w-4 mr-2" /> Edit
+          <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl hover:bg-emerald-50 hover:text-emerald-600 transition-all">
+            <Pencil className="h-4 w-4" />
           </Button>
         ) : (
-          <Button className="rounded-xl font-bold shadow-lg shadow-primary/20">
-            <Plus className="mr-2 h-4 w-4" /> Add Question
+          <Button className="h-11 rounded-xl bg-primary hover:bg-primary/90 text-white font-black text-[10px] uppercase tracking-widest shadow-lg shadow-primary/20">
+            <Plus className="h-4 w-4 mr-2" /> Add Question
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-[100vw] sm:max-w-5xl rounded-none sm:rounded-[2.5rem] overflow-y-auto max-h-[90vh] bg-white p-0">
-        <DialogHeader className="p-4 sm:p-10 pb-4">
-          <DialogTitle className="text-3xl font-black tracking-tight text-slate-800">{initialData ? "Edit Question" : "Add New Question"}</DialogTitle>
-          <DialogDescription className="text-slate-500 font-medium">Configure diagrams and question text below.</DialogDescription>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto rounded-[3rem] p-0 border-none shadow-2xl">
+        <DialogHeader className="p-10 pb-0">
+          <div className="flex items-center gap-4 mb-2">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 shadow-inner">
+               <Plus size={24} />
+            </div>
+            <div>
+              <DialogTitle className="text-3xl font-black tracking-tight text-slate-800 uppercase leading-none">
+                {initialData ? "Edit Challenge" : "New Challenge"}
+              </DialogTitle>
+              <DialogDescription className="text-slate-400 font-bold mt-1 uppercase text-[9px] tracking-widest">
+                Configure question metadata and analytical classification
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="p-4 sm:p-10 pt-0 space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div className="md:col-span-2 space-y-2">
+        <form onSubmit={handleSubmit} className="space-y-8 p-10 pt-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-2">
               <Label htmlFor="text" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Question Content</Label>
-              <Textarea id="text" name="text" defaultValue={initialData?.text} placeholder="Enter the question text..." className="rounded-2xl min-h-[120px] border-slate-200 p-6 text-lg font-medium" required />
+              <Textarea id="text" name="text" defaultValue={initialData?.text} placeholder="Type the question here..." className="min-h-[140px] rounded-2xl border-slate-200 p-6 text-lg font-medium leading-relaxed" required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="tagSerialNumber" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Tag Serial Number</Label>
-              <div className="relative">
-                <Input
-                  id="tagSerialNumber"
-                  name="tagSerialNumber"
-                  defaultValue={initialData?.tagSerialNumber}
-                  placeholder="e.g., T-101"
-                  className="rounded-2xl h-full border-slate-200 p-6 font-bold pl-12"
-                />
+              <Label htmlFor="tagSerialNumber" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Subtopic / Serial Tag</Label>
+              <div className="relative group">
+                <Input id="tagSerialNumber" name="tagSerialNumber" defaultValue={initialData?.tagSerialNumber} placeholder="e.g. LOG-001" className="rounded-2xl h-14 border-slate-200 pl-12 font-bold" />
                 <Tag className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
               </div>
               <p className="text-[9px] text-slate-400 font-medium mt-1 ml-1">Unique identifier for this question's tag.</p>
