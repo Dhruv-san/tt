@@ -6,8 +6,6 @@ export default function RestoreDataPage() {
   const [status, setStatus] = useState("Idle");
   const [logs, setLogs] = useState<string[]>([]);
 
-  const log = (msg: string) => setLogs(prev => [...prev, msg]);
-
   const runRestoration = async () => {
     setStatus("Running...");
     setLogs([]);
@@ -17,7 +15,7 @@ export default function RestoreDataPage() {
       if (data.logs) setLogs(data.logs);
       setStatus(data.success ? "Success" : "Failed: " + (data.error || "Unknown"));
     } catch (e: any) {
-      log("Error: " + e.message);
+      setLogs([e.message]);
       setStatus("Error");
     }
   };

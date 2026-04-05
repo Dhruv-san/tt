@@ -6,6 +6,14 @@ export async function POST() {
   const logs: string[] = [];
 
   try {
+    // 1. Update Test Subject
+    await db.test.update({
+      where: { id: testId },
+      data: { subject: "Customer Relationship Management" }
+    });
+    logs.push("Updated test subject to 'Customer Relationship Management'");
+
+    // 2. Restore Question Options
     const questions = await db.question.findMany({
       where: { testId }
     });
@@ -19,25 +27,23 @@ export async function POST() {
       const text = q.text || "";
 
       if (text.includes("Digital Economy")) {
-        options = ["Re-intermediation", "Channel integration", "Disintermediation", "Outsourcing"];
+        options = ["Re-intermediation", "Channel integration", "Disintermediation", "Supply chain outsourcing"];
         correctOption = 2;
       } else if (text.includes("Customer Equity")) {
         options = ["Value Equity", "Brand Equity", "Relationship Equity", "Retention Equity"];
         correctOption = 0;
       } else if (text.includes("Postponement Strategy")) {
-        options = ["Stable demand/Low variety", "Mass production", "High variety/Uncertain demand", "Local markets"];
+        options = ["Stable demand and low variety", "Mass production with certain demand", "High product variety and uncertain demand", "Perishable goods with local markets"];
         correctOption = 2;
       } else if (text.includes("Stochastic Model")) {
         options = ["Linear Model", "Deterministic Model", "Stochastic Model", "Static Model"];
         correctOption = 2;
       } else if (text.includes("John Dunlop")) {
-        options = ["Mgmt/Employees/Customers", "Suppliers/Producers/Consumers", "Managers/Unions/Government", "Investors/Boards/Regulators"];
+        options = ["Management, Employees, and Customers", "Suppliers, Producers, and Consumers", "Managers, Workers (Unions), and Government agencies", "Investors, Boards, Directors, and Regulators"];
         correctOption = 2;
       }
 
       if (options.length > 0) {
-        // Use raw query if db.question.update fails due to DATABASE_URL in build-like environments
-        // But since this is a route, it should have access to process.env.DATABASE_URL
         await db.question.update({
           where: { id: q.id },
           data: { options, correctOption }

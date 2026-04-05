@@ -14,7 +14,8 @@ import {
   Send,
   Clock,
   Menu,
-  X
+  X,
+  AlertTriangle
 } from "lucide-react";
 import { toast } from "sonner";
 import { submitAttempt } from "@/lib/actions/test-actions";
@@ -120,7 +121,8 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
         score: result.score.toString(),
         total: test.totalMarks.toString(),
         correct: result.correctCount.toString(),
-        incorrect: result.incorrectCount.toString(), topic: test.subject || "General"
+        incorrect: result.incorrectCount.toString(),
+        topic: test.subject || "General"
       });
       router.push(`/tests/paper/results?${params.toString()}`);
     } catch (error) {
@@ -128,7 +130,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
       toast.error("Failed to submit test");
       setIsSubmitting(false);
     }
-  }, [test.id, test.duration, test.totalMarks, router, pendingResults]);
+  }, [test.id, test.duration, test.totalMarks, test.subject, router, pendingResults]);
 
   const handleSubmit = useCallback(async () => {
     if (isSubmittingRef.current) return;
@@ -266,47 +268,59 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
               </CardHeader>
 
               <div className="p-8 md:p-12 pt-6">
-                <RadioGroup
-                  key={currentQuestion.id}
-                  value={answers[currentQuestion.id]?.toString()}
-                  onValueChange={(val) => handleAnswer(parseInt(val))}
-                  className="grid grid-cols-1 gap-4"
-                >
-                  {(currentQuestion.options || []).map((option: string, i: number) => (
-                    <div
-                      key={i}
-                      className={`group relative flex items-center p-5 md:p-7 rounded-[1.5rem] md:rounded-[2rem] border-2 transition-all cursor-pointer active:scale-[0.98] ${
-                        answers[currentQuestion.id] === i
-                          ? "border-primary bg-emerald-50/30 ring-1 ring-primary/20"
-                          : "border-slate-100 bg-slate-50/30 hover:border-slate-200 hover:bg-slate-50"
-                      }`}
-                      onClick={() => handleAnswer(i)}
-                    >
-                      <RadioGroupItem
-                        value={i.toString()}
-                        id={`option-${i}`}
-                        className="sr-only"
-                      />
-                      <div
-                        className={`w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl flex items-center justify-center font-black text-sm md:text-base transition-all ${
-                          answers[currentQuestion.id] === i
-                            ? "bg-primary text-white shadow-lg shadow-primary/20 scale-110"
-                            : "bg-white text-slate-400 group-hover:text-slate-600 shadow-sm"
-                        }`}
-                      >
-                        {String.fromCharCode(65 + i)}
-                      </div>
-                      <Label
-                        htmlFor={`option-${i}`}
-                        className={`ml-5 md:ml-6 text-base md:text-xl font-bold cursor-pointer transition-all ${
-                          answers[currentQuestion.id] === i ? "text-slate-800" : "text-slate-600"
-                        }`}
-                      >
-                        {option}
-                      </Label>
+                {(currentQuestion.options || []).length === 0 ? (
+                  <div className="bg-rose-50 border border-rose-100 rounded-3xl p-10 flex flex-col items-center justify-center text-center">
+                    <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-rose-500 shadow-sm mb-6">
+                       <AlertTriangle size={32} />
                     </div>
-                  ))}
-                </RadioGroup>
+                    <h3 className="text-xl font-black text-slate-800 uppercase tracking-tight mb-2">Options Missing</h3>
+                    <p className="text-slate-500 font-bold text-sm leading-relaxed max-w-sm">
+                      This question does not have any options configured in the database. Please contact an administrator.
+                    </p>
+                  </div>
+                ) : (
+                  <RadioGroup
+                    key={currentQuestion.id}
+                    value={answers[currentQuestion.id]?.toString()}
+                    onValueChange={(val) => handleAnswer(parseInt(val))}
+                    className="grid grid-cols-1 gap-4"
+                  >
+                    {(currentQuestion.options || []).map((option: string, i: number) => (
+                      <div
+                        key={i}
+                        className={`group relative flex items-center p-5 md:p-7 rounded-[1.5rem] md:rounded-[2rem] border-2 transition-all cursor-pointer active:scale-[0.98] ${
+                          answers[currentQuestion.id] === i
+                            ? "border-primary bg-emerald-50/30 ring-1 ring-primary/20"
+                            : "border-slate-100 bg-slate-50/30 hover:border-slate-200 hover:bg-slate-50"
+                        }`}
+                        onClick={() => handleAnswer(i)}
+                      >
+                        <RadioGroupItem
+                          value={i.toString()}
+                          id={`option-${i}`}
+                          className="sr-only"
+                        />
+                        <div
+                          className={`w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl flex items-center justify-center font-black text-sm md:text-base transition-all ${
+                            answers[currentQuestion.id] === i
+                              ? "bg-primary text-white shadow-lg shadow-primary/20 scale-110"
+                              : "bg-white text-slate-400 group-hover:text-slate-600 shadow-sm"
+                          }`}
+                        >
+                          {String.fromCharCode(65 + i)}
+                        </div>
+                        <Label
+                          htmlFor={`option-${i}`}
+                          className={`ml-5 md:ml-6 text-base md:text-xl font-bold cursor-pointer transition-all ${
+                            answers[currentQuestion.id] === i ? "text-slate-800" : "text-slate-600"
+                          }`}
+                        >
+                          {option}
+                        </Label>
+                      </div>
+                    ))}
+                  </RadioGroup>
+                )}
               </div>
 
               <CardFooter className="bg-slate-50 p-6 md:p-10 border-t border-slate-100">
