@@ -113,15 +113,22 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
     try {
       const timeTaken = test.duration * 60 - timeLeftRef.current;
       const finalAnswers = pendingResults?.answers || answersRef.current;
-      await submitAttempt(test.id, currentUserId, finalAnswers, timeTaken);
+      const result = await submitAttempt(test.id, currentUserId, finalAnswers, timeTaken);
       toast.success("Test submitted successfully!");
-      router.push("/tests/paper/results");
+
+      const params = new URLSearchParams({
+        score: result.score.toString(),
+        total: test.totalMarks.toString(),
+        correct: result.correctCount.toString(),
+        incorrect: result.incorrectCount.toString(), topic: test.subject || "General"
+      });
+      router.push(`/tests/paper/results?${params.toString()}`);
     } catch (error) {
       console.error(error);
       toast.error("Failed to submit test");
       setIsSubmitting(false);
     }
-  }, [test.id, test.duration, router, pendingResults]);
+  }, [test.id, test.duration, test.totalMarks, router, pendingResults]);
 
   const handleSubmit = useCallback(async () => {
     if (isSubmittingRef.current) return;
