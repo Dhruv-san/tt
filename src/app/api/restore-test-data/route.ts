@@ -13,7 +13,7 @@ export async function POST() {
     });
     logs.push("Updated test subject to 'Customer Relationship Management'");
 
-    // 2. Restore Question Options
+    // 2. Restore Question Options with precise provided data
     const questions = await db.question.findMany({
       where: { testId }
     });
@@ -27,19 +27,19 @@ export async function POST() {
       const text = q.text || "";
 
       if (text.includes("Digital Economy")) {
-        options = ["Re-intermediation", "Channel integration", "Disintermediation", "Supply chain outsourcing"];
+        options = ["Re-intermediation", "Market Cannibalization", "Disintermediation", "Vertical Integration"];
         correctOption = 2;
       } else if (text.includes("Customer Equity")) {
         options = ["Value Equity", "Brand Equity", "Relationship Equity", "Retention Equity"];
         correctOption = 0;
-      } else if (text.includes("Postponement Strategy")) {
-        options = ["Stable demand and low variety", "Mass production with certain demand", "High product variety and uncertain demand", "Perishable goods with local markets"];
+      } else if (text.includes("Postponement Strategy") || text.includes("Postponement")) {
+        options = ["Low demand uncertainty / High variety", "High demand certainty / Low variety", "High demand uncertainty / High variety", "Low demand uncertainty / Low variety"];
         correctOption = 2;
-      } else if (text.includes("Stochastic Model")) {
-        options = ["Linear Model", "Deterministic Model", "Stochastic Model", "Static Model"];
+      } else if (text.includes("Stochastic Model") || text.includes("Stochastic")) {
+        options = ["It assumes variables are fixed", "It excludes all human error", "It uses probability for random variables", "It relies solely on historical averages"];
         correctOption = 2;
-      } else if (text.includes("John Dunlop")) {
-        options = ["Management, Employees, and Customers", "Suppliers, Producers, and Consumers", "Managers, Workers (Unions), and Government agencies", "Investors, Boards, Directors, and Regulators"];
+      } else if (text.includes("John Dunlop") || text.includes("Dunlop Theory")) {
+        options = ["Managers, Customers, and Owners", "Unions, Competitors, and Banks", "Management, Workers/Unions, and Government", "HR, Finance, and Marketing"];
         correctOption = 2;
       }
 

@@ -43,10 +43,10 @@ export const Navbar = () => {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 z-[100] h-20 bg-white/70 backdrop-blur-xl border-b border-white/20">
+      <nav className="fixed top-0 left-0 right-0 z-[200] h-20 bg-white/70 backdrop-blur-xl border-b border-white/20">
         <div className="container mx-auto h-full flex items-center justify-between px-6 lg:px-12">
           {/* Brand */}
-          <Link href="/" className="flex items-center gap-3 group relative z-[110]" onClick={closeMenu}>
+          <Link href="/" className="flex items-center gap-3 group relative z-[210]" onClick={closeMenu}>
             <div className="sv-logo-css" />
             <span className="text-2xl font-black text-slate-900 tracking-tighter uppercase">
               SCORE<span className="text-emerald-600">VAULT</span>
@@ -69,7 +69,7 @@ export const Navbar = () => {
           </div>
 
           {/* Auth Actions */}
-          <div className="flex items-center gap-4 relative z-[110]">
+          <div className="flex items-center gap-4 relative z-[210]">
             <div className="hidden sm:flex items-center gap-3">
               {isAdmin && (
                 <Link href="/admin" className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-100 transition-all mr-2">
@@ -116,14 +116,14 @@ export const Navbar = () => {
 
       {/* Mobile Sidebar Navigation */}
       <div
-        className={`fixed inset-0 z-[150] bg-slate-950/20 backdrop-blur-sm transition-opacity duration-500 ${
+        className={`fixed inset-0 z-[220] bg-slate-950/20 backdrop-blur-sm transition-opacity duration-500 ${
           isMobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
         onClick={closeMenu}
       />
 
       <div
-        className={`fixed top-0 right-0 bottom-0 z-[160] w-[85%] max-w-sm bg-white shadow-2xl transform transition-transform duration-500 cubic-bezier(0.4, 0, 0.2, 1) ${
+        className={`fixed top-0 right-0 bottom-0 z-[230] w-[85%] max-w-sm bg-white shadow-2xl transform transition-transform duration-500 cubic-bezier(0.4, 0, 0.2, 1) ${
           isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >

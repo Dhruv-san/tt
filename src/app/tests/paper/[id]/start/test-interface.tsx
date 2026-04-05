@@ -184,6 +184,14 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
     setIsPaletteOpen(false);
   }, []);
 
+  // Data Integrity Check as suggested
+  useEffect(() => {
+    const invalidCount = (test.questions || []).filter((q: any) => !q.options || q.options.length === 0).length;
+    if (invalidCount > 0) {
+       console.error(`Data Integrity Error: ${invalidCount} questions are missing options in test ${test.id}`);
+    }
+  }, [test.questions, test.id]);
+
   if (!currentQuestion) {
     return (
       <div className="flex h-screen items-center justify-center bg-slate-50">
@@ -197,7 +205,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
   }
 
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-slate-50 relative overflow-hidden">
+    <div className="flex flex-col md:flex-row min-h-[100dvh] bg-slate-50 relative">
       {/* Main Examination Area */}
       <div className="flex-1 flex flex-col min-w-0">
         <header className="h-20 bg-white border-b flex items-center justify-between px-4 md:px-8 shrink-0 z-30">
@@ -216,7 +224,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
             />
             <button
               onClick={() => setIsPaletteOpen(!isPaletteOpen)}
-              className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 active:scale-95 transition-all touch-manipulation"
+              className="md:hidden w-12 h-12 flex items-center justify-center rounded-xl bg-slate-900 text-white active:scale-95 transition-all touch-manipulation z-[210] shadow-xl shadow-slate-900/20"
               data-testid="palette-toggle"
             >
               {isPaletteOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -224,7 +232,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-10 custom-scrollbar touch-pan-y">
+        <main className="flex-1 overflow-y-auto p-4 md:p-10 custom-scrollbar touch-pan-y pb-24 md:pb-32">
           <div className="max-w-4xl mx-auto space-y-6">
             <Card className="rounded-[2.5rem] md:rounded-[3rem] border-none shadow-2xl shadow-slate-200 overflow-hidden bg-white">
               <CardHeader className="p-8 md:p-12 pb-0">
@@ -429,7 +437,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
       {/* Mobile Palette Backdrop */}
       {isPaletteOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] md:hidden transition-all duration-300"
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[220] md:hidden transition-all duration-300"
           onClick={() => setIsPaletteOpen(false)}
           data-testid="palette-backdrop"
         />
@@ -437,7 +445,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
 
       {/* Sidebar Palette - Overlay on mobile */}
       <aside
-        className={`fixed inset-y-0 right-0 w-[85%] max-w-[400px] z-[160] md:relative md:flex md:w-96 bg-white border-l shadow-2xl transition-transform duration-300 ease-in-out transform ${
+        className={`fixed inset-y-0 right-0 w-[85%] max-w-[400px] z-[230] md:relative md:flex md:w-96 bg-white border-l shadow-2xl transition-transform duration-300 ease-in-out transform ${
           isPaletteOpen ? "translate-x-0" : "translate-x-full md:translate-x-0"
         } flex flex-col`}
       >
