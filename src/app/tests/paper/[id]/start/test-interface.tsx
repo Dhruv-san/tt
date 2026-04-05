@@ -11,7 +11,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Flag,
-  Send, Clock, LayoutList,
+  Send,
+  Clock,
   Menu,
   X
 } from "lucide-react";
@@ -86,7 +87,6 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
   const router = useRouter();
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [questionTime, setQuestionTime] = useState<Record<string, number>>({}); // tracks time spent per question ID in seconds
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [markedForReview, setMarkedForReview] = useState<Set<string>>(new Set());
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -96,61 +96,30 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
   // Ref to track time without triggering root re-renders
   const timeLeftRef = useRef(test.duration * 60);
   const answersRef = useRef(answers);
-  const questionTimeRef = useRef(questionTime);
   const isSubmittingRef = useRef(isSubmitting);
-  const currentIdxRef = useRef(currentIdx);
 
   useEffect(() => {
     answersRef.current = answers;
-    questionTimeRef.current = questionTime;
     isSubmittingRef.current = isSubmitting;
-    currentIdxRef.current = currentIdx;
-  }, [answers, questionTime, isSubmitting, currentIdx]);
+  }, [answers, isSubmitting]);
 
   const handleTick = useCallback((time: number) => {
     timeLeftRef.current = time;
-
-    // Also increment time for the current question
-    const curQ = test.questions[currentIdxRef.current];
-    if (curQ) {
-      setQuestionTime(prev => ({
-        ...prev,
-        [curQ.id]: (prev[curQ.id] || 0) + 1
-      }));
-    }
-  }, [test.questions]);
+  }, []);
 
   const handleFinalSubmit = useCallback(async (currentUserId: string) => {
-    console.log("[DEBUG] handleFinalSubmit called for user:", currentUserId);
     if (isSubmittingRef.current) return;
-
-    // Immediate lock
-    isSubmittingRef.current = true;
     setIsSubmitting(true);
-
     try {
-      const timeTaken = Math.max(0, test.duration * 60 - timeLeftRef.current);
-      const finalAnswers = pendingResults?.answers || { ...answersRef.current };
-
-      const finalQuestionTimes = pendingResults?.questionTime || { ...questionTimeRef.current };
-      console.log("[SUBMITTING]:", { testId: test.id, userId: currentUserId, answersCount: Object.keys(finalAnswers).length });
-
-      const result = await submitAttempt(test.id, currentUserId, finalAnswers, timeTaken, finalQuestionTimes);
-
-      if (result) {
-        toast.success("Test submitted successfully!");
-        // Small delay to allow state to settle
-        setTimeout(() => {
-          router.push("/tests/paper/results");
-        }, 500);
-      } else {
-        throw new Error("No result returned from server");
-      }
+      const timeTaken = test.duration * 60 - timeLeftRef.current;
+      const finalAnswers = pendingResults?.answers || answersRef.current;
+      await submitAttempt(test.id, currentUserId, finalAnswers, timeTaken);
+      toast.success("Test submitted successfully!");
+      router.push("/tests/paper/results");
     } catch (error) {
-      console.error("[SUBMISSION_FAILED]:", error); toast.error(`Submission Error: ${error instanceof Error ? error.message : "Network problem"}`);
-      toast.error("Failed to submit test. Please check your connection.");
+      console.error(error);
+      toast.error("Failed to submit test");
       setIsSubmitting(false);
-      isSubmittingRef.current = false;
     }
   }, [test.id, test.duration, router, pendingResults]);
 
@@ -160,11 +129,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
     // If guest, show auth modal instead of submitting directly
     if (!userId) {
       const timeTaken = test.duration * 60 - timeLeftRef.current;
-      setPendingResults({
-        answers: { ...answersRef.current },
-        questionTime: { ...questionTimeRef.current },
-        timeTaken
-      });
+      setPendingResults({ answers: { ...answersRef.current }, timeTaken });
       setIsAuthModalOpen(true);
       return;
     }
@@ -172,16 +137,18 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
     handleFinalSubmit(userId);
   }, [userId, test.id, test.duration, handleFinalSubmit]);
 
-  const currentQuestion = test.questions[currentIdx];
+  const currentQuestion = test.questions?.[currentIdx];
 
   const handleAnswer = useCallback((optionIdx: number) => {
+    if (!currentQuestion) return;
     setAnswers(prev => ({
       ...prev,
       [currentQuestion.id]: optionIdx
     }));
-  }, [currentQuestion.id]);
+  }, [currentQuestion]);
 
   const toggleReview = useCallback(() => {
+    if (!currentQuestion) return;
     setMarkedForReview(prev => {
       const next = new Set(prev);
       if (next.has(currentQuestion.id)) {
@@ -191,7 +158,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
       }
       return next;
     });
-  }, [currentQuestion.id]);
+  }, [currentQuestion]);
 
   const getQuestionStatus = useCallback((qId: string) => {
     if (markedForReview.has(qId)) return "bg-purple-600 text-white shadow-lg shadow-purple-200";
@@ -200,38 +167,36 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
   }, [markedForReview, answers]);
 
   const unansweredCount = useMemo(() => {
-    return test.questions.length - Object.keys(answers).length;
-  }, [test.questions.length, answers]);
+    return (test.questions?.length || 0) - Object.keys(answers).length;
+  }, [(test.questions?.length || 0), answers]);
 
   const handlePaletteClick = useCallback((idx: number) => {
     setCurrentIdx(idx);
     setIsPaletteOpen(false);
   }, []);
 
+  if (!currentQuestion) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-slate-50">
+        <div className="text-center p-10 bg-white rounded-3xl shadow-xl border border-slate-100">
+           <h2 className="text-2xl font-black text-slate-800 mb-4">No Questions Found</h2>
+           <p className="text-slate-500 mb-6 font-bold uppercase text-[10px] tracking-widest">This test doesn'\''t have any questions configured yet.</p>
+           <Button onClick={() => router.back()} className="rounded-xl font-black px-8">Go Back</Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col md:flex-row h-[100dvh] bg-slate-50 relative overflow-hidden">
+    <div className="flex flex-col md:flex-row h-screen bg-slate-50 relative overflow-hidden">
       {/* Main Examination Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-20 bg-white border-b flex items-center justify-between px-4 md:px-8 shrink-0 z-40">
+        <header className="h-20 bg-white border-b flex items-center justify-between px-4 md:px-8 shrink-0 z-30">
           <div className="flex items-center gap-4">
              <div className="px-3 py-1 rounded bg-blue-50 border border-blue-100 text-blue-700 font-bold text-sm">
                {test.category}
              </div>
              <h2 className="font-black text-slate-800 tracking-tight hidden sm:block truncate max-w-[200px] md:max-w-md">{test.title}</h2>
-          </div>
-
-          {/* Desktop Progress Bar */}
-          <div className="hidden md:flex flex-1 max-w-xs mx-8 flex-col gap-1.5">
-            <div className="flex items-center justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest">
-              <span>Progress</span>
-              <span>{Math.round((Object.keys(answers).length / test.questions.length) * 100)}%</span>
-            </div>
-            <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200/50">
-              <div
-                className="h-full bg-emerald-500 transition-all duration-500 ease-out"
-                style={{ width: `${(Object.keys(answers).length / test.questions.length) * 100}%` }}
-              />
-            </div>
           </div>
 
           <div className="flex items-center gap-2 md:gap-6">
@@ -250,69 +215,97 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
           </div>
         </header>
 
-        <main className="flex-1 overflow-hidden p-3 md:p-6 lg:p-8">
-          <div className="max-w-4xl mx-auto h-full flex flex-col">
-            <Card className="flex-1 flex flex-col shadow-xl border-none rounded-[1.5rem] md:rounded-[2rem] overflow-hidden bg-white">
-              <CardHeader className="bg-slate-50/50 border-b p-4 md:p-6 shrink-0">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white font-bold text-sm shadow-md shadow-primary/20">
-                      {currentIdx + 1}
-                    </span>
-                    <span className="font-bold text-slate-600 text-sm md:text-base">Question {currentIdx + 1} of {test.questions.length}</span>
-                  </div>
-                  <Badge variant="secondary" className="px-3 md:px-4 py-1.5 rounded-full bg-blue-100 text-blue-700 font-bold border-none text-[10px] md:text-xs">
-                    +{currentQuestion.marks} Marks
+        <main className="flex-1 overflow-y-auto p-4 md:p-10 custom-scrollbar touch-pan-y">
+          <div className="max-w-4xl mx-auto space-y-6">
+            <Card className="rounded-[2.5rem] md:rounded-[3rem] border-none shadow-2xl shadow-slate-200 overflow-hidden bg-white">
+              <CardHeader className="p-8 md:p-12 pb-0">
+                <div className="flex items-center justify-between mb-8">
+                  <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[10px] md:text-xs px-4 md:px-5 py-1.5 md:py-2 rounded-full shadow-sm">
+                    QUESTION {currentIdx + 1} OF {test.questions?.length || 0}
                   </Badge>
-                </div>
-              </CardHeader>
-
-              {/* Question Content - Scrollable */}
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-10 touch-pan-y">
-                <div className="space-y-6 md:space-y-8 pb-10">
-                  <div className="text-xl md:text-2xl font-bold leading-[1.4] text-slate-800 whitespace-pre-wrap">
-                    {currentQuestion.text}
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="text-slate-400 border-slate-200 font-bold text-[9px] md:text-[10px] uppercase tracking-widest px-3">
+                      {currentQuestion.subject || "General"}
+                    </Badge>
+                    <Badge variant="secondary" className="bg-blue-50 text-blue-600 border-none font-bold text-[9px] md:text-[10px] uppercase tracking-widest px-3">
+                      {currentQuestion.type || "Conceptual"}
+                    </Badge>
                   </div>
+                </div>
 
-                  {currentQuestion.imageUrl && (
-                    <div className="rounded-2xl overflow-hidden border border-slate-100 shadow-lg relative h-[250px] md:h-[400px] w-full bg-slate-50">
-                      <Image
-                        src={currentQuestion.imageUrl}
-                        alt="Question Diagram"
-                        fill
-                        className="object-contain p-4"
-                        unoptimized
-                      />
-                    </div>
-                  )}
+                <div className="space-y-4">
+                  <h1 className="text-xl md:text-3xl font-bold text-slate-800 leading-tight md:leading-snug">
+                    {currentQuestion.text}
+                  </h1>
 
+                  {/* Diagram Support */}
                   {currentQuestion.diagramSvg && (
                     <DiagramRenderer svg={currentQuestion.diagramSvg} />
                   )}
 
-                  <RadioGroup
-                    value={answers[currentQuestion.id]?.toString() || ""}
-                    onValueChange={(val) => handleAnswer(parseInt(val))}
-                    className="grid grid-cols-1 gap-3 md:gap-4"
-                  >
-                    {currentQuestion.options.map((option: string, idx: number) => (
-                      <Label
-                        key={idx}
-                        htmlFor={`q-${currentIdx}-${idx}`}
-                        className={`flex items-center space-x-3 md:space-x-4 p-4 md:p-5 rounded-xl md:rounded-2xl border-2 cursor-pointer transition-all duration-200 touch-manipulation ${answers[currentQuestion.id] === idx ? "border-primary bg-primary/5 ring-4 ring-primary/10 shadow-sm" : "border-slate-100 hover:border-slate-300 hover:bg-slate-50"}`}
-                      >
-                        <RadioGroupItem value={idx.toString()} id={`q-${currentIdx}-${idx}`} className="h-5 w-5 md:h-6 md:w-6 border-2 border-slate-300" />
-                        <span className="text-base md:text-lg font-semibold text-slate-700">{option}</span>
-                      </Label>
-                    ))}
-                  </RadioGroup>
+                  {/* Legacy Image Support */}
+                  {currentQuestion.imageUrl && (
+                    <div className="rounded-2xl overflow-hidden border border-slate-100 shadow-lg my-6 bg-white flex items-center justify-center">
+                      <Image
+                        src={currentQuestion.imageUrl}
+                        alt="Question diagram"
+                        width={600}
+                        height={400}
+                        className="max-w-full h-auto"
+                      />
+                    </div>
+                  )}
                 </div>
+              </CardHeader>
+
+              <div className="p-8 md:p-12 pt-6">
+                <RadioGroup
+                  key={currentQuestion.id}
+                  value={answers[currentQuestion.id]?.toString()}
+                  onValueChange={(val) => handleAnswer(parseInt(val))}
+                  className="grid grid-cols-1 gap-4"
+                >
+                  {(currentQuestion.options || []).map((option: string, i: number) => (
+                    <div
+                      key={i}
+                      className={`group relative flex items-center p-5 md:p-7 rounded-[1.5rem] md:rounded-[2rem] border-2 transition-all cursor-pointer active:scale-[0.98] ${
+                        answers[currentQuestion.id] === i
+                          ? "border-primary bg-emerald-50/30 ring-1 ring-primary/20"
+                          : "border-slate-100 bg-slate-50/30 hover:border-slate-200 hover:bg-slate-50"
+                      }`}
+                      onClick={() => handleAnswer(i)}
+                    >
+                      <RadioGroupItem
+                        value={i.toString()}
+                        id={`option-${i}`}
+                        className="sr-only"
+                      />
+                      <div
+                        className={`w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl flex items-center justify-center font-black text-sm md:text-base transition-all ${
+                          answers[currentQuestion.id] === i
+                            ? "bg-primary text-white shadow-lg shadow-primary/20 scale-110"
+                            : "bg-white text-slate-400 group-hover:text-slate-600 shadow-sm"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + i)}
+                      </div>
+                      <Label
+                        htmlFor={`option-${i}`}
+                        className={`ml-5 md:ml-6 text-base md:text-xl font-bold cursor-pointer transition-all ${
+                          answers[currentQuestion.id] === i ? "text-slate-800" : "text-slate-600"
+                        }`}
+                      >
+                        {option}
+                      </Label>
+                    </div>
+                  ))}
+                </RadioGroup>
               </div>
 
-              <CardFooter className="bg-white/95 backdrop-blur-sm border-t p-3 md:p-6 flex flex-col sm:flex-row justify-between gap-3 md:gap-4 shrink-0 z-40">
-                <div className="flex flex-col w-full gap-3">
-                  {/* Mobile navigation row - Fixed and simple */}
-                  <div className="flex md:hidden items-center gap-2 w-full overflow-x-auto no-scrollbar pb-1">
+              <CardFooter className="bg-slate-50 p-6 md:p-10 border-t border-slate-100">
+                <div className="flex flex-col w-full gap-4">
+                  {/* Mobile navigation row - Stacked then side-by-side */}
+                  <div className="flex md:hidden flex-wrap gap-2 w-full justify-between items-center">
                     <Button
                       variant="outline"
                       size="sm"
@@ -334,8 +327,8 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
                       variant="secondary"
                       size="sm"
                       className="flex-1 min-w-[80px] rounded-xl font-bold px-3 h-10 border-2 text-xs touch-manipulation"
-                      onClick={() => setCurrentIdx(prev => Math.min(test.questions.length - 1, prev + 1))}
-                      disabled={currentIdx === test.questions.length - 1}
+                      onClick={() => setCurrentIdx(prev => Math.min((test.questions?.length || 0) - 1, prev + 1))}
+                      disabled={currentIdx === (test.questions?.length || 0) - 1}
                     >
                       Skip
                     </Button>
@@ -343,10 +336,10 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
                       size="sm"
                       className="flex-1 min-w-[100px] rounded-xl font-bold px-3 h-10 shadow-lg shadow-primary/20 text-white bg-primary hover:bg-primary/90 text-xs touch-manipulation"
                       onClick={() => {
-                         if (currentIdx < test.questions.length - 1) {
+                         if (currentIdx < (test.questions?.length || 0) - 1) {
                            setCurrentIdx(prev => prev + 1);
                          } else {
-                           toast.info("End of test! Click 'Submit' when finished.");
+                           toast.info("End of test! Click '\''Submit'\'' when finished.");
                          }
                       }}
                     >
@@ -386,18 +379,18 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
                       <Button
                         variant="secondary"
                         className="rounded-xl font-bold px-6 h-12 border-2 text-sm touch-manipulation"
-                        onClick={() => setCurrentIdx(prev => Math.min(test.questions.length - 1, prev + 1))}
-                        disabled={currentIdx === test.questions.length - 1}
+                        onClick={() => setCurrentIdx(prev => Math.min((test.questions?.length || 0) - 1, prev + 1))}
+                        disabled={currentIdx === (test.questions?.length || 0) - 1}
                       >
                         Skip <ChevronRight className="h-4 w-4 ml-1" />
                       </Button>
                       <Button
                         className="rounded-xl font-bold px-8 h-12 shadow-lg shadow-primary/20 text-white bg-primary hover:bg-primary/90 text-sm touch-manipulation"
                         onClick={() => {
-                           if (currentIdx < test.questions.length - 1) {
+                           if (currentIdx < (test.questions?.length || 0) - 1) {
                              setCurrentIdx(prev => prev + 1);
                            } else {
-                             toast.info("End of test! Click 'Submit' when finished.");
+                             toast.info("End of test! Click '\''Submit'\'' when finished.");
                            }
                         }}
                       >
@@ -432,23 +425,6 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
             <div>
               <h3 className="text-xl md:text-2xl font-black text-slate-800 tracking-tighter mb-2 uppercase">Palette</h3>
               <div className="h-1 w-12 bg-primary rounded-full" />
-
-            {/* Progress Bar */}
-            <div className="mt-4 mb-6">
-              <div className="flex items-center justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">
-                <div className="flex items-center gap-1.5">
-                   <LayoutList className="h-3 w-3" />
-                   <span>Test Progress</span>
-                </div>
-                <span>{Math.round((Object.keys(answers).length / test.questions.length) * 100)}%</span>
-              </div>
-              <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200/50 shadow-inner">
-                <div
-                  className="h-full bg-emerald-500 transition-all duration-500 ease-out shadow-[0_0_10px_rgba(16,185,129,0.3)]"
-                  style={{ width: `${(Object.keys(answers).length / test.questions.length) * 100}%` }}
-                />
-              </div>
-            </div>
             </div>
             <button
               className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 active:scale-95 transition-all touch-manipulation"
@@ -461,7 +437,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
 
           <div className="flex-1 overflow-y-auto custom-scrollbar -mx-2 px-2 pb-6 touch-pan-y">
             <div className="grid grid-cols-5 gap-2 md:gap-3">
-              {test.questions.map((q: any, idx: number) => (
+              {(test.questions || []).map((q: any, idx: number) => (
                 <PaletteButton
                   key={q.id}
                   idx={idx}

@@ -77,12 +77,7 @@ export async function addQuestion(testId: string, formData: FormData) {
     const topic = formData.get("topic") as string;
     const type = formData.get("type") as QuestionType;
 
-    const options: string[] = [];
-    formData.forEach((value, key) => {
-      if (key.startsWith("options[")) {
-        options.push(value as string);
-      }
-    });
+    const options = formData.getAll("options").map(opt => opt.toString());
 
     const question = await db.question.create({
       data: {
@@ -116,7 +111,7 @@ export async function addQuestion(testId: string, formData: FormData) {
   }
 }
 
-export async function updateQuestion(questionId: string, formData: FormData) {
+export async function updateQuestion(questionId: string, testId: string, formData: FormData) {
   try {
     const text = formData.get("text") as string;
     const explanation = formData.get("explanation") as string;
@@ -129,12 +124,7 @@ export async function updateQuestion(questionId: string, formData: FormData) {
     const topic = formData.get("topic") as string;
     const type = formData.get("type") as QuestionType;
 
-    const options: string[] = [];
-    formData.forEach((value, key) => {
-      if (key.startsWith("options[")) {
-        options.push(value as string);
-      }
-    });
+    const options = formData.getAll("options").map(opt => opt.toString());
 
     const question = await db.question.update({
       where: { id: questionId },
@@ -153,14 +143,9 @@ export async function updateQuestion(questionId: string, formData: FormData) {
       },
     });
 
-    const test = await db.test.findUnique({ where: { id: question.testId } });
+    revalidatePath(`/admin/tests/${testId}`);
+    revalidatePath(`/tests/paper/${testId}`);
 
-    revalidatePath(`/admin/tests/${question.testId}`);
-    revalidatePath(`/tests/paper/${question.testId}`);
-    if (test) {
-      revalidatePath(`/tests/${test.category}`);
-      if (test.subject) revalidatePath(`/subjects/${test.subject}`);
-    }
     return { success: true };
   } catch (error) {
     console.error("Error updating question:", error);
@@ -174,14 +159,9 @@ export async function deleteQuestion(id: string, testId: string) {
       where: { id },
     });
 
-    const test = await db.test.findUnique({ where: { id: testId } });
-
     revalidatePath(`/admin/tests/${testId}`);
     revalidatePath(`/tests/paper/${testId}`);
-    if (test) {
-      revalidatePath(`/tests/${test.category}`);
-      if (test.subject) revalidatePath(`/subjects/${test.subject}`);
-    }
+
     return { success: true };
   } catch (error) {
     console.error("Error deleting question:", error);
@@ -207,14 +187,9 @@ export async function bulkAddQuestions(testId: string, questions: any[]) {
       data: questionsData,
     });
 
-    const test = await db.test.findUnique({ where: { id: testId } });
-
     revalidatePath(`/admin/tests/${testId}`);
     revalidatePath(`/tests/paper/${testId}`);
-    if (test) {
-      revalidatePath(`/tests/${test.category}`);
-      if (test.subject) revalidatePath(`/subjects/${test.subject}`);
-    }
+
     return { success: true };
   } catch (error) {
     console.error("Error in bulk add questions:", error);
@@ -397,7 +372,6 @@ export async function getTopicPractice(topic: string, count: number = 15, tag?: 
     };
 
     if (tag) {
-      // If tag is provided, we prioritize questions that match BOTH topic and tag
       whereClause.tagSerialNumber = { equals: tag, mode: "insensitive" };
     }
 
@@ -416,7 +390,6 @@ export async function getTopicPractice(topic: string, count: number = 15, tag?: 
     });
 
     if (questions.length === 0) {
-       // If strict matching with tag failed, fallback to topic only
        if (tag) {
          return getTopicPractice(topic, count);
        }
@@ -441,14 +414,9 @@ export async function bulkUpdateQuestions(testId: string, topic: string, tag: st
       },
     });
 
-    const test = await db.test.findUnique({ where: { id: testId } });
-
     revalidatePath(`/admin/tests/${testId}`);
     revalidatePath(`/tests/paper/${testId}`);
-    if (test) {
-      revalidatePath(`/tests/${test.category}`);
-      if (test.subject) revalidatePath(`/subjects/${test.subject}`);
-    }
+
     return { success: true };
   } catch (error) {
     console.error("Error in bulk update questions:", error);

@@ -54,22 +54,14 @@ export const QuestionForm = ({
     if (!formData.get("topic")) formData.set("topic", initialData?.topic || "General");
     if (!formData.get("type")) formData.set("type", initialData?.type || "CONCEPTUAL");
 
-    // Ensure all state-managed values are in FormData
+    // Ensure state-managed values are in FormData
     if (imageUrl) formData.set("imageUrl", imageUrl);
     if (diagramSvg) formData.set("diagramSvg", diagramSvg);
     formData.set("subject", subject);
 
-    // Explicitly re-set options from formData to ensure order and presence
-    const options = formData.getAll("options");
-    if (options.length > 0) {
-      formData.delete("options");
-      options.forEach(opt => formData.append("options", opt as string));
-    }
-
     try {
       if (initialData) {
-        // Fix: updateQuestion only takes 2 arguments in src/lib/actions/test-actions.ts
-        await updateQuestion(initialData.id, formData);
+        await updateQuestion(initialData.id, testId, formData);
         toast.success("Question updated!");
       } else {
         await addQuestion(testId, formData);
