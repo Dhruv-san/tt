@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic";
+
 import { db } from "@/lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
@@ -7,17 +8,23 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   CheckCircle, XCircle, Clock, Trophy, BarChart3,
-  BrainCircuit, Sparkles, Target, Zap, RotateCcw,
-  ArrowRight
+  BrainCircuit, Target, Zap, RotateCcw,
+  ArrowRight,
+  Info
 } from "lucide-react";
 import { analyzeMistakes } from "@/lib/mistake-analyzer";
 import { analyzePerformance, generateFeedback } from "@/lib/improvement-engine";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import ResultsClient from "./results-client";
 
 export default async function ResultsPage() {
   const session = await getServerSession(authOptions);
-  if (!session || !session.user) redirect("/login");
+
+  // If no session, strictly use the ResultsClient for guest results
+  if (!session || !session.user) {
+    return <ResultsClient />;
+  }
 
   let attempts: any[] = [];
   try {
@@ -28,32 +35,31 @@ export default async function ResultsPage() {
           include: {
             _count: {
               select: { questions: true }
-            },
-            questions: {
-              select: { id: true, topic: true, type: true, marks: true, correctOption: true, tagSerialNumber: true }
             }
           }
         }
       },
       orderBy: { createdAt: "desc" },
-      take: 2,
+      take: 1,
     });
 
     const enrichedAttempts = await Promise.all(rawAttempts.map(async (att) => {
+       // Fetch specific question attempts for this test session
+       // We use a looser time filter to ensure we capture the session questions
        const qAttempts = await db.questionAttempt.findMany({
          where: {
            userId: (session.user as any).id,
            testId: att.testId,
            createdAt: {
-             gte: new Date(att.createdAt.getTime() - 1000 * 60 * 5),
-             lte: att.endedAt || new Date(att.createdAt.getTime() + 1000 * 60 * 180)
+             gte: new Date(att.createdAt.getTime() - 1000 * 60 * 10),
            }
          },
          include: {
            question: {
-             select: { topic: true, type: true, tagSerialNumber: true }
+             select: { subject: true, topic: true, type: true, tagSerialNumber: true }
            }
-         }
+         },
+         orderBy: { createdAt: "asc" }
        });
        return { ...att, qAttempts };
     }));
@@ -70,20 +76,24 @@ export default async function ResultsPage() {
     return `${m}m ${s}s`;
   };
 
-  return (
-    <div className="container mx-auto py-12 px-6 max-w-6xl">
-      <div className="flex items-center gap-4 mb-10">
-        <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-lg">
-          <BarChart3 className="h-6 w-6" />
-        </div>
-        <div>
-          <h1 className="text-4xl font-black text-slate-800 tracking-tight uppercase">Performance Vault</h1>
-          <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] mt-1">Advanced Pattern Analysis & Score Improvement</p>
-        </div>
-      </div>
+  if (attempts.length === 0) {
+     return <ResultsClient />;
+  }
 
-      <div className="grid grid-cols-1 gap-12">
-        {attempts.map((attempt: any, index: number) => {
+  return (
+    <div className="min-h-screen bg-slate-50 py-12 md:py-20 px-4 md:px-10">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex items-center gap-4 mb-10">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-lg">
+            <BarChart3 className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="text-4xl font-black text-slate-800 tracking-tight uppercase leading-none">Performance Vault</h1>
+            <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] mt-2">Advanced Pattern Analysis & Score Improvement</p>
+          </div>
+        </div>
+
+        {attempts.map((attempt: any) => {
           const analysis = analyzeMistakes(
             attempt.correctCount,
             attempt.incorrectCount,
@@ -92,54 +102,37 @@ export default async function ResultsPage() {
             attempt.test?.duration * 60
           );
 
-          const engineAttempts = attempt.qAttempts && attempt.qAttempts.length > 0
-            ? attempt.qAttempts.map((qa: any) => ({
-                questionId: qa.questionId,
-                isCorrect: qa.isCorrect,
-                timeTaken: qa.timeTaken,
-                topic: qa.question?.topic || attempt.test?.subject || "General",
-                tag: qa.question?.tagSerialNumber || "",
-                type: qa.question?.type || "CONCEPTUAL"
-              }))
-            : attempt.test?.questions?.map((q: any) => ({
-                questionId: q.id,
-                isCorrect: (attempt.answers as any)?.[q.id] === q.correctOption,
-                timeTaken: 0,
-                topic: q.topic || attempt.test?.subject || "General",
-                tag: q.tagSerialNumber || "",
-                type: q.type || "CONCEPTUAL"
-              })) || [];
+          // Convert DB model to Engine format
+          const engineAttempts = (attempt.qAttempts || []).map((qa: any) => ({
+            questionId: qa.questionId,
+            isCorrect: qa.isCorrect,
+            timeTaken: qa.timeTaken,
+            subject: qa.question?.subject || attempt.test?.subject || "General",
+            tag: qa.question?.tagSerialNumber || "",
+            type: qa.question?.type || "CONCEPTUAL"
+          }));
 
-          const { topicStats: rawTopicStats, typeStats } = analyzePerformance(engineAttempts);
-          const topicStats = rawTopicStats.filter(ts => ts.topic);
+          const { topicStats, typeStats } = analyzePerformance(engineAttempts);
           const feedback = generateFeedback(topicStats, typeStats);
 
           return (
-            <div key={attempt.id} className="relative space-y-8">
-              {index === 0 && (
-                <div className="absolute -top-3 -left-3 bg-emerald-600 text-white px-6 py-2 rounded-full font-black text-[10px] uppercase tracking-widest z-10 shadow-xl flex items-center gap-2">
-                  <Sparkles size={14} /> Latest Analysis
-                </div>
-              )}
-
+            <div key={attempt.id} className="space-y-12">
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <Card className="lg:col-span-2 border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white group">
-                  <div className="p-8 md:p-12">
-                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
+                <Card className="lg:col-span-2 border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white">
+                  <div className={`h-2 w-full bg-emerald-500`} />
+                  <div className="p-10 md:p-14">
+                    <div className="flex flex-wrap items-center justify-between gap-6 mb-12">
                       <div>
-                        <Badge variant="outline" className="mb-4 font-black text-emerald-600 border-emerald-100 bg-emerald-50 px-4 py-1.5 uppercase tracking-widest text-[10px] rounded-full">
-                          {attempt.test?.category} • {attempt.test?.type?.replace("_", " ")}
+                        <Badge variant="outline" className="font-black text-[10px] uppercase tracking-[0.2em] mb-3 text-emerald-600 bg-emerald-50 border-none px-4 py-1.5 rounded-full">
+                          Session Analysis
                         </Badge>
-                        <h2 className="text-3xl font-black text-slate-800 tracking-tight leading-none">{attempt.test?.title}</h2>
-                        <p className="text-slate-400 font-bold text-xs uppercase tracking-widest mt-2 flex items-center gap-2">
-                           Attempted {new Date(attempt.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}
-                        </p>
+                        <h2 className="text-3xl font-black text-slate-800 tracking-tight uppercase leading-tight">{attempt.test?.title}</h2>
                       </div>
-                      <div className="flex items-center gap-5 bg-slate-50 p-6 rounded-[2.5rem] border border-slate-100 shadow-inner">
-                        <Trophy className="h-8 w-8 text-orange-500" />
+                      <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 flex items-center gap-4">
+                        <Trophy className="text-primary h-10 w-10" />
                         <div>
-                          <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Final Score</div>
-                          <div className="text-3xl font-black text-emerald-600 font-mono">{attempt.score.toFixed(2)}</div>
+                           <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Final Score</div>
+                           <div className="text-3xl font-black text-primary font-mono">{attempt.score.toFixed(2)}</div>
                         </div>
                       </div>
                     </div>
@@ -150,10 +143,10 @@ export default async function ResultsPage() {
                          <div className="text-2xl font-black text-emerald-700 leading-none mb-1">{attempt.correctCount}</div>
                          <div className="text-[8px] font-black text-emerald-600/60 uppercase tracking-widest">Correct</div>
                       </div>
-                      <div className="bg-red-50 p-6 rounded-[2rem] border border-red-100 flex flex-col items-center text-center">
-                         <XCircle className="h-6 w-6 text-red-600 mb-2" />
-                         <div className="text-2xl font-black text-red-700 leading-none mb-1">{attempt.incorrectCount}</div>
-                         <div className="text-[8px] font-black text-red-600/60 uppercase tracking-widest">Incorrect</div>
+                      <div className="bg-rose-50 p-6 rounded-[2rem] border border-rose-100 flex flex-col items-center text-center">
+                         <XCircle className="h-6 w-6 text-rose-600 mb-2" />
+                         <div className="text-2xl font-black text-rose-700 leading-none mb-1">{attempt.incorrectCount}</div>
+                         <div className="text-[8px] font-black text-rose-600/60 uppercase tracking-widest">Incorrect</div>
                       </div>
                       <div className="bg-blue-50 p-6 rounded-[2rem] border border-blue-100 flex flex-col items-center text-center">
                          <Clock className="h-6 w-6 text-blue-600 mb-2" />
@@ -203,38 +196,35 @@ export default async function ResultsPage() {
                   </div>
                   <div className="space-y-6">
                     {topicStats.length > 0 ? topicStats.map((stat) => (
-                      <div key={`${stat.topic}-${stat.tag}`} className="space-y-2">
+                      <div key={`${stat.subject}-${stat.tag}`} className="space-y-2">
                         <div className="flex justify-between items-end">
                           <div className="flex flex-col">
-                             <span className="font-bold text-slate-700 text-sm">{stat.topic}</span>
-                             {stat.tag && <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{stat.tag}</span>}
+                             <span className="font-bold text-slate-700 text-sm uppercase tracking-tight">{stat.subject}</span>
+                             {stat.tag && <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-0.5">{stat.tag}</span>}
                           </div>
-                          <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest ${
-                            stat.status === "Weak" ? "bg-red-50 text-red-600" :
-                            stat.status === "Moderate" ? "bg-orange-50 text-orange-600" :
+                          <Badge className={`text-[9px] font-black uppercase tracking-widest ${
+                            stat.status === "Weak" ? "bg-rose-50 text-rose-600" :
+                            stat.status === "Moderate" ? "bg-amber-50 text-amber-600" :
                             "bg-emerald-50 text-emerald-600"
-                          }`}>
+                          } border-none rounded-full px-2`}>
                             {stat.status}
-                          </span>
+                          </Badge>
                         </div>
-                        <div className="h-2 w-full bg-slate-50 rounded-full overflow-hidden border border-slate-100">
+                        <div className="h-1.5 w-full bg-slate-50 rounded-full overflow-hidden border border-slate-100">
                           <div
                             className={`h-full transition-all duration-500 ${
-                              stat.status === "Weak" ? "bg-red-500" :
-                              stat.status === "Moderate" ? "bg-orange-500" :
+                              stat.status === "Weak" ? "bg-rose-500" :
+                              stat.status === "Moderate" ? "bg-amber-500" :
                               "bg-emerald-500"
                             }`}
                             style={{ width: `${stat.accuracy}%` }}
                           />
                         </div>
-                        <div className="flex justify-between text-[8px] font-black text-slate-400 uppercase tracking-widest">
-                          <span>Accuracy: {Math.round(stat.accuracy)}%</span>
-                          <span>Avg. Time: {Math.round(stat.avgTime)}s</span>
-                        </div>
                       </div>
                     )) : (
-                      <div className="text-center py-10 text-slate-400 text-sm italic">
-                         Topic analytics are being compiled.
+                      <div className="text-center py-12 bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200">
+                         <Info className="mx-auto h-8 w-8 text-slate-300 mb-3" />
+                         <p className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">Topic analytics are being compiled.</p>
                       </div>
                     )}
                   </div>
@@ -247,28 +237,21 @@ export default async function ResultsPage() {
                   </div>
                   <div className="space-y-6">
                     {feedback.length > 0 ? feedback.slice(0, 2).map((item) => (
-                      <div key={`${item.topic}-${item.tag}`} className="bg-white/10 p-5 rounded-2xl border border-white/10 space-y-4">
-                        <p className="font-bold text-emerald-50 text-sm italic">"{item.feedback}"</p>
-                        <div className="space-y-2">
-                           {item.actions.map((action, i) => (
-                             <div key={i} className="flex items-start gap-2">
-                               <div className="w-4 h-4 rounded-full bg-emerald-400 text-emerald-900 flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5">{i+1}</div>
-                               <span className="text-xs font-medium text-emerald-100">{action}</span>
-                             </div>
-                           ))}
-                        </div>
-                        <Button variant="secondary" size="sm" className="w-full mt-2 font-black text-[10px] uppercase tracking-widest h-10 rounded-xl shadow-lg" asChild>
-                          <Link href={`/tests/practice?topic=${encodeURIComponent(item.topic)}&tag=${encodeURIComponent(item.tag || "")}`}>
+                      <div key={`${item.subject}-${item.tag}`} className="bg-white/10 p-5 rounded-3xl border border-white/10 space-y-4">
+                        <div className="text-[10px] font-black uppercase tracking-widest text-emerald-200">{item.subject} {item.tag && `(${item.tag})`}</div>
+                        <p className="font-bold text-emerald-50 text-sm italic leading-relaxed">"{item.feedback}"</p>
+                        <Button variant="secondary" size="sm" className="w-full mt-2 font-black text-[10px] uppercase tracking-widest h-12 rounded-xl shadow-lg" asChild>
+                          <Link href={`/tests/practice?topic=${encodeURIComponent(item.subject)}${item.tag ? '&tag=' + encodeURIComponent(item.tag) : ''}`}>
                             Start Practice <ArrowRight size={14} className="ml-2" />
                           </Link>
                         </Button>
                       </div>
                     )) : (
-                       <div className="p-6 bg-white/5 rounded-2xl border border-white/10">
-                          <p className="text-xs text-emerald-100 italic leading-relaxed">The engine recommends attempting a dedicated Mock Test to generate actionable improvement data for your profile.</p>
+                       <div className="p-10 bg-white/5 rounded-3xl border border-white/10 text-center">
+                          <p className="text-xs text-emerald-100 font-bold uppercase tracking-widest leading-relaxed">Ready for next mock</p>
                        </div>
                     )}
-                    <Button variant="outline" className="w-full h-12 rounded-xl bg-emerald-700/30 border-emerald-400/30 font-black uppercase tracking-widest text-[10px] hover:bg-emerald-700/50 text-white" asChild>
+                    <Button variant="outline" className="w-full h-14 rounded-xl bg-emerald-700/30 border-emerald-400/30 font-black uppercase tracking-widest text-[10px] hover:bg-emerald-700/50 text-white" asChild>
                        <Link href={`/tests/paper/${attempt.testId}/start`}>
                          <RotateCcw size={14} className="mr-2" /> Full Retry
                        </Link>
@@ -279,16 +262,6 @@ export default async function ResultsPage() {
             </div>
           );
         })}
-
-        {attempts.length === 0 && (
-          <div className="text-center py-32 bg-slate-50 rounded-[4rem] border-2 border-dashed border-slate-200">
-            <div className="w-20 h-20 bg-white rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-sm">
-               <Trophy className="h-10 w-10 text-slate-300" />
-            </div>
-            <h3 className="text-2xl font-black text-slate-800 uppercase tracking-tighter mb-2">Vault Entry Empty</h3>
-            <p className="text-slate-400 font-bold text-lg">Initialize your profile with a mock test.</p>
-          </div>
-        )}
       </div>
     </div>
   );

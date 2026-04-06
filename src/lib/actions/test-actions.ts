@@ -380,7 +380,8 @@ export async function toggleAdminReview(questionId: string, isReviewed: boolean)
 
 export async function getTopicPractice(topic: string, count: number = 15, tag?: string) {
   try {
-    const whereClause: any = {
+    // 1. Primary Query: Match both Topic (Subject) and Subtopic (Tag)
+    let whereClause: any = {
       OR: [
         { subject: { equals: topic, mode: "insensitive" } },
         { topic: { equals: topic, mode: "insensitive" } }
@@ -391,7 +392,7 @@ export async function getTopicPractice(topic: string, count: number = 15, tag?: 
       whereClause.tagSerialNumber = { equals: tag, mode: "insensitive" };
     }
 
-    const questions = await db.question.findMany({
+    let questions = await db.question.findMany({
       where: whereClause,
       include: {
         test: {
@@ -405,13 +406,31 @@ export async function getTopicPractice(topic: string, count: number = 15, tag?: 
       }
     });
 
-    if (questions.length === 0) {
-       // If specifically searching for a tag failed, try just the topic
-       if (tag) {
-         return getTopicPractice(topic, count);
-       }
-       return [];
+    // 2. Hierarchical Fallback: If tag-specific query fails, fall back to general subject area
+    if (questions.length === 0 && tag) {
+       console.log(`No questions found for tag ${tag}. Falling back to topic ${topic}.`);
+       whereClause = {
+         OR: [
+           { subject: { equals: topic, mode: "insensitive" } },
+           { topic: { equals: topic, mode: "insensitive" } }
+         ]
+       };
+       questions = await db.question.findMany({
+         where: whereClause,
+         include: {
+           test: {
+             select: {
+                title: true,
+                category: true,
+                hasNegativeMarking: true,
+                negativeMarkingValue: true
+             }
+           }
+         }
+       });
     }
+
+    if (questions.length === 0) return [];
 
     const shuffled = questions.sort(() => 0.5 - Math.random());
     return JSON.parse(JSON.stringify(shuffled.slice(0, Math.min(count, questions.length))));
