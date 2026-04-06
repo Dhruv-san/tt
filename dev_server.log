@@ -1,0 +1,90 @@
+
+> web@0.1.0 dev
+> next dev
+
+ ⚠ Port 3000 is in use by an unknown process, using available port 3001 instead.
+   ▲ Next.js 15.5.14
+   - Local:        http://localhost:3001
+   - Network:      http://192.168.0.2:3001
+
+ ✓ Starting...
+ ✓ Ready in 3.1s
+ ○ Compiling / ...
+ ✓ Compiled / in 24.2s (1889 modules)
+[DB] WARNING: DATABASE_URL is not set. Using default from schema or environment.
+prisma:error
+Invalid `prisma.user.count()` invocation:
+
+
+error: Environment variable not found: DATABASE_URL.
+  -->  schema.prisma:7
+   |
+ 6 |   provider = "postgresql"
+ 7 |   url      = env("DATABASE_URL")
+   |
+
+Validation Error Count: 1
+ ⨯ Error [PrismaClientInitializationError]:
+Invalid `prisma.user.count()` invocation:
+
+
+error: Environment variable not found: DATABASE_URL.
+  -->  schema.prisma:7
+   |
+ 6 |   provider = "postgresql"
+ 7 |   url      = env("DATABASE_URL")
+   |
+
+Validation Error Count: 1
+    at <unknown> (-->  schema.prisma:7)
+    at async Home (src/app/page.tsx:29:21)
+  27 |
+  28 | export default async function Home() {
+> 29 |   const userCount = await db.user.count();
+     |                     ^
+  30 |   const testCount = await db.test.count();
+  31 |
+  32 |   return ( {
+  clientVersion: '6.2.1',
+  errorCode: undefined,
+  digest: '316187900'
+}
+ GET / 500 in 25960ms
+prisma:error
+Invalid `prisma.user.count()` invocation:
+
+
+error: Environment variable not found: DATABASE_URL.
+  -->  schema.prisma:7
+   |
+ 6 |   provider = "postgresql"
+ 7 |   url      = env("DATABASE_URL")
+   |
+
+Validation Error Count: 1
+ ⨯ Error [PrismaClientInitializationError]:
+Invalid `prisma.user.count()` invocation:
+
+
+error: Environment variable not found: DATABASE_URL.
+  -->  schema.prisma:7
+   |
+ 6 |   provider = "postgresql"
+ 7 |   url      = env("DATABASE_URL")
+   |
+
+Validation Error Count: 1
+    at <unknown> (-->  schema.prisma:7)
+    at async Home (src/app/page.tsx:29:21)
+  27 |
+  28 | export default async function Home() {
+> 29 |   const userCount = await db.user.count();
+     |                     ^
+  30 |   const testCount = await db.test.count();
+  31 |
+  32 |   return ( {
+  clientVersion: '6.2.1',
+  errorCode: undefined,
+  digest: '316187900'
+}
+ HEAD / 500 in 190ms

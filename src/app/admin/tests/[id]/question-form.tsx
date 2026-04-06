@@ -30,7 +30,7 @@ import { Badge } from "@/components/ui/badge";
 export const QuestionForm = ({
   testId,
   initialData,
-  availableSubjects = ["General"]
+  availableSubjects = []
 }: {
   testId: string,
   initialData?: any,
@@ -40,7 +40,7 @@ export const QuestionForm = ({
   const [loading, setLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string>(initialData?.imageUrl || "");
   const [diagramSvg, setDiagramSvg] = useState<string>(initialData?.diagramSvg || "");
-  const [subject, setSubject] = useState<string>(initialData?.subject || availableSubjects[0] || "General");
+  const [subject, setSubject] = useState<string>(initialData?.subject || availableSubjects[0] );
   const [isCloudinaryReady, setIsCloudinaryReady] = useState(false);
 
   const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
@@ -51,7 +51,7 @@ export const QuestionForm = ({
     const formData = new FormData(e.currentTarget);
 
     // Default values if not in form
-    if (!formData.get("topic")) formData.set("topic", initialData?.topic || "General");
+    if (!formData.get("topic")) formData.set("topic", initialData?.topic );
     if (!formData.get("type")) formData.set("type", initialData?.type || "CONCEPTUAL");
 
     // Ensure state-managed values are in FormData
@@ -125,7 +125,7 @@ export const QuestionForm = ({
             </div>
             <div className="space-y-2">
               <Label htmlFor="topic" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Topic/Subject Area</Label>
-              <Input id="topic" name="topic" defaultValue={initialData?.topic || "General"} className="rounded-2xl h-14 border-slate-200 p-6 font-bold" />
+              <Input id="topic" name="topic" defaultValue={initialData?.topic } className="rounded-2xl h-14 border-slate-200 p-6 font-bold" />
               <Label htmlFor="type" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 block mt-4">Analysis Type</Label>
               <Select name="type" defaultValue={initialData?.type || "CONCEPTUAL"}>
                 <SelectTrigger className="rounded-2xl h-14 border-slate-200 font-black">

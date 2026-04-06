@@ -42,7 +42,10 @@ export function analyzePerformance(attempts: QuestionAttemptResult[]) {
 
   attempts.forEach((a) => {
     // Group by Subject + Tag (Subtopic)
-    const subject = a.subject || "General";
+    // If subject is missing, we exclude it from analysis
+    if (!a.subject) return;
+
+    const subject = a.subject;
     const tag = a.tag || "";
     const key = tag ? `${subject}|||${tag}` : subject;
 
@@ -92,7 +95,7 @@ export function generateFeedback(topicStats: TopicPerformance[], typeStats: Type
     const label = stat.tag ? `${stat.subject}: ${stat.tag}` : stat.subject;
 
     if (stat.accuracy < 50) {
-      feedback = `You are weak in ${stat.subject}. Focus on building basic concepts in ${stat.tag || "this area"}.`;
+      feedback = `You Are Weak in ${stat.subject}, practice more to get better.`;
       actions.push(`Review fundamental theory for ${label}`);
       actions.push(`Practice targeted drills to improve in ${label}`);
     } else if (stat.avgTime > 45 && stat.accuracy >= 75) {

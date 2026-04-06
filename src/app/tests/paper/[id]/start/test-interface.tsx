@@ -116,7 +116,6 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
      if (!currentQuestionId) return;
 
      // Calculate time spent on PREVIOUS question when index changes
-     // This is a simple approximation
      const timeSpent = lastTimeRef.current - timeLeftRef.current;
      questionTimesRef.current[currentQuestionId] = (questionTimesRef.current[currentQuestionId] || 0) + timeSpent;
      lastTimeRef.current = timeLeftRef.current;
@@ -211,7 +210,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
     setIsPaletteOpen(false);
   }, []);
 
-  // Data Integrity Check as suggested
+  // Data Integrity Check
   useEffect(() => {
     const invalidCount = (test.questions || []).filter((q: any) => !q.options || q.options.length === 0).length;
     if (invalidCount > 0) {
@@ -268,9 +267,11 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
                     QUESTION {currentIdx + 1} OF {test.questions?.length || 0}
                   </Badge>
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-slate-400 border-slate-200 font-bold text-[9px] md:text-[10px] uppercase tracking-widest px-3">
-                      {currentQuestion.subject || "General"}
-                    </Badge>
+                    {currentQuestion.subject && (
+                      <Badge variant="outline" className="text-slate-400 border-slate-200 font-bold text-[9px] md:text-[10px] uppercase tracking-widest px-3">
+                        {currentQuestion.subject}
+                      </Badge>
+                    )}
                     <Badge variant="secondary" className="bg-blue-50 text-blue-600 border-none font-bold text-[9px] md:text-[10px] uppercase tracking-widest px-3">
                       {currentQuestion.type || "Conceptual"}
                     </Badge>
@@ -360,7 +361,6 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
 
               <CardFooter className="bg-slate-50 p-6 md:p-10 border-t border-slate-100">
                 <div className="flex flex-col w-full gap-4">
-                  {/* Mobile navigation row - Stacked then side-by-side */}
                   <div className="flex md:hidden flex-wrap gap-2 w-full justify-between items-center">
                     <Button
                       variant="outline"
@@ -411,7 +411,6 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
                     </Button>
                   </div>
 
-                  {/* Desktop navigation row */}
                   <div className="hidden md:flex flex-row justify-between w-full items-center">
                     <div className="flex gap-3">
                       <Button
@@ -461,7 +460,6 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
         </main>
       </div>
 
-      {/* Mobile Palette Backdrop */}
       {isPaletteOpen && (
         <div
           className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[220] md:hidden transition-all duration-300"
@@ -470,7 +468,6 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
         />
       )}
 
-      {/* Sidebar Palette - Overlay on mobile */}
       <aside
         className={`fixed inset-y-0 right-0 w-[85%] max-w-[400px] z-[230] md:relative md:flex md:w-96 bg-white border-l shadow-2xl transition-transform duration-300 ease-in-out transform ${
           isPaletteOpen ? "translate-x-0" : "translate-x-full md:translate-x-0"

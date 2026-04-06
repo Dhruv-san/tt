@@ -90,7 +90,7 @@ export async function addQuestion(testId: string, formData: FormData) {
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
         tagSerialNumber: tagSerialNumber || null,
-        subject: subject || "General",
+        subject: subject || null,
         topic: topic || null,
         type: type || "CONCEPTUAL",
       },
@@ -137,7 +137,7 @@ export async function updateQuestion(questionId: string, testId: string, formDat
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
         tagSerialNumber: tagSerialNumber || null,
-        subject: subject || "General",
+        subject: subject || null,
         topic: topic || null,
         type: type || "CONCEPTUAL",
       },
@@ -179,7 +179,7 @@ export async function bulkAddQuestions(testId: string, questions: any[]) {
       marks: q.marks || 1,
       explanation: q.explanation || null,
       tagSerialNumber: q.tagSerialNumber || null,
-      subject: q.subject || "General",
+      subject: q.subject || null,
       topic: q.topic || null,
     }));
 
@@ -236,7 +236,7 @@ export async function submitAttempt(
         questionId: q.id,
         isCorrect: userAnswer !== undefined && isCorrect,
         timeTaken: questionTimes[q.id] || 0,
-        subject: q.subject || "General",
+        subject: q.subject || null,
         topic: q.topic || "",
         tag: q.tagSerialNumber || "",
         type: q.type
