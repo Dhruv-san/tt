@@ -98,6 +98,8 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
   const timeLeftRef = useRef(test.duration * 60);
   const answersRef = useRef(answers);
   const isSubmittingRef = useRef(isSubmitting);
+  const questionTimesRef = useRef<Record<string, number>>({});
+  const lastTimeRef = useRef(test.duration * 60);
 
   useEffect(() => {
     answersRef.current = answers;
@@ -108,21 +110,39 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
     timeLeftRef.current = time;
   }, []);
 
-  const handleFinalSubmit = useCallback(async (currentUserId: string) => {
+  // Track time per question
+  useEffect(() => {
+     const currentQuestionId = test.questions[currentIdx]?.id;
+     if (!currentQuestionId) return;
+
+     // Calculate time spent on PREVIOUS question when index changes
+     // This is a simple approximation
+     const timeSpent = lastTimeRef.current - timeLeftRef.current;
+     questionTimesRef.current[currentQuestionId] = (questionTimesRef.current[currentQuestionId] || 0) + timeSpent;
+     lastTimeRef.current = timeLeftRef.current;
+
+  }, [currentIdx, test.questions]);
+
+  const handleFinalSubmit = useCallback(async (currentUserId: string | null) => {
     if (isSubmittingRef.current) return;
     setIsSubmitting(true);
     try {
       const timeTaken = test.duration * 60 - timeLeftRef.current;
       const finalAnswers = pendingResults?.answers || answersRef.current;
-      const result = await submitAttempt(test.id, currentUserId, finalAnswers, timeTaken);
+      const finalTimes = pendingResults?.questionTimes || questionTimesRef.current;
+
+      const result = await submitAttempt(test.id, currentUserId, finalAnswers, timeTaken, finalTimes);
+
+      // Store result locally for the results page analytics
+      localStorage.setItem("last_test_result", JSON.stringify(result));
+
       toast.success("Test submitted successfully!");
 
       const params = new URLSearchParams({
         score: result.score.toString(),
         total: test.totalMarks.toString(),
         correct: result.correctCount.toString(),
-        incorrect: result.incorrectCount.toString(),
-        topic: test.subject || "General"
+        incorrect: result.incorrectCount.toString()
       });
       router.push(`/tests/paper/results?${params.toString()}`);
     } catch (error) {
@@ -130,15 +150,22 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
       toast.error("Failed to submit test");
       setIsSubmitting(false);
     }
-  }, [test.id, test.duration, test.totalMarks, test.subject, router, pendingResults]);
+  }, [test.id, test.duration, test.totalMarks, router, pendingResults]);
 
   const handleSubmit = useCallback(async () => {
     if (isSubmittingRef.current) return;
 
+    // Capture state in case of redirect/auth
+    const timeTaken = test.duration * 60 - timeLeftRef.current;
+    const sessionData = {
+      answers: { ...answersRef.current },
+      questionTimes: { ...questionTimesRef.current },
+      timeTaken
+    };
+
     // If guest, show auth modal instead of submitting directly
     if (!userId) {
-      const timeTaken = test.duration * 60 - timeLeftRef.current;
-      setPendingResults({ answers: { ...answersRef.current }, timeTaken });
+      setPendingResults(sessionData);
       setIsAuthModalOpen(true);
       return;
     }

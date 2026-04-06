@@ -216,10 +216,12 @@ export async function submitAttempt(
     let correctCount = 0;
     let incorrectCount = 0;
 
-    test.questions.forEach((q) => {
+    const questionResults = test.questions.map((q) => {
       const userAnswer = answers[q.id];
+      const isCorrect = userAnswer === q.correctOption;
+
       if (userAnswer !== undefined) {
-        if (userAnswer === q.correctOption) {
+        if (isCorrect) {
           score += q.marks;
           correctCount++;
         } else {
@@ -229,6 +231,16 @@ export async function submitAttempt(
           incorrectCount++;
         }
       }
+
+      return {
+        questionId: q.id,
+        isCorrect: userAnswer !== undefined && isCorrect,
+        timeTaken: questionTimes[q.id] || 0,
+        subject: q.subject || "General",
+        topic: q.topic || "",
+        tag: q.tagSerialNumber || "",
+        type: q.type
+      };
     });
 
     if (!userId) {
@@ -238,7 +250,8 @@ export async function submitAttempt(
          incorrectCount,
          timeTaken: durationUsed,
          answers,
-         isGuest: true
+         isGuest: true,
+         questionResults
        };
     }
 
@@ -290,7 +303,10 @@ export async function submitAttempt(
     revalidatePath("/leaderboard");
     revalidatePath("/dashboard");
 
-    return JSON.parse(JSON.stringify(result));
+    return {
+      ...JSON.parse(JSON.stringify(result)),
+      questionResults
+    };
   } catch (error) {
     console.error("Error submitting attempt:", error);
     throw new Error("Failed to submit attempt");
@@ -366,8 +382,8 @@ export async function getTopicPractice(topic: string, count: number = 15, tag?: 
   try {
     const whereClause: any = {
       OR: [
-        { topic: { equals: topic, mode: "insensitive" } },
-        { subject: { equals: topic, mode: "insensitive" } }
+        { subject: { equals: topic, mode: "insensitive" } },
+        { topic: { equals: topic, mode: "insensitive" } }
       ]
     };
 
@@ -390,6 +406,7 @@ export async function getTopicPractice(topic: string, count: number = 15, tag?: 
     });
 
     if (questions.length === 0) {
+       // If specifically searching for a tag failed, try just the topic
        if (tag) {
          return getTopicPractice(topic, count);
        }

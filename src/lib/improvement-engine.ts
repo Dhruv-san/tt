@@ -4,13 +4,14 @@ export interface QuestionAttemptResult {
   questionId: string;
   isCorrect: boolean;
   timeTaken: number;
-  topic: string;
-  tag?: string; // This represents our "subtopic"
+  subject: string;
+  topic?: string;
+  tag?: string;
   type: QuestionType;
 }
 
 export interface TopicPerformance {
-  topic: string;
+  subject: string;
   tag?: string;
   total: number;
   correct: number;
@@ -28,23 +29,24 @@ export interface TypePerformance {
 }
 
 export interface ImprovementFeedback {
-  topic: string;
+  subject: string;
   tag?: string;
   feedback: string;
   actions: string[];
+  status: "Weak" | "Moderate" | "Strong";
 }
 
 export function analyzePerformance(attempts: QuestionAttemptResult[]) {
-  const topicMap: Record<string, { total: number; correct: number; time: number, topic: string, tag?: string }> = {};
+  const topicMap: Record<string, { total: number; correct: number; time: number, subject: string, tag?: string }> = {};
   const typeMap: Record<string, { total: number; correct: number; time: number }> = {};
 
   attempts.forEach((a) => {
-    // Topic & Subtopic Stats
-    const topic = a.topic || "General";
+    // Group by Subject + Tag (Subtopic)
+    const subject = a.subject || "General";
     const tag = a.tag || "";
-    const key = tag ? `${topic}|||${tag}` : topic;
+    const key = tag ? `${subject}|||${tag}` : subject;
 
-    if (!topicMap[key]) topicMap[key] = { total: 0, correct: 0, time: 0, topic, tag };
+    if (!topicMap[key]) topicMap[key] = { total: 0, correct: 0, time: 0, subject, tag };
     topicMap[key].total += 1;
     if (a.isCorrect) topicMap[key].correct += 1;
     topicMap[key].time += a.timeTaken;
@@ -60,7 +62,7 @@ export function analyzePerformance(attempts: QuestionAttemptResult[]) {
   const topicStats: TopicPerformance[] = Object.entries(topicMap).map(([key, stats]) => {
     const accuracy = (stats.correct / stats.total) * 100;
     return {
-      topic: stats.topic,
+      subject: stats.subject,
       tag: stats.tag,
       total: stats.total,
       correct: stats.correct,
@@ -85,16 +87,17 @@ export function generateFeedback(topicStats: TopicPerformance[], typeStats: Type
   return topicStats.map((stat) => {
     let feedback = "";
     const actions: string[] = [];
-    const label = stat.tag ? `${stat.topic} (${stat.tag})` : stat.topic;
 
-    // Rule-based logic
+    // Clean presentation: "Subject: Subtopic"
+    const label = stat.tag ? `${stat.subject}: ${stat.tag}` : stat.subject;
+
     if (stat.accuracy < 50) {
-      feedback = `You are weak in ${label}. Focus on building basic concepts.`;
+      feedback = `You are weak in ${stat.subject}. Focus on building basic concepts in ${stat.tag || "this area"}.`;
       actions.push(`Review fundamental theory for ${label}`);
-      actions.push(`Practice More Questions To improve in ${label}`);
+      actions.push(`Practice targeted drills to improve in ${label}`);
     } else if (stat.avgTime > 45 && stat.accuracy >= 75) {
       feedback = `You are slow in ${label}. Practice timed drills to improve speed.`;
-      actions.push(`Solve 10 questions in ${label} with a 30s timer per question`);
+      actions.push(`Solve 10 questions in ${label} with a 30s timer`);
     } else if (stat.avgTime < 10 && stat.accuracy < 70) {
       feedback = `You are rushing in ${label}. Read questions more carefully.`;
       actions.push(`Retry incorrect questions in ${label} without a timer`);
@@ -107,10 +110,11 @@ export function generateFeedback(topicStats: TopicPerformance[], typeStats: Type
     }
 
     return {
-      topic: stat.topic,
+      subject: stat.subject,
       tag: stat.tag,
       feedback,
       actions,
+      status: stat.status
     };
   });
 }
