@@ -88,3 +88,5 @@ Validation Error Count: 1
   digest: '316187900'
 }
  HEAD / 500 in 190ms
+ ✓ Compiled in 12.6s (834 modules)
+ ✓ Compiled in 2.5s (834 modules)

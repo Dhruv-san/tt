@@ -139,7 +139,7 @@ export default function NewTestPage() {
                     {subjects.map(s => (
                       <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>
                     ))}
-                    {subjects.length === 0 && <SelectItem value="General" disabled>No subjects found</SelectItem>}
+
                   </SelectContent>
                 </Select>
                 <input type="hidden" name="category" value="SUBJECT" />

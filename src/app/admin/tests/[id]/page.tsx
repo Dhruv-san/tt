@@ -31,7 +31,7 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
     const dbSubjects = await getSubjects();
     availableSubjects = dbSubjects.length > 0
       ? dbSubjects.map((s: any) => s.name)
-      : ["General", "Mathematics", "Science", "History", "Geography", "Polity", "Economics", "English", "Reasoning"];
+      : ["Mathematics", "Science", "History", "Geography", "Polity", "Economics", "English", "Reasoning"];
 
   } catch (e) {
     console.error("Admin DB Error:", e);

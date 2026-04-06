@@ -120,7 +120,7 @@ export function EditTestDialog({ test }: { test: any }) {
               </Label>
               {testType === "SUBJECT_PRACTICE" ? (
                 <>
-                  <Select name="subject" defaultValue={test.subject || "General"}>
+                  <Select name="subject" defaultValue={test.subject}>
                     <SelectTrigger className="rounded-xl h-12 bg-slate-50/50 border-slate-100">
                       <SelectValue placeholder="Choose Subject" />
                     </SelectTrigger>

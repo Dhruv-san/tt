@@ -76,7 +76,7 @@ export default async function DashboardPage() {
   const subjectStats: Record<string, { correct: number; total: number; attempts: number }> = {};
 
   user.attempts.forEach((attempt: any) => {
-    const subject = attempt.test.subject || "General";
+    const subject = attempt.test.subject;
     if (!subjectStats[subject]) {
       subjectStats[subject] = { correct: 0, total: 0, attempts: 0 };
     }
@@ -97,7 +97,7 @@ export default async function DashboardPage() {
   const latestWeakness = user.weaknesses && user.weaknesses[0]?.topic;
   const bottomSubject = subjectPerformances.length > 0
     ? subjectPerformances[subjectPerformances.length - 1].subject
-    : "General";
+    : "Subject Practice";
   const recommendedTopic = latestWeakness || bottomSubject;
 
   return (

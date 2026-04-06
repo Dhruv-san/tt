@@ -107,7 +107,7 @@ export default async function ResultsPage() {
             questionId: qa.questionId,
             isCorrect: qa.isCorrect,
             timeTaken: qa.timeTaken,
-            subject: qa.question?.subject || attempt.test?.subject || "General",
+            subject: qa.question?.subject || attempt.test?.subject,
             tag: qa.question?.tagSerialNumber || "",
             type: qa.question?.type || "CONCEPTUAL"
           }));

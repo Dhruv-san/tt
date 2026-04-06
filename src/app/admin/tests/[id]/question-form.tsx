@@ -40,7 +40,7 @@ export const QuestionForm = ({
   const [loading, setLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string>(initialData?.imageUrl || "");
   const [diagramSvg, setDiagramSvg] = useState<string>(initialData?.diagramSvg || "");
-  const [subject, setSubject] = useState<string>(initialData?.subject || availableSubjects[0] );
+  const [subject, setSubject] = useState<string>(initialData?.subject || availableSubjects?.[0] || "" );
   const [isCloudinaryReady, setIsCloudinaryReady] = useState(false);
 
   const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;

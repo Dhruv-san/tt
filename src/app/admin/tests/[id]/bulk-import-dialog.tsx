@@ -53,7 +53,7 @@ export const BulkImportDialog = ({ testId }: { testId: string }) => {
         correctOption: parseInt(correctIdx),
         marks: parseInt(marks),
         tagSerialNumber: tagSerial?.trim() || null,
-        subject: "General",
+        subject: "",
       });
     });
 

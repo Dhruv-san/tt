@@ -50,7 +50,7 @@ const TimerDisplay = ({ initialTime, onTimeUp, onTick }: { initialTime: number, 
   );
 };
 
-export function PracticeInterface({ questions = [], topic = "General", tag = "" }: { questions: any[], topic: string, tag?: string }) {
+export function PracticeInterface({ questions = [], topic = "Subject Practice", tag = "" }: { questions: any[], topic: string, tag?: string }) {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);

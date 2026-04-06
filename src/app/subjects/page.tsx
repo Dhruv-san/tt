@@ -20,7 +20,6 @@ import {
 } from "@/components/icons";
 
 const ICON_MAP: Record<string, any> = {
-  "General": GeneralIcon,
   "Mathematics": MathIcon,
   "Science": ScienceIcon,
   "History": HistoryIcon,
@@ -43,7 +42,6 @@ const ICON_MAP: Record<string, any> = {
 };
 
 const COLOR_MAP: Record<string, string> = {
-  "General": "from-slate-500 to-slate-600",
   "Mathematics": "from-blue-500 to-indigo-600",
   "Science": "from-emerald-500 to-teal-600",
   "History": "from-orange-500 to-red-600",
@@ -63,7 +61,6 @@ export default async function SubjectsPage() {
 
   // Combine defaults with DB subjects
   const defaultSubjects = [
-    { name: "General", desc: "Current affairs and general knowledge" },
     { name: "Mathematics", desc: "Quantitative aptitude and advanced math" },
     { name: "Science", desc: "Physics, Chemistry, and Biology" },
     { name: "History", desc: "Ancient, Medieval, and Modern history" },

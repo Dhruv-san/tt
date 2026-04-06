@@ -16,6 +16,7 @@ import { QuestionForm } from "./question-form";
 import { DeleteQuestionButton } from "./delete-question-button";
 import { BulkImportDialog } from "./bulk-import-dialog";
 import { BulkUpdateDialog } from "./bulk-update-dialog";
+import { Tag as TagIcon, Flag as FlagIcon } from "lucide-react";
 
 export function ManageQuestionsClient({ test, availableSubjects }: { test: any, availableSubjects: string[] }) {
   const [search, setSearch] = useState("");
@@ -23,7 +24,7 @@ export function ManageQuestionsClient({ test, availableSubjects }: { test: any, 
   const filteredQuestions = test.questions.filter((q: any) =>
     q.text.toLowerCase().includes(search.toLowerCase()) ||
     (q.tagSerialNumber && q.tagSerialNumber.toLowerCase().includes(search.toLowerCase())) ||
-    q.subject.toLowerCase().includes(search.toLowerCase())
+    (q.subject && q.subject.toLowerCase().includes(search.toLowerCase()))
   );
 
   return (
@@ -70,17 +71,19 @@ export function ManageQuestionsClient({ test, availableSubjects }: { test: any, 
                   </TableCell>
                   <TableCell className="max-w-[500px]">
                      <div className="flex items-center gap-2 mb-1.5">
-                        <div className="px-2 py-0.5 rounded-md bg-slate-100 text-[9px] font-black text-slate-500 uppercase tracking-tighter">
-                          {q.subject}
-                        </div>
+                        {q.subject && q.subject !== "General" && q.subject !== "GENERAL" && (
+                          <div className="px-2 py-0.5 rounded-md bg-slate-100 text-[9px] font-black text-slate-500 uppercase tracking-tighter">
+                            {q.subject}
+                          </div>
+                        )}
                         {q.tagSerialNumber && (
                           <div className="px-2 py-0.5 rounded-md bg-primary/10 text-[9px] font-black text-primary uppercase tracking-tighter flex items-center gap-1">
-                            <Tag className="h-2 w-2" /> {q.tagSerialNumber}
+                            <TagIcon className="h-2 w-2" /> {q.tagSerialNumber}
                           </div>
                         )}
                         {q.isAdminReviewed && (
                           <div className="text-[8px] font-black text-orange-600 uppercase tracking-widest flex items-center gap-1">
-                            <Flag className="h-2 w-2 fill-current" /> Personal Review
+                            <FlagIcon className="h-2 w-2 fill-current" /> Personal Review
                           </div>
                         )}
                      </div>

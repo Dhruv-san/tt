@@ -4,7 +4,7 @@ export interface QuestionAttemptResult {
   questionId: string;
   isCorrect: boolean;
   timeTaken: number;
-  subject: string;
+  subject: string | null;
   topic?: string;
   tag?: string;
   type: QuestionType;
@@ -41,9 +41,8 @@ export function analyzePerformance(attempts: QuestionAttemptResult[]) {
   const typeMap: Record<string, { total: number; correct: number; time: number }> = {};
 
   attempts.forEach((a) => {
-    // Group by Subject + Tag (Subtopic)
-    // If subject is missing, we exclude it from analysis
-    if (!a.subject) return;
+    // If subject is missing or "General", we exclude it from analysis to maintain academic integrity
+    if (!a.subject || a.subject === "General") return;
 
     const subject = a.subject;
     const tag = a.tag || "";
@@ -91,25 +90,25 @@ export function generateFeedback(topicStats: TopicPerformance[], typeStats: Type
     let feedback = "";
     const actions: string[] = [];
 
-    // Clean presentation: "Subject: Subtopic"
-    const label = stat.tag ? `${stat.subject}: ${stat.tag}` : stat.subject;
+    // Exact requested format for weak subjects
+    const displaySubject = stat.tag ? `${stat.subject} (${stat.tag})` : stat.subject;
 
     if (stat.accuracy < 50) {
       feedback = `You Are Weak in ${stat.subject}, practice more to get better.`;
-      actions.push(`Review fundamental theory for ${label}`);
-      actions.push(`Practice targeted drills to improve in ${label}`);
+      actions.push(`Review fundamental theory for ${displaySubject}`);
+      actions.push(`Practice targeted drills to improve in ${displaySubject}`);
     } else if (stat.avgTime > 45 && stat.accuracy >= 75) {
-      feedback = `You are slow in ${label}. Practice timed drills to improve speed.`;
-      actions.push(`Solve 10 questions in ${label} with a 30s timer`);
+      feedback = `You are slow in ${displaySubject}. Practice timed drills to improve speed.`;
+      actions.push(`Solve 10 questions in ${displaySubject} with a 30s timer`);
     } else if (stat.avgTime < 10 && stat.accuracy < 70) {
-      feedback = `You are rushing in ${label}. Read questions more carefully.`;
-      actions.push(`Retry incorrect questions in ${label} without a timer`);
+      feedback = `You are rushing in ${displaySubject}. Read questions more carefully.`;
+      actions.push(`Retry incorrect questions in ${displaySubject} without a timer`);
     } else if (stat.accuracy >= 80 && stat.avgTime < 30) {
-      feedback = `You are strong in ${label}. Maintain this consistency.`;
-      actions.push(`Attempt advanced-level challenges in ${label}`);
+      feedback = `You are strong in ${displaySubject}. Maintain this consistency.`;
+      actions.push(`Attempt advanced-level challenges in ${displaySubject}`);
     } else {
-      feedback = `You have moderate grip on ${label}. Consistent practice will help.`;
-      actions.push(`Practice 10 random questions in ${label}`);
+      feedback = `You have moderate grip on ${displaySubject}. Consistent practice will help.`;
+      actions.push(`Practice 10 random questions in ${displaySubject}`);
     }
 
     return {
