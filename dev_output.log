@@ -60,3 +60,60 @@ https://next-auth.js.org/warnings#nextauth_url
  ✓ Compiled in 594ms (876 modules)
  ✓ Compiled in 415ms (876 modules)
  ✓ Compiled in 2.1s (876 modules)
+ ✓ Compiled in 6.9s (876 modules)
+ ✓ Compiled in 866ms (876 modules)
+ ✓ Compiled in 699ms (876 modules)
+ ✓ Compiled in 763ms (876 modules)
+ ✓ Compiled in 891ms (876 modules)
+ ⨯ ./src/lib/actions/test-actions.ts
+Error:   [31mx[0m Expected a semicolon
+     ,-[[36;1;4m/app/src/lib/actions/test-actions.ts[0m:430:1]
+ [2m427[0m |        });
+ [2m428[0m |     }
+ [2m429[0m |
+ [2m430[0m |     if (questions.length === 0) return [];
+     : [35;1m    ^[0m
+ [2m431[0m |
+ [2m432[0m |     const shuffled = questions.sort(() => 0.5 - Math.random());
+ [2m433[0m |     return JSON.parse(JSON.stringify(shuffled.slice(0, Math.min(count, questions.length))));
+     `----
+  [31mx[0m Expected a semicolon
+     ,-[[36;1;4m/app/src/lib/actions/test-actions.ts[0m:434:1]
+ [2m431[0m |
+ [2m432[0m |     const shuffled = questions.sort(() => 0.5 - Math.random());
+ [2m433[0m |     return JSON.parse(JSON.stringify(shuffled.slice(0, Math.min(count, questions.length))));
+ [2m434[0m |   } catch (error) {
+     : [35;1m    ^^^^^[0m
+ [2m435[0m |     console.error("Error fetching topic practice:", error);
+ [2m436[0m |     return [];
+ [2m437[0m |   }
+     `----
+  [31mx[0m Return statement is not allowed here
+     ,-[[36;1;4m/app/src/lib/actions/test-actions.ts[0m:436:1]
+ [2m433[0m |     return JSON.parse(JSON.stringify(shuffled.slice(0, Math.min(count, questions.length))));
+ [2m434[0m |   } catch (error) {
+ [2m435[0m |     console.error("Error fetching topic practice:", error);
+ [2m436[0m |     return [];
+     : [35;1m    ^^^^^^^^^^[0m
+ [2m437[0m |   }
+ [2m438[0m | }
+     `----
+  [31mx[0m Expression expected
+     ,-[[36;1;4m/app/src/lib/actions/test-actions.ts[0m:438:1]
+ [2m435[0m |     console.error("Error fetching topic practice:", error);
+ [2m436[0m |     return [];
+ [2m437[0m |   }
+ [2m438[0m | }
+     : [35;1m^[0m
+ [2m439[0m |
+ [2m440[0m | export async function bulkUpdateQuestions(testId: string, topic: string, tag: string) {
+ [2m441[0m |   try {
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/lib/actions/test-actions.ts
+./src/app/tests/paper/[id]/start/test-interface.tsx
+ ✓ Compiled in 606ms (876 modules)
