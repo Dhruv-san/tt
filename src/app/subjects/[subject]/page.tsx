@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ subject: 
   const name = subjectRecord?.name || decodedSlug;
 
   return {
-    title: `${name} Practice Tests - SCOREVAULT`,
-    description: `Master ${name} for your competitive exams with curated practice tests and questions on SCOREVAULT.`,
+    title: `${name} Practice Tests - EXAMREADY`,
+    description: `Master ${name} for your competitive exams with curated practice tests and questions on EXAMREADY.`,
   };
 }
 

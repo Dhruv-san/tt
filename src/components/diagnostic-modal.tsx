@@ -37,7 +37,7 @@ export function DiagnosticModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center p-4 pointer-events-auto"
+      className="fixed inset-0 z-[250] flex items-center justify-center p-4 pointer-events-auto"
       style={{ isolation: 'isolate' }}
     >
       <div
@@ -47,7 +47,7 @@ export function DiagnosticModal() {
       <div className="relative w-full max-w-[500px] max-h-[90vh] overflow-y-auto bg-white rounded-[3rem] shadow-2xl animate-in fade-in zoom-in duration-500 overflow-hidden">
         <button
           onClick={closeDialog}
-          className="absolute top-6 right-6 z-[1001] p-2 rounded-full bg-slate-100/50 text-slate-500 hover:bg-slate-200 transition-all"
+          className="absolute top-6 right-6 z-[260] p-2 rounded-full bg-slate-100/50 text-slate-500 hover:bg-slate-200 transition-all"
         >
           <X size={20} />
         </button>

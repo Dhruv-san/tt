@@ -265,7 +265,7 @@ export default async function Home() {
           <div className="flex flex-col md:flex-row items-center justify-between mb-24 gap-12">
             <div className="max-w-2xl">
               <h2 className="text-5xl font-black text-slate-900 tracking-tighter uppercase mb-6 leading-none">Aspirant <span className="text-emerald-600">Stories.</span></h2>
-              <p className="text-slate-500 font-bold text-xl leading-relaxed">Hear from those who transformed their preparation from chaos to clarity using SCOREVAULT intelligence.</p>
+              <p className="text-slate-500 font-bold text-xl leading-relaxed">Hear from those who transformed their preparation from chaos to clarity using EXAMREADY intelligence.</p>
             </div>
             <div className="flex -space-x-4">
               {[1,2,3,4,5].map(i => (
@@ -332,7 +332,7 @@ export default async function Home() {
 
           <div className="pt-12 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6">
             <div className="text-slate-400 font-black text-[10px] uppercase tracking-[0.6em]">
-              © {new Date().getFullYear()} SCOREVAULT Platform. All Rights Reserved.
+              © {new Date().getFullYear()} EXAMREADY Platform. All Rights Reserved.
             </div>
             <div className="flex gap-10">
                <Link href="#" className="text-[10px] font-black uppercase text-slate-400 hover:text-slate-600">Privacy</Link>

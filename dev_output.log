@@ -117,3 +117,55 @@ Import trace for requested module:
 ./src/lib/actions/test-actions.ts
 ./src/app/tests/paper/[id]/start/test-interface.tsx
  ✓ Compiled in 606ms (876 modules)
+ ✓ Compiled in 6.5s (876 modules)
+ ✓ Compiled in 594ms (876 modules)
+ ✓ Compiled in 808ms (876 modules)
+ ✓ Compiled in 454ms (876 modules)
+ ✓ Compiled in 1409ms (876 modules)
+ ✓ Compiled in 604ms (876 modules)
+ ○ Compiling / ...
+ ✓ Compiled / in 5s (1900 modules)
+prisma:error
+Invalid `prisma.user.count()` invocation:
+
+
+error: Environment variable not found: DATABASE_URL.
+  -->  schema.prisma:7
+   |
+ 6 |   provider = "postgresql"
+ 7 |   url      = env("DATABASE_URL")
+   |
+
+Validation Error Count: 1
+ ⨯ Error [PrismaClientInitializationError]:
+Invalid `prisma.user.count()` invocation:
+
+
+error: Environment variable not found: DATABASE_URL.
+  -->  schema.prisma:7
+   |
+ 6 |   provider = "postgresql"
+ 7 |   url      = env("DATABASE_URL")
+   |
+
+Validation Error Count: 1
+    at <unknown> (-->  schema.prisma:7)
+    at async Home (src/app/page.tsx:29:21)
+  27 |
+  28 | export default async function Home() {
+> 29 |   const userCount = await db.user.count();
+     |                     ^
+  30 |   const testCount = await db.test.count();
+  31 |
+  32 |   return ( {
+  clientVersion: '6.2.1',
+  errorCode: undefined,
+  digest: '316187900'
+}
+ HEAD / 500 in 7007ms
+ ✓ Compiled in 1757ms (877 modules)
+ ✓ Compiled in 1579ms (877 modules)
+ ✓ Compiled in 1398ms (877 modules)
+ ✓ Compiled in 994ms (877 modules)
+ ✓ Compiled in 331ms (877 modules)
+ ✓ Compiled in 625ms (877 modules)

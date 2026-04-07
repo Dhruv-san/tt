@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const test = JSON.parse(JSON.stringify(rawTest));
 
   return {
-    title: `Free ${test.title} 2026 Mock Test - SCOREVAULT`,
+    title: `Free ${test.title} 2026 Mock Test - EXAMREADY`,
     description: `Take the authentic ${test.title} practice paper. ${test.duration} mins, ${test.totalMarks} marks. Designed by experts for 100% exam readiness.`,
   };
 }

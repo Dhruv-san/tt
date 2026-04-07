@@ -19,33 +19,33 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://scorevault.co"),
+  metadataBase: new URL("https://examready.co"),
   alternates: {
     canonical: "/",
   },
-  title: "SCOREVAULT - Master Your Competitive Exams with Mock Tests",
-  description: "SCOREVAULT is India's premier 2026 mock test platform. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE with ML-based analytics.",
-  keywords: ["UPSC mock tests", "SSC practice papers", "JEE entrance prep", "competitive exams India", "PYQs", "SCOREVAULT"],
-  authors: [{ name: "SCOREVAULT Team" }],
+  title: "EXAMREADY - Master Your Competitive Exams with Mock Tests",
+  description: "EXAMREADY is India's premier 2026 mock test platform. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE with ML-based analytics.",
+  keywords: ["UPSC mock tests", "SSC practice papers", "JEE entrance prep", "competitive exams India", "PYQs", "EXAMREADY"],
+  authors: [{ name: "EXAMREADY Team" }],
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://scorevault.co",
-    siteName: "SCOREVAULT",
-    title: "SCOREVAULT - Master Your Competitive Exams",
+    url: "https://examready.co",
+    siteName: "EXAMREADY",
+    title: "EXAMREADY - Master Your Competitive Exams",
     description: "Practice with high-quality mock tests and PYQs for UPSC, SSC, JEE, and more.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "SCOREVAULT Platform",
+        alt: "EXAMREADY Platform",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "SCOREVAULT - Mock Tests & PYQs",
+    title: "EXAMREADY - Mock Tests & PYQs",
     description: "The most effective way to prepare for Indian competitive exams.",
     images: ["/og-image.png"],
   },
@@ -97,19 +97,19 @@ export default function RootLayout({
             {
               "@context": "https://schema.org",
               "@type": "EducationalOrganization",
-              "@id": "https://scorevault.co/#organization",
-              "name": "SCOREVAULT",
-              "url": "https://scorevault.co",
+              "@id": "https://examready.co/#organization",
+              "name": "EXAMREADY",
+              "url": "https://examready.co",
               "logo": {
                 "@type": "ImageObject",
-                "url": "https://scorevault.co/logo.png",
+                "url": "https://examready.co/logo.png",
                 "width": 512,
                 "height": 512
               },
               "description": "Premium mock test platform for Indian competitive exams like UPSC, SSC, and JEE.",
               "sameAs": [
-                "https://twitter.com/scorevault",
-                "https://facebook.com/scorevault",
+                "https://twitter.com/examready",
+                "https://facebook.com/examready",
                 "https://youtube.com/@DhruvFinance-m4n"
               ]
             }
@@ -121,11 +121,11 @@ export default function RootLayout({
             {
               "@context": "https://schema.org",
               "@type": "WebSite",
-              "name": "SCOREVAULT",
-              "url": "https://scorevault.co",
+              "name": "EXAMREADY",
+              "url": "https://examready.co",
               "potentialAction": {
                 "@type": "SearchAction",
-                "target": "https://scorevault.co/tests?q={search_term_string}",
+                "target": "https://examready.co/tests?q={search_term_string}",
                 "query-input": "required name=search_term_string"
               }
             }
@@ -139,7 +139,7 @@ export default function RootLayout({
           <div className="flex min-h-screen flex-col">
             <Navbar />
             <DiagnosticModal />
-            <main className="flex-1">
+            <main className="flex-1 pt-20">
               {children}
             </main>
           </div>

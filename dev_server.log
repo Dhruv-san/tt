@@ -2,15 +2,15 @@
 > web@0.1.0 dev
 > next dev
 
- ⚠ Port 3000 is in use by an unknown process, using available port 3001 instead.
+ ⚠ Port 3000 is in use by an unknown process, using available port 3002 instead.
    ▲ Next.js 15.5.14
-   - Local:        http://localhost:3001
-   - Network:      http://192.168.0.2:3001
+   - Local:        http://localhost:3002
+   - Network:      http://192.168.0.2:3002
 
  ✓ Starting...
- ✓ Ready in 3.1s
+ ✓ Ready in 2.7s
  ○ Compiling / ...
- ✓ Compiled / in 24.2s (1889 modules)
+ ✓ Compiled / in 16.5s (1889 modules)
 [DB] WARNING: DATABASE_URL is not set. Using default from schema or environment.
 prisma:error
 Invalid `prisma.user.count()` invocation:
@@ -49,7 +49,12 @@ Validation Error Count: 1
   errorCode: undefined,
   digest: '316187900'
 }
- GET / 500 in 25960ms
+ GET / 500 in 18078ms
+ ○ Compiling /dashboard ...
+ ✓ Compiled /dashboard in 2.5s (2118 modules)
+ GET /dashboard 200 in 2584ms
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url
 prisma:error
 Invalid `prisma.user.count()` invocation:
 
@@ -87,6 +92,7 @@ Validation Error Count: 1
   errorCode: undefined,
   digest: '316187900'
 }
- HEAD / 500 in 190ms
- ✓ Compiled in 12.6s (834 modules)
- ✓ Compiled in 2.5s (834 modules)
+ ✓ Compiled in 2.1s (1873 modules)
+ ✓ Compiled in 3.4s (1873 modules)
+ ✓ Compiled in 1036ms (836 modules)
+ ✓ Compiled in 325ms (836 modules)

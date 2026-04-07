@@ -5,8 +5,8 @@ export interface QuestionAttemptResult {
   isCorrect: boolean;
   timeTaken: number;
   subject: string | null;
-  topic?: string;
-  tag?: string;
+  topic?: string | null;
+  tag?: string | null;
   type: QuestionType;
 }
 
@@ -42,10 +42,11 @@ export function analyzePerformance(attempts: QuestionAttemptResult[]) {
 
   attempts.forEach((a) => {
     // If subject is missing or "General", we exclude it from analysis to maintain academic integrity
-    if (!a.subject || a.subject === "General") return;
+    if (!a.subject || a.subject === "General" || a.subject === "GENERAL") return;
 
     const subject = a.subject;
     const tag = a.tag || "";
+    // Ensure grouping by subject and specific academic tag
     const key = tag ? `${subject}|||${tag}` : subject;
 
     if (!topicMap[key]) topicMap[key] = { total: 0, correct: 0, time: 0, subject, tag };
@@ -54,7 +55,7 @@ export function analyzePerformance(attempts: QuestionAttemptResult[]) {
     topicMap[key].time += a.timeTaken;
 
     // Type Stats
-    const type = a.type;
+    const type = a.type || "CONCEPTUAL";
     if (!typeMap[type]) typeMap[type] = { total: 0, correct: 0, time: 0 };
     typeMap[type].total += 1;
     if (a.isCorrect) typeMap[type].correct += 1;
@@ -62,7 +63,7 @@ export function analyzePerformance(attempts: QuestionAttemptResult[]) {
   });
 
   const topicStats: TopicPerformance[] = Object.entries(topicMap).map(([key, stats]) => {
-    const accuracy = (stats.correct / stats.total) * 100;
+    const accuracy = stats.total > 0 ? (stats.correct / stats.total) * 100 : 0;
     return {
       subject: stats.subject,
       tag: stats.tag,
@@ -78,7 +79,7 @@ export function analyzePerformance(attempts: QuestionAttemptResult[]) {
     type: type as QuestionType,
     total: stats.total,
     correct: stats.correct,
-    accuracy: (stats.correct / stats.total) * 100,
+    accuracy: stats.total > 0 ? (stats.correct / stats.total) * 100 : 0,
     avgTime: stats.time / stats.total,
   }));
 
