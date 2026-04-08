@@ -96,14 +96,15 @@ export default function ResultsClient() {
             >
               <RefreshCw className="mr-2 h-4 w-4 md:h-5 md:w-5" /> Retake Mock
             </Button>
-            <Link href="/dashboard" className="flex-1">
-              <Button
-                variant="outline"
-                className="w-full h-14 md:h-16 rounded-xl md:rounded-2xl font-black text-xs md:text-sm uppercase tracking-widest border-2 hover:bg-slate-50 transition-all active:scale-[0.98]"
-              >
+            <Button
+              asChild
+              variant="outline"
+              className="flex-1 h-14 md:h-16 rounded-xl md:rounded-2xl font-black text-xs md:text-sm uppercase tracking-widest border-2 hover:bg-slate-50 transition-all active:scale-[0.98]"
+            >
+              <Link href="/dashboard">
                 <LayoutDashboard className="mr-2 h-4 w-4 md:h-5 md:w-5" /> Back to Dashboard
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </Card>
 
@@ -136,9 +137,9 @@ export default function ResultsClient() {
                     {item.tag && <span className="text-slate-400 block text-[10px] md:text-xs mt-1 lowercase font-bold italic tracking-normal truncate">Sub-topic: {item.tag}</span>}
                   </h3>
 
-                  <p className="text-slate-500 text-xs md:text-sm font-medium leading-relaxed mb-8 flex-1 line-clamp-3">
+                  <div className="text-slate-500 text-xs md:text-sm font-medium leading-relaxed mb-8 flex-1 line-clamp-3">
                     {item.feedback}
-                  </p>
+                  </div>
 
                   <div className="space-y-3 mb-8 md:mb-10">
                     {item.actions.slice(0, 2).map((action, aIdx) => (

@@ -4,7 +4,7 @@ import { Sparkles, ArrowRight, User, Calendar, Rss, Zap } from "lucide-react";
 import Link from "next/link";
 
 export const metadata = {
-  title: "Exam Prep RSS Feed - EXAMREADY",
+  title: "Exam Prep RSS Feed - SCOREVAULT",
   description: "Real-time updates, mindset shifts, and exam alerts for serious competitive aspirants.",
 };
 
@@ -46,7 +46,7 @@ export default function UpdatesPage() {
         <div className="flex items-center justify-between mb-12 border-b-4 border-slate-900 pb-6">
           <div>
             <h1 className="text-4xl font-black text-slate-900 tracking-tighter uppercase flex items-center gap-3">
-              <Rss className="text-orange-500" /> EXAMREADY <span className="text-emerald-600">FEED</span>
+              <Rss className="text-orange-500" /> SCOREVAULT <span className="text-emerald-600">FEED</span>
             </h1>
             <p className="text-slate-500 font-bold text-sm uppercase tracking-widest mt-1">Real-time intelligence for aspirants</p>
           </div>

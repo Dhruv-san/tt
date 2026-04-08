@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const test = JSON.parse(JSON.stringify(rawTest));
 
   return {
-    title: `Free ${test.title} 2026 Mock Test - EXAMREADY`,
+    title: `Free ${test.title} 2026 Mock Test - SCOREVAULT`,
     description: `Take the authentic ${test.title} practice paper. ${test.duration} mins, ${test.totalMarks} marks. Designed by experts for 100% exam readiness.`,
   };
 }
@@ -54,7 +54,7 @@ export default async function TestDetailPage({ params }: { params: Promise<{ id:
   };
   const Icon = cat.icon;
 
-  const baseUrl = "https://examready.co";
+  const baseUrl = "https://scorevault.co";
 
   return (
     <div className="min-h-screen gradient-bg py-16 px-4">

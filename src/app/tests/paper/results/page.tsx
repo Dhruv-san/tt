@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { Metadata } from 'next';
 import { db } from "@/lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
@@ -17,6 +18,11 @@ import { analyzePerformance, generateFeedback } from "@/lib/improvement-engine";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import ResultsClient from "./results-client";
+
+export const metadata: Metadata = {
+  title: "Test Results | SCOREVAULT",
+  description: "Detailed analysis of your examination attempt and improvement roadmap.",
+};
 
 export default async function ResultsPage() {
   const session = await getServerSession(authOptions);
@@ -170,9 +176,9 @@ export default async function ResultsPage() {
 
                     <div className="flex-1 space-y-4 md:space-y-6">
                        <p className="text-slate-400 text-[9px] md:text-[10px] font-black uppercase tracking-[0.3em]">Heuristic Feedback:</p>
-                       <p className="text-lg md:text-xl font-bold leading-relaxed text-emerald-50">
-                         "{analysis.feedback}"
-                       </p>
+                       <div className="text-lg md:text-xl font-bold leading-relaxed text-emerald-50">
+                         <span>"{analysis.feedback}"</span>
+                       </div>
                     </div>
 
                     <div className="mt-8 md:mt-10 p-5 md:p-6 bg-white/5 rounded-2xl border border-white/10">

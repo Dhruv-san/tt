@@ -25,8 +25,8 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   }
 
   return {
-    title: `${name} ${type === 'PYQ' ? 'PYQs' : 'Mock Tests'} - EXAMREADY`,
-    description: `Practice ${name} competitive exam papers, mock tests, and previous year questions (PYQs) on EXAMREADY.`,
+    title: `${name} ${type === 'PYQ' ? 'PYQs' : 'Mock Tests'} - SCOREVAULT`,
+    description: `Practice ${name} competitive exam papers, mock tests, and previous year questions (PYQs) on SCOREVAULT.`,
   };
 }
 
