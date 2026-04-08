@@ -8,9 +8,9 @@
    - Network:      http://192.168.0.2:3002
 
  ✓ Starting...
- ✓ Ready in 2.7s
+ ✓ Ready in 2.8s
  ○ Compiling / ...
- ✓ Compiled / in 16.5s (1889 modules)
+ ✓ Compiled / in 15.6s (1889 modules)
 [DB] WARNING: DATABASE_URL is not set. Using default from schema or environment.
 prisma:error
 Invalid `prisma.user.count()` invocation:
@@ -49,14 +49,11 @@ Validation Error Count: 1
   errorCode: undefined,
   digest: '316187900'
 }
- GET / 500 in 18078ms
- ○ Compiling /dashboard ...
- ✓ Compiled /dashboard in 2.5s (2118 modules)
- GET /dashboard 200 in 2584ms
-[next-auth][warn][NEXTAUTH_URL]
-https://next-auth.js.org/warnings#nextauth_url
+ GET / 500 in 17590ms
+ ○ Compiling /subjects ...
+ ✓ Compiled /subjects in 1701ms (1895 modules)
 prisma:error
-Invalid `prisma.user.count()` invocation:
+Invalid `prisma.subject.findMany()` invocation:
 
 
 error: Environment variable not found: DATABASE_URL.
@@ -67,8 +64,8 @@ error: Environment variable not found: DATABASE_URL.
    |
 
 Validation Error Count: 1
- ⨯ Error [PrismaClientInitializationError]:
-Invalid `prisma.user.count()` invocation:
+Failed to fetch subjects: Error [PrismaClientInitializationError]:
+Invalid `prisma.subject.findMany()` invocation:
 
 
 error: Environment variable not found: DATABASE_URL.
@@ -80,19 +77,41 @@ error: Environment variable not found: DATABASE_URL.
 
 Validation Error Count: 1
     at <unknown> (-->  schema.prisma:7)
-    at async Home (src/app/page.tsx:29:21)
-  27 |
-  28 | export default async function Home() {
-> 29 |   const userCount = await db.user.count();
-     |                     ^
-  30 |   const testCount = await db.test.count();
-  31 |
-  32 |   return ( {
+    at async getSubjects (src/lib/actions/subject-actions.ts:8:22)
+    at async SubjectsPage (src/app/subjects/page.tsx:58:25)
+   6 | export async function getSubjects() {
+   7 |   try {
+>  8 |     const subjects = await db.subject.findMany({
+     |                      ^
+   9 |       orderBy: { name: 'asc' }
+  10 |     });
+  11 |     return JSON.parse(JSON.stringify(subjects)); {
   clientVersion: '6.2.1',
-  errorCode: undefined,
-  digest: '316187900'
+  errorCode: undefined
 }
- ✓ Compiled in 2.1s (1873 modules)
- ✓ Compiled in 3.4s (1873 modules)
- ✓ Compiled in 1036ms (836 modules)
- ✓ Compiled in 325ms (836 modules)
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ GET /subjects 200 in 2764ms
+ ○ Compiling /api/auth/[...nextauth] ...
+ ✓ Compiled /api/auth/[...nextauth] in 1756ms (2121 modules)
+[DB] WARNING: DATABASE_URL is not set. Using default from schema or environment.
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url
+ GET /api/auth/session 200 in 4249ms
+ ○ Compiling /dashboard ...
+ ✓ Compiled /dashboard in 750ms (2136 modules)
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url
+ GET /dashboard 200 in 1433ms
+ GET /api/auth/session 200 in 62ms
+[DB] WARNING: DATABASE_URL is not set. Using default from schema or environment.
+ GET /dashboard 200 in 964ms
+ GET /api/auth/session 200 in 321ms
+[DB] WARNING: DATABASE_URL is not set. Using default from schema or environment.
+ ○ Compiling /tests/paper/results ...
+ ✓ Compiled /tests/paper/results in 3.9s (2163 modules)
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url
+ GET /tests/paper/results?id=dummy 200 in 5082ms
+ GET /api/auth/session 200 in 82ms
+[DB] WARNING: DATABASE_URL is not set. Using default from schema or environment.
+ ✓ Compiled in 5.5s (2170 modules)

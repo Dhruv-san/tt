@@ -236,7 +236,7 @@ export async function submitAttempt(
         questionId: q.id,
         isCorrect: userAnswer !== undefined && isCorrect,
         timeTaken: questionTimes[q.id] || 0,
-        subject: q.subject || null,
+        subject: q.subject || test.subject || null,
         topic: q.topic || "",
         tag: q.tagSerialNumber || "",
         type: q.type
@@ -296,6 +296,27 @@ export async function submitAttempt(
           },
         },
       });
+
+      // Persistence of Academic Weaknesses Detected in this Attempt
+      const subjectScores: Record<string, { correct: number; total: number }> = {};
+      questionResults.forEach((qr: any) => {
+        if (qr.subject && qr.subject !== "General" && qr.subject !== "GENERAL") {
+          if (!subjectScores[qr.subject]) subjectScores[qr.subject] = { correct: 0, total: 0 };
+          subjectScores[qr.subject].total += 1;
+          if (qr.isCorrect) subjectScores[qr.subject].correct += 1;
+        }
+      });
+
+      for (const [subject, stats] of Object.entries(subjectScores)) {
+        const accuracy = (stats.correct / stats.total) * 100;
+        if (accuracy < 50 && stats.total >= 3) {
+          await tx.weakness.upsert({
+            where: { userId_topic: { userId, topic: subject } },
+            update: { lastDetectedAt: new Date(), priority: "HIGH" },
+            create: { userId, topic: subject, priority: "HIGH" },
+          });
+        }
+      }
 
       return attempt;
     });

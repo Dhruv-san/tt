@@ -101,12 +101,24 @@ export default async function DashboardPage() {
     }))
     .sort((a, b) => b.accuracy - a.accuracy);
 
-  // Determine Recommended Topic
-  const recommendedTopic = user.weaknesses && user.weaknesses[0]?.topic
-    ? user.weaknesses[0].topic
-    : subjectPerformances.length > 0
-      ? subjectPerformances[subjectPerformances.length - 1].subject
-      : "Mathematics";
+  const derivedWeaknesses = subjectPerformances
+    .filter(p => p.accuracy < 50)
+    .reverse()
+    .slice(0, 5)
+    .map(p => ({
+      id: `derived-${p.subject}`,
+      topic: p.subject,
+      priority: "AUTO",
+      lastDetectedAt: new Date().toISOString()
+    }));
+
+  const displayWeaknesses = user.weaknesses && user.weaknesses.length > 0
+    ? user.weaknesses
+    : derivedWeaknesses;
+
+  const recommendedTopic = displayWeaknesses && displayWeaknesses.length > 0
+    ? displayWeaknesses[0].topic
+    : (subjectPerformances.length > 0 ? subjectPerformances[subjectPerformances.length - 1].subject : "General Awareness");
 
   return (
     <div className="min-h-screen bg-slate-50 py-6 md:py-12 px-4 md:px-10">
@@ -234,12 +246,12 @@ export default async function DashboardPage() {
                   <p className="text-rose-100 font-bold uppercase text-[8px] tracking-widest opacity-80">Precision Mapping</p>
                </div>
                <CardContent className="p-6 md:p-8 space-y-4">
-                  {user.weaknesses && user.weaknesses.length > 0 ? (
-                    user.weaknesses.map((w: any) => (
+                  {displayWeaknesses && displayWeaknesses.length > 0 ? (
+                    displayWeaknesses.map((w: any) => (
                       <Link href={`/tests/practice?topic=${encodeURIComponent(w.topic)}`} key={w.id} className="block group">
                         <div className="p-4 md:p-5 rounded-2xl bg-rose-50 border border-rose-100 group-hover:bg-rose-100 transition-all cursor-pointer">
                           <div className="flex justify-between items-start mb-1.5">
-                            <p className="font-black text-xs text-rose-900 uppercase tracking-tight truncate">{w.topic}</p>
+                            <p className="font-black text-xs text-rose-900 uppercase tracking-tight line-clamp-2 min-h-[2.5rem]">{w.topic}</p>
                             <ChevronRight size={12} className="text-rose-300 group-hover:translate-x-1 transition-transform shrink-0" />
                           </div>
                           <div className="flex items-center gap-2">
