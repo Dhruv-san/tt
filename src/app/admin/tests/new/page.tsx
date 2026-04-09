@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { FileUp, CheckCircle, GraduationCap, AlertCircle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { getSubjects } from "@/lib/actions/subject-actions";
 import { getExams } from "@/lib/actions/exam-actions";
 

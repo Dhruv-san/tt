@@ -5,8 +5,19 @@ import { authOptions } from "@/lib/auth-options";
 import { redirect } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, XCircle, Clock, Trophy, BarChart3, BrainCircuit, Sparkles } from "lucide-react";
-import { analyzeMistakes } from "@/lib/mistake-analyzer";
+import {
+  CheckCircle,
+  XCircle,
+  Clock,
+  Trophy,
+  BarChart3,
+  BrainCircuit,
+  Sparkles,
+  Zap,
+  Target
+} from "lucide-react";
+import { calculateIntelligenceMetrics } from "@/lib/analytics";
+import { generateImprovementPlan } from "@/lib/improvement-engine";
 
 export default async function ResultsPage() {
   const session = await getServerSession(authOptions);
@@ -16,7 +27,13 @@ export default async function ResultsPage() {
   try {
     const rawAttempts = await db.attempt.findMany({
       where: { userId: (session.user as any).id },
-      include: { test: true },
+      include: {
+        test: {
+          include: {
+            questions: true
+          }
+        }
+      },
       orderBy: { createdAt: "desc" },
       take: 2,
     });
@@ -47,13 +64,10 @@ export default async function ResultsPage() {
 
       <div className="grid grid-cols-1 gap-12">
         {attempts.map((attempt, index) => {
-          const analysis = analyzeMistakes(
-            attempt.correctCount,
-            attempt.incorrectCount,
-            attempt.test.totalMarks / (attempt.test.totalMarks / 100), // Approximate total questions if not stored
-            attempt.timeTaken,
-            attempt.test.duration * 60
-          );
+          // Integration of new Analysis Loop
+          const questionsByTestId = { [attempt.testId]: attempt.test.questions };
+          const metrics = calculateIntelligenceMetrics([attempt], questionsByTestId);
+          const improvement = generateImprovementPlan(metrics.subjectPerformances);
 
           return (
             <div key={attempt.id} className="relative">
@@ -103,17 +117,17 @@ export default async function ResultsPage() {
                          <div className="text-[10px] font-black text-blue-600/60 uppercase tracking-widest">Time Taken</div>
                       </div>
                       <div className="bg-orange-50 p-8 rounded-[2.5rem] border border-orange-100 flex flex-col items-center text-center transition-transform hover:scale-105">
-                         <BarChart3 className="h-8 w-8 text-orange-600 mb-3" />
+                         <Target className="h-8 w-8 text-orange-600 mb-3" />
                          <div className="text-3xl font-black text-orange-700 leading-none mb-1">
-                           {analysis.accuracy}%
+                           {Math.round(metrics.overallAccuracy)}%
                          </div>
-                         <div className="text-[10px] font-black text-orange-600/60 uppercase tracking-widest">Precision</div>
+                         <div className="text-[10px] font-black text-orange-600/60 uppercase tracking-widest">Accuracy</div>
                       </div>
                     </div>
                   </div>
                 </Card>
 
-                {/* ML Mistake Analyzer Card */}
+                {/* Intelligence Loop Feedback Card */}
                 <Card className="border-none shadow-2xl rounded-[3rem] overflow-hidden bg-slate-900 text-white flex flex-col relative group">
                   <div className="absolute inset-0 bg-emerald-600/10 opacity-0 group-hover:opacity-100 transition-opacity" />
                   <div className="p-10 flex-1 relative z-10 flex flex-col">
@@ -121,21 +135,32 @@ export default async function ResultsPage() {
                        <div className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center">
                           <BrainCircuit className="h-6 w-6 text-white" />
                        </div>
-                       <h3 className="text-xl font-black uppercase tracking-tighter italic">Answer Engine v2.0</h3>
+                       <h3 className="text-xl font-black uppercase tracking-tighter italic">Intelligence Engine</h3>
                     </div>
 
                     <div className="flex-1 space-y-6">
-                       <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">ML-Heuristic Feedback:</p>
-                       <p className="text-xl font-bold leading-relaxed text-emerald-50">
-                         "{analysis.feedback}"
-                       </p>
+                       <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">Performance Insight:</p>
+                       <div className="space-y-4">
+                         {improvement.weaknesses.length > 0 ? (
+                           improvement.weaknesses.slice(0, 2).map((w, i) => (
+                             <p key={i} className="text-sm font-bold leading-relaxed text-emerald-50 border-l-2 border-emerald-500 pl-4">
+                               {w}
+                             </p>
+                           ))
+                         ) : (
+                           <p className="text-sm font-bold leading-relaxed text-emerald-50 border-l-2 border-emerald-500 pl-4">
+                             Excellent performance across all identified topics in this test.
+                           </p>
+                         )}
+                       </div>
                     </div>
 
                     <div className="mt-10 p-6 bg-white/5 rounded-2xl border border-white/10">
-                       <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Analysis Hub</div>
-                       <p className="text-xs font-medium text-slate-400 leading-relaxed italic">
-                         Operating using high-level machine learning algorithms synced with Lucknow's Hazratganj academic patterns.
-                       </p>
+                       <div className="flex items-center gap-2 mb-2">
+                          <Zap size={12} className="text-emerald-400" />
+                          <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Confidence Score</div>
+                       </div>
+                       <div className="text-2xl font-black text-emerald-400">{metrics.confidenceScore}%</div>
                     </div>
                   </div>
                 </Card>

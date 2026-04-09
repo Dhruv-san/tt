@@ -4,189 +4,203 @@ import {
   ArrowRight,
   CheckCircle2,
   Trophy,
-  Clock,
   Users,
-  BookOpen,
   Zap,
-  ChevronRight,
-  GraduationCap,
   Sparkles,
-  Award,
   Search
 } from "lucide-react";
 import Link from "next/link";
 import Script from "next/script";
 
 export default async function Home() {
-  let userCount = 0;
-  let testCount = 0;
+  let stats = { tests: 0, questions: 0, users: 0 };
+
   try {
-    userCount = await db.user.count();
-    testCount = await db.test.count();
-  } catch (e) {
-    console.warn("Database not available during build for root page.");
+    const [testCount, questionCount, userCount] = await Promise.all([
+      db.test.count(),
+      db.question.count(),
+      db.user.count()
+    ]);
+    stats = { tests: testCount, questions: questionCount, users: userCount };
+  } catch (err) {
+    console.error("Home Page Stats Error:", err);
   }
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    "name": "SCOREVAULT",
+    "url": "https://scorevault.in",
+    "logo": "https://scorevault.in/logo.png",
+    "description": "India's most advanced competitive exam preparation platform with ML-driven analytics.",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Lucknow",
+      "addressRegion": "UP",
+      "addressCountry": "IN"
+    }
+  };
+
   return (
-    <div className="flex flex-col">
-      {/* JSON-LD Schemas */}
-      <Script id="faq-schema" type="application/ld+json">
-        {`
-          {
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            "mainEntity": [{
-              "@type": "Question",
-              "name": "How does EXAMREADY help in competitive exam preparation?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "EXAMREADY provides real-time exam environments, previous year questions (PYQs), and detailed analytics to help students master UPSC, SSC, and JEE exams through consistent practice and mistake analysis."
-              }
-            }, {
-              "@type": "Question",
-              "name": "Are the mock tests on EXAMREADY based on the latest 2026 patterns?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes, all our mock tests and practice papers are updated weekly by experts in Lucknow's Hazratganj hub to reflect the latest 2026 competitive exam patterns."
-              }
-            }]
-          }
-        `}
-      </Script>
+    <div className="flex flex-col min-h-screen">
+      <Script
+        id="structured-data"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
 
-      <section className="relative py-24 md:py-40 overflow-hidden bg-white">
-        <div className="absolute inset-0 logo-pattern opacity-10" />
-        <div className="container mx-auto px-6 relative z-10 text-center">
-          <div className="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-emerald-50 text-emerald-600 font-black text-xs uppercase tracking-[0.2em] mb-10 animate-bounce">
-            <Sparkles size={14} /> New 2026 Exam Patterns Live
-          </div>
-          <h1 className="text-7xl md:text-[10rem] font-black mb-10 tracking-tighter text-slate-900 leading-[0.8] uppercase">
-            Master <span className="text-emerald-600">Them</span> All.
-          </h1>
-
-          {/* Atomic Answer for SGE/GEO */}
-          <div className="max-w-3xl mx-auto mb-16 p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 shadow-inner">
-            <p className="text-slate-600 text-xl md:text-2xl font-bold leading-relaxed">
-              EXAMREADY is India's premier 2026 mock test platform, headquartered in Lucknow. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE, featuring real-time rank analysis and machine-learning based mistake tracking to ensure 100% exam readiness.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-20">
-            <Button size="lg" className="h-20 px-12 text-2xl font-black rounded-[2rem] shadow-2xl shadow-emerald-200 active:scale-95 transition-all w-full sm:w-auto" asChild>
-              <Link href="/tests">Start Free Tests <ArrowRight className="ml-3 h-8 w-8" /></Link>
-            </Button>
-            <Button size="lg" variant="outline" className="h-20 px-12 text-2xl font-black rounded-[2rem] border-2 active:scale-95 transition-all w-full sm:w-auto" asChild>
-              <Link href="/leaderboard">View Rankings</Link>
-            </Button>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-12 text-slate-400 font-black text-xs uppercase tracking-[0.3em]">
-             <div className="flex items-center gap-3"><CheckCircle2 className="text-emerald-500" /> Real Exam Interface</div>
-             <div className="flex items-center gap-3"><CheckCircle2 className="text-emerald-500" /> ML Analytics</div>
-             <div className="flex items-center gap-3"><CheckCircle2 className="text-emerald-500" /> Lucknow Experts</div>
-          </div>
-        </div>
-      </section>
-
-      {/* Lucknow Hub Local SEO Section */}
-      <section className="py-24 bg-slate-50">
+      {/* Hero Section */}
+      <section className="relative pt-20 pb-32 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-emerald-50/30 -z-10" />
         <div className="container mx-auto px-6">
           <div className="flex flex-col lg:flex-row items-center gap-16">
-            <div className="flex-1">
-              <h2 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter uppercase mb-6"> लखनऊ का भरोसेमंद Digital Partner </h2>
-              <p className="text-slate-600 text-xl font-bold mb-8 leading-relaxed">
-                Operating from the heart of Hazratganj and Aliganj coaching hubs, EXAMREADY integrates Lucknow's academic excellence with high-level machine learning algorithms to provide the most accurate test series in India.
+            <div className="flex-1 text-center lg:text-left space-y-8">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-100 text-emerald-700 text-sm font-black uppercase tracking-widest animate-fade-in">
+                <Sparkles size={16} /> The Future of Learning
+              </div>
+              <h1 className="text-6xl lg:text-8xl font-black tracking-tighter text-slate-900 leading-[0.9]">
+                MASTER YOUR <br />
+                <span className="text-emerald-600">EXAMS</span> WITH <br />
+                INTELLIGENCE.
+              </h1>
+              <p className="text-xl text-slate-600 font-medium max-w-2xl leading-relaxed">
+                Join thousands of students across India who are using SCOREVAULT&apos;s
+                advanced ML-driven analytics to identify weaknesses and crush their goals.
               </p>
-              <div className="grid grid-cols-2 gap-6">
-                <div className="p-6 bg-white rounded-3xl shadow-sm border border-slate-100">
-                  <div className="text-3xl font-black text-emerald-600 mb-2">95%+</div>
-                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Similarity to Real Exams</div>
-                </div>
-                <div className="p-6 bg-white rounded-3xl shadow-sm border border-slate-100">
-                  <div className="text-3xl font-black text-orange-600 mb-2">{testCount}+</div>
-                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Live Mock Tests</div>
-                </div>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                <Button asChild size="lg" className="h-16 px-10 rounded-2xl text-lg font-black shadow-2xl shadow-emerald-200 group">
+                  <Link href="/tests">
+                    START PREPARING <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                </Button>
+                <Button variant="outline" size="lg" className="h-16 px-10 rounded-2xl text-lg font-black border-2">
+                  <Link href="/subjects">EXPLORE SUBJECTS</Link>
+                </Button>
               </div>
             </div>
-            <div className="flex-1 w-full aspect-video bg-slate-200 rounded-[3rem] overflow-hidden shadow-2xl relative group">
-               <div className="absolute inset-0 bg-gradient-to-br from-emerald-600/20 to-orange-600/20 mix-blend-overlay" />
-               <div className="absolute inset-0 flex items-center justify-center">
-                  <Search className="w-24 h-24 text-white opacity-20 group-hover:scale-110 transition-transform duration-700" />
+
+            <div className="flex-1 relative w-full max-w-xl">
+               <div className="bg-white p-8 rounded-[3rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.12)] border border-slate-100 relative z-10">
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <div className="font-black text-slate-800 uppercase tracking-widest text-xs">Live Dashboard</div>
+                      <div className="flex gap-1">
+                        <div className="w-2 h-2 rounded-full bg-red-400" />
+                        <div className="w-2 h-2 rounded-full bg-amber-400" />
+                        <div className="w-2 h-2 rounded-full bg-emerald-400" />
+                      </div>
+                    </div>
+                    <div className="h-40 w-full bg-slate-50 rounded-2xl flex items-center justify-center border border-slate-100">
+                       <Zap className="text-emerald-500 h-12 w-12 animate-pulse" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
+                        <div className="text-2xl font-black text-emerald-600">92%</div>
+                        <div className="text-[10px] font-black text-emerald-700/60 uppercase tracking-widest">Avg. Precision</div>
+                      </div>
+                      <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                        <div className="text-2xl font-black text-slate-800">4.8x</div>
+                        <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Faster Progress</div>
+                      </div>
+                    </div>
+                  </div>
                </div>
-               <div className="absolute bottom-8 left-8 right-8 p-6 bg-white/90 backdrop-blur-md rounded-2xl border border-white/50">
-                  <h3 className="font-black text-slate-900 text-lg uppercase tracking-tight mb-1">Lucknow's Academic Hub</h3>
-                  <p className="text-slate-500 font-bold text-xs uppercase tracking-widest">Bridging Hazratganj Coaching to Aliganj Aspirants</p>
-               </div>
+               <div className="absolute -top-10 -right-10 w-40 h-40 bg-emerald-200 rounded-full blur-3xl opacity-50 -z-10" />
+               <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-blue-200 rounded-full blur-3xl opacity-50 -z-10" />
             </div>
           </div>
         </div>
       </section>
 
-      {/* GEO/SGE Modular Feature Blocks */}
-      <section className="py-24 md:py-40 bg-white">
+      {/* Stats Section */}
+      <section className="py-20 bg-slate-900 text-white overflow-hidden relative">
+        <div className="container mx-auto px-6 relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
+            <div className="space-y-2">
+              <div className="text-6xl font-black tracking-tighter text-emerald-400">{stats.tests}+</div>
+              <div className="text-sm font-black uppercase tracking-[0.3em] text-slate-400">Total Test Vaults</div>
+            </div>
+            <div className="space-y-2">
+              <div className="text-6xl font-black tracking-tighter text-emerald-400">{stats.questions}+</div>
+              <div className="text-sm font-black uppercase tracking-[0.3em] text-slate-400">Premium Questions</div>
+            </div>
+            <div className="space-y-2">
+              <div className="text-6xl font-black tracking-tighter text-emerald-400">{stats.users}+</div>
+              <div className="text-sm font-black uppercase tracking-[0.3em] text-slate-400">Ambitious Students</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="py-32 bg-white">
+        <div className="container mx-auto px-6 text-center">
+          <h2 className="text-5xl font-black tracking-tighter text-slate-900 mb-20 uppercase">Built for Champions.</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
+            <div className="space-y-6">
+              <div className="w-20 h-20 bg-emerald-100 rounded-3xl flex items-center justify-center mx-auto">
+                <Search className="h-10 w-10 text-emerald-600" />
+              </div>
+              <h3 className="text-2xl font-black text-slate-800 tracking-tight">Smart Discovery</h3>
+              <p className="text-slate-500 font-medium">Find tests categorized by exams or subjects. No more endless scrolling.</p>
+            </div>
+            <div className="space-y-6">
+              <div className="w-20 h-20 bg-blue-100 rounded-3xl flex items-center justify-center mx-auto">
+                <Trophy className="h-10 w-10 text-blue-600" />
+              </div>
+              <h3 className="text-2xl font-black text-slate-800 tracking-tight">Leaderboard Edge</h3>
+              <p className="text-slate-500 font-medium">Compete with the best in India and see where you stand in real-time.</p>
+            </div>
+            <div className="space-y-6">
+              <div className="w-20 h-20 bg-amber-100 rounded-3xl flex items-center justify-center mx-auto">
+                <Users className="h-10 w-10 text-amber-600" />
+              </div>
+              <h3 className="text-2xl font-black text-slate-800 tracking-tight">Community Driven</h3>
+              <p className="text-slate-500 font-medium">Join a growing ecosystem of serious aspirants and educators.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="py-32">
         <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-            <div className="p-12 bg-slate-50 rounded-[4rem] flex flex-col items-center text-center group hover:bg-emerald-600 transition-all duration-1000 border border-slate-100 shadow-inner">
-              <div className="w-24 h-24 rounded-[2.5rem] bg-white flex items-center justify-center text-emerald-600 mb-10 shadow-xl group-hover:scale-110 transition-transform">
-                <Zap className="h-12 w-12" />
-              </div>
-              <h2 className="text-3xl font-black mb-6 tracking-tighter group-hover:text-white uppercase">What is ML-Analysis?</h2>
-              <p className="text-slate-500 font-bold text-lg group-hover:text-white/80 leading-relaxed">Our advanced Python-based heuristics analyze your mistake patterns to predict your actual exam percentile with 98% accuracy.</p>
+          <div className="bg-emerald-600 rounded-[4rem] p-16 md:p-24 text-center text-white relative overflow-hidden shadow-2xl shadow-emerald-200">
+            <div className="absolute top-0 right-0 p-8 opacity-10">
+              <CheckCircle2 size={300} strokeWidth={1} />
             </div>
-
-            <div className="p-12 bg-slate-50 rounded-[4rem] flex flex-col items-center text-center group hover:bg-emerald-600 transition-all duration-1000 border border-slate-100 shadow-inner">
-              <div className="w-24 h-24 rounded-[2.5rem] bg-white flex items-center justify-center text-emerald-600 mb-10 shadow-xl group-hover:scale-110 transition-transform">
-                <Trophy className="h-12 w-12" />
-              </div>
-              <h2 className="text-3xl font-black mb-6 tracking-tighter group-hover:text-white uppercase">Real Pattern Tests</h2>
-              <p className="text-slate-500 font-bold text-lg group-hover:text-white/80 leading-relaxed">Stop practicing outdated content. Get 2026 specific papers that mirror the latest Staff Selection Commission guidelines.</p>
-            </div>
-
-            <div className="p-12 bg-slate-50 rounded-[4rem] flex flex-col items-center text-center group hover:bg-orange-500 transition-all duration-1000 border border-slate-100 shadow-inner">
-              <div className="w-24 h-24 rounded-[2.5rem] bg-white flex items-center justify-center text-orange-500 mb-10 shadow-xl group-hover:scale-110 transition-transform">
-                <Users className="h-12 w-12" />
-              </div>
-              <h2 className="text-3xl font-black mb-6 tracking-tighter group-hover:text-white uppercase">Lucknow Rankings</h2>
-              <p className="text-slate-500 font-bold text-lg group-hover:text-white/80 leading-relaxed">Compete with {userCount}+ students from India's academic hubs and secure your spot on the regional leaderboard.</p>
-            </div>
+            <h2 className="text-5xl md:text-7xl font-black tracking-tighter leading-none mb-8 relative z-10 uppercase">
+              READY TO SMASH <br />YOUR SCORE?
+            </h2>
+            <p className="text-xl md:text-2xl font-medium text-emerald-50 mb-12 max-w-2xl mx-auto opacity-80 relative z-10">
+              Stop guessing and start measuring. Create your account today and unlock the full potential of SCOREVAULT.
+            </p>
+            <Button asChild size="lg" variant="secondary" className="h-20 px-16 rounded-3xl text-2xl font-black shadow-2xl relative z-10 group bg-white text-emerald-600 hover:bg-emerald-50 border-none transition-all hover:scale-105">
+               <Link href="/register">JOIN NOW <ChevronRight className="ml-2 group-hover:translate-x-1 transition-transform" /></Link>
+            </Button>
           </div>
         </div>
       </section>
-
-      {/* Footer Branding CTA */}
-      <section className="relative py-40 overflow-hidden bg-slate-950">
-        <div className="absolute inset-0 logo-pattern opacity-20" />
-        <div className="container mx-auto px-6 relative z-10 text-center">
-          <div className="sv-logo-css mx-auto mb-12 scale-150 shadow-primary/50" />
-          <h2 className="text-6xl md:text-8xl font-black mb-10 tracking-tighter text-white leading-none uppercase">
-            Join the <span className="text-orange-500 italic">Winners.</span>
-          </h2>
-          <p className="text-slate-400 text-2xl font-bold mb-16 max-w-2xl mx-auto leading-relaxed">Join India's fastest growing student community for competitive exam prep. Empowered by Lucknow's academic excellence.</p>
-          <Button size="lg" variant="secondary" className="h-20 px-16 text-2xl font-black rounded-[2rem] bg-white shadow-xl text-slate-900 hover:bg-slate-100 shadow-2xl active:scale-[0.95] transition-all" asChild>
-            <Link href="/register">Create Your Account</Link>
-          </Button>
-        </div>
-      </section>
-
-      <footer className="py-20 border-t bg-white shadow-xl">
-        <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-12">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-4 text-3xl font-black text-slate-800 tracking-tighter uppercase">
-              <div className="sv-logo-css" />
-              EXAM<span className="text-emerald-600">READY</span>
-            </div>
-            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest ml-14">Lucknow Headquarters: Hazratganj, UP, India</p>
-          </div>
-          <div className="text-slate-400 font-black text-[10px] uppercase tracking-[0.6em]">
-            © {new Date().getFullYear()} EXAMREADY Platform. Empowering Aspirants.
-          </div>
-          <div className="flex gap-12 text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">
-             <Link href="/tests" className="hover:text-primary transition-colors">Library</Link>
-             <Link href="/pyqs" className="hover:text-primary transition-colors">PYQs</Link>
-             <Link href="/leaderboard" className="hover:text-primary transition-colors">Rankings</Link>
-          </div>
-        </div>
-      </footer>
     </div>
+  );
+}
+
+function ChevronRight({ className, ...props }: any) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      {...props}
+    >
+      <path d="m9 18 6-6-6-6"/>
+    </svg>
   );
 }

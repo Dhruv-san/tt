@@ -1,3 +1,5 @@
+"use server";
+
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { TestType } from "@prisma/client";
@@ -167,7 +169,7 @@ export async function deleteQuestion(questionId: string, testId: string) {
   }
 }
 
-export async function bulkAddQuestions(testId: string, questions: any[]) {
+export async function bulkAddQuestions(testId: string, questions: { text: string; subject?: string; options: string[]; correctOption: number; marks?: number; tagSerialNumber?: string }[]) {
   try {
     await db.question.createMany({
       data: questions.map(q => ({
@@ -175,8 +177,8 @@ export async function bulkAddQuestions(testId: string, questions: any[]) {
         text: q.text,
         subject: q.subject || "General",
         options: q.options,
-        correctOption: parseInt(q.correctOption) || 0,
-        marks: parseInt(q.marks) || 1,
+        correctOption: q.correctOption || 0,
+        marks: q.marks || 1,
         tagSerialNumber: q.tagSerialNumber || null,
       })),
     });
@@ -224,7 +226,6 @@ export async function submitAttempt(testId: string, userId: string | null, answe
     });
 
     if (!userId) {
-       // Return calculated metrics for guests without saving to DB
        return {
          score,
          correctCount,
@@ -249,7 +250,6 @@ export async function submitAttempt(testId: string, userId: string | null, answe
       },
     });
 
-    // Update cumulative score
     await db.user.update({
       where: { id: userId },
       data: {
@@ -334,5 +334,24 @@ export async function toggleAdminReview(questionId: string, testId: string) {
   } catch (error) {
     console.error("Error toggling admin review:", error);
     throw new Error("Failed to toggle review status");
+  }
+}
+
+export async function bulkUpdateQuestions(testId: string, topic: string, tagSerialNumber: string) {
+  try {
+    await db.question.updateMany({
+      where: { testId },
+      data: {
+        topic,
+        tagSerialNumber,
+      },
+    });
+
+    revalidatePath(`/admin/tests/${testId}`);
+    revalidatePath(`/tests/paper/${testId}`);
+    return { success: true };
+  } catch (error) {
+    console.error("Error in bulk update questions:", error);
+    throw new Error("Failed to bulk update questions");
   }
 }

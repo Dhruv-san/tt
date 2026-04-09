@@ -15,6 +15,7 @@ import { ReviewToggle } from "./review-toggle";
 import { QuestionForm } from "./question-form";
 import { DeleteQuestionButton } from "./delete-question-button";
 import { BulkImportDialog } from "./bulk-import-dialog";
+import { BulkUpdateDialog } from "./bulk-update-dialog";
 
 export function ManageQuestionsClient({ test, availableSubjects }: { test: any, availableSubjects: string[] }) {
   const [search, setSearch] = useState("");
@@ -40,6 +41,7 @@ export function ManageQuestionsClient({ test, availableSubjects }: { test: any, 
         </div>
 
         <div className="flex items-center gap-3 w-full md:w-auto">
+          <BulkUpdateDialog testId={test.id} />
           <BulkImportDialog testId={test.id} />
           <QuestionForm testId={test.id} availableSubjects={availableSubjects} />
         </div>

@@ -17,29 +17,29 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "EXAMREADY - Master Your Competitive Exams with Mock Tests",
-  description: "EXAMREADY is India's premier 2026 mock test platform, headquartered in Lucknow. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE with ML-based analytics.",
-  keywords: ["UPSC mock tests", "SSC practice papers", "JEE entrance prep", "banking exams Lucknow", "competitive exams India", "PYQs", "EXAMREADY"],
-  authors: [{ name: "EXAMREADY Team" }],
+  title: "SCOREVAULT - Master Your Competitive Exams with Mock Tests",
+  description: "SCOREVAULT is India's premier mock test platform. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE with ML-based analytics.",
+  keywords: ["UPSC mock tests", "SSC practice papers", "JEE entrance prep", "competitive exams India", "PYQs", "SCOREVAULT"],
+  authors: [{ name: "SCOREVAULT Team" }],
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://examready.co",
-    siteName: "EXAMREADY",
-    title: "EXAMREADY - Master Your Competitive Exams",
+    url: "https://scorevault.in",
+    siteName: "SCOREVAULT",
+    title: "SCOREVAULT - Master Your Competitive Exams",
     description: "Practice with high-quality mock tests and PYQs for UPSC, SSC, JEE, and more.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "EXAMREADY Platform",
+        alt: "SCOREVAULT Platform",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "EXAMREADY - Mock Tests & PYQs",
+    title: "SCOREVAULT - Mock Tests & PYQs",
     description: "The most effective way to prepare for Indian competitive exams.",
     images: ["/og-image.png"],
   },
@@ -71,28 +71,25 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        {/* Educational Organization & Local Business Schema */}
         <Script id="org-jsonld" type="application/ld+json" strategy="afterInteractive">
           {`
             {
               "@context": "https://schema.org",
               "@type": "EducationalOrganization",
-              "@id": "https://examready.co/#organization",
-              "name": "EXAMREADY",
-              "url": "https://examready.co",
+              "@id": "https://scorevault.in/#organization",
+              "name": "SCOREVAULT",
+              "url": "https://scorevault.in",
               "logo": {
                 "@type": "ImageObject",
-                "url": "https://examready.co/logo.png",
+                "url": "https://scorevault.in/logo.png",
                 "width": 512,
                 "height": 512
               },
               "description": "Premium mock test platform for Indian competitive exams like UPSC, SSC, and JEE.",
               "address": {
                 "@type": "PostalAddress",
-                "streetAddress": "Hazratganj",
                 "addressLocality": "Lucknow",
                 "addressRegion": "Uttar Pradesh",
-                "postalCode": "226001",
                 "addressCountry": "IN"
               },
               "geo": {
@@ -104,26 +101,20 @@ export default function RootLayout({
                 "@type": "ContactPoint",
                 "telephone": "+91-522-0000000",
                 "contactType": "customer service"
-              },
-              "sameAs": [
-                "https://twitter.com/examready",
-                "https://facebook.com/examready",
-                "https://youtube.com/@DhruvFinance-m4n"
-              ]
+              }
             }
           `}
         </Script>
-        {/* WebSite Schema with SearchAction */}
         <Script id="site-jsonld" type="application/ld+json" strategy="afterInteractive">
           {`
             {
               "@context": "https://schema.org",
               "@type": "WebSite",
-              "name": "EXAMREADY",
-              "url": "https://examready.co",
+              "name": "SCOREVAULT",
+              "url": "https://scorevault.in",
               "potentialAction": {
                 "@type": "SearchAction",
-                "target": "https://examready.co/tests?q={search_term_string}",
+                "target": "https://scorevault.in/tests?q={search_term_string}",
                 "query-input": "required name=search_term_string"
               }
             }
