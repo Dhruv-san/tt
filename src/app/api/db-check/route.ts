@@ -2,44 +2,42 @@ import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const connectionString = process.env.DATABASE_URL || "";
-  const maskedUrl = connectionString ? connectionString.substring(0, 15) + "..." : "NOT SET";
+  const url = process.env.DATABASE_URL || "";
+  const maskedUrl = url ? url.substring(0, 15) + "..." + url.substring(url.length - 5) : "NOT SET";
+
+  const envKeys = Object.keys(process.env).filter(k =>
+    k.toUpperCase().includes('DATABASE') ||
+    k.toUpperCase().includes('POSTGRES') ||
+    k.toUpperCase().includes('URL')
+  );
 
   try {
-    const isMock = (db as any)._isMock || db.constructor.name === 'Object';
+    const isMock = (db as any)._isMock;
 
-    if (isMock) {
-      return NextResponse.json({
-        status: "mock_fallback",
-        message: "Application is using MOCK fallback. No real database connection.",
-        db_url_configured: !!connectionString,
-        db_url_preview: maskedUrl
-      });
+    let counts = {};
+    if (!isMock) {
+      counts = {
+        tests: await db.test.count(),
+        users: await db.user.count(),
+        subjects: await db.subject.count(),
+      };
     }
 
-    const [testCount, userCount, subjectCount, questionCount] = await Promise.all([
-      db.test.count(),
-      db.user.count(),
-      db.subject.count(),
-      db.question.count()
-    ]);
-
     return NextResponse.json({
-      status: "online",
-      db_url_preview: maskedUrl,
-      counts: {
-        tests: testCount,
-        users: userCount,
-        subjects: subjectCount,
-        questions: questionCount
-      }
+      status: isMock ? "MOCK_MODE" : "CONNECTED",
+      database_url_env_present: !!url,
+      masked_url: maskedUrl,
+      env_keys_found: envKeys,
+      counts: counts,
+      phase: process.env.NEXT_PHASE || "runtime"
     });
   } catch (error: any) {
-    console.error("DB Check Failed:", error);
     return NextResponse.json({
-      status: "error",
+      status: "ERROR",
       error: error.message,
-      db_url_preview: maskedUrl
+      database_url_env_present: !!url,
+      masked_url: maskedUrl,
+      env_keys_found: envKeys,
     }, { status: 500 });
   }
 }

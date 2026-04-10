@@ -1,37 +1,47 @@
 import { PrismaClient } from "@prisma/client";
 
 const createPrismaClient = () => {
-  const url = process.env.DATABASE_URL;
-  const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
+  // Hardcoded check for common render/neon env var names
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL;
   const isServer = typeof window === 'undefined';
+  const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
 
   if (isServer) {
-    console.log("[DB] Initializing. Phase:", process.env.NEXT_PHASE || "runtime");
-    console.log("[DB] Available Env Keys:", Object.keys(process.env).filter(k => !k.includes('SECRET') && !k.includes('PASSWORD') && !k.includes('TOKEN') && !k.includes('KEY')));
+    console.log("[DB] STARTUP LOGGING");
+    console.log("[DB] Phase:", process.env.NEXT_PHASE || "runtime");
+
+    if (url) {
+      console.log("[DB] DATABASE_URL found. Length:", url.length);
+      console.log("[DB] DATABASE_URL starts with:", url.substring(0, 15));
+    } else {
+      console.warn("[DB] NO DATABASE URL FOUND IN ANY KNOWN ENV VAR");
+      // Log all keys to find where it might be
+      console.log("[DB] All Env Keys:", Object.keys(process.env));
+    }
   }
 
-  // Build-time safety: Use proxy if building or URL is completely missing
-  if (!url || isBuild) {
-    if (isServer) console.warn("[DB] Using Proxy Fallback (Build or Missing URL).");
-    return createMockProxy();
-  }
-
-  // Runtime: Use standard PrismaClient
-  try {
-    if (isServer) console.log("[DB] Initializing standard PrismaClient with URL...");
-    const client = new PrismaClient({
-      datasources: {
-        db: {
-          url: url,
+  // Runtime: If we have a URL, use it.
+  if (url && url.trim() !== "") {
+    try {
+      if (isServer) console.log("[DB] Initializing standard PrismaClient...");
+      const client = new PrismaClient({
+        datasources: {
+          db: {
+            url: url,
+          },
         },
-      },
-    });
-    (client as any)._isMock = false;
-    return client;
-  } catch (error) {
-    if (isServer) console.error("[DB] Prisma initialization error:", error);
-    return createMockProxy();
+      });
+      (client as any)._isMock = false;
+      return client;
+    } catch (error) {
+      if (isServer) console.error("[DB] Initialization error:", error);
+      if (isBuild) return createMockProxy();
+      throw error;
+    }
   }
+
+  // Fallback for build or missing config
+  return createMockProxy();
 };
 
 function createMockProxy() {
@@ -40,34 +50,30 @@ function createMockProxy() {
     findMany: async () => [],
     findUnique: async () => null,
     findFirst: async () => null,
-    create: async () => ({}),
-    update: async () => ({}),
-    delete: async () => ({}),
-    upsert: async () => ({}),
-    createMany: async () => ({}),
-    updateMany: async () => ({}),
-    deleteMany: async () => ({}),
+    create: async () => ({ id: "mock-id" }),
+    update: async () => ({ id: "mock-id" }),
+    delete: async () => ({ id: "mock-id" }),
+    upsert: async () => ({ id: "mock-id" }),
+    createMany: async () => ({ count: 0 }),
+    updateMany: async () => ({ count: 0 }),
+    deleteMany: async () => ({ count: 0 }),
     aggregate: async () => ({}),
     groupBy: async () => [],
     _count: { select: async () => ({}) }
   };
 
-  const proxy = new Proxy({} as PrismaClient, {
+  return new Proxy({} as PrismaClient, {
     get: (target, prop) => {
       if (prop === "_isMock") return true;
       if (prop === "then") return undefined;
-      // Common Prisma properties
       if (prop === '$connect' || prop === '$disconnect') return async () => {};
       if (prop === '$transaction') return async (fn: any) => (typeof fn === 'function' ? fn(new Proxy({}, { get: () => mockModel })) : []);
       if (prop === '$on' || prop === '$use' || prop === '$extends') return () => ({});
 
-      // Model access
       if (typeof prop === 'string' && /^[a-z]/.test(prop)) return mockModel;
-
       return undefined;
     },
   });
-  return proxy;
 }
 
 const globalForPrisma = globalThis as unknown as {
