@@ -42,6 +42,17 @@ export default async function AdminPage() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-12">
         <div>
           <h1 className="text-4xl font-black tracking-tight text-slate-800 uppercase">Admin Dashboard</h1>
+          {(db as any)._isMock && (
+            <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-center gap-3 text-amber-700">
+              <div className="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center shrink-0">
+                <Zap className="h-5 w-5 fill-current" />
+              </div>
+              <div>
+                <p className="font-bold text-sm uppercase tracking-tight">Database Offline (Mock Mode)</p>
+                <p className="text-xs opacity-80 font-medium">The system is running on local fallback data. Changes will not be saved to the permanent vault. Please check your Neon DATABASE_URL.</p>
+              </div>
+            </div>
+          )}
           <p className="text-muted-foreground font-medium uppercase tracking-widest text-[10px] mt-1">Manage your examination vault</p>
         </div>
         <div className="flex flex-wrap gap-3">

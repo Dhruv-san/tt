@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://examready.co",
+    url: "https://scorevault.app",
     siteName: "SCOREVAULT",
     title: "SCOREVAULT - Master Your Competitive Exams",
     description: "Practice with high-quality mock tests and PYQs for UPSC, SSC, JEE, and more.",
@@ -77,12 +77,12 @@ export default function RootLayout({
             {
               "@context": "https://schema.org",
               "@type": "EducationalOrganization",
-              "@id": "https://examready.co/#organization",
+              "@id": "https://scorevault.app/#organization",
               "name": "SCOREVAULT",
-              "url": "https://examready.co",
+              "url": "https://scorevault.app",
               "logo": {
                 "@type": "ImageObject",
-                "url": "https://examready.co/logo.png",
+                "url": "https://scorevault.app/logo.png",
                 "width": 512,
                 "height": 512
               },
@@ -106,8 +106,8 @@ export default function RootLayout({
                 "contactType": "customer service"
               },
               "sameAs": [
-                "https://twitter.com/examready",
-                "https://facebook.com/examready",
+                "https://twitter.com/scorevault",
+                "https://facebook.com/scorevault",
                 "https://youtube.com/@DhruvFinance-m4n"
               ]
             }
@@ -120,10 +120,10 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "WebSite",
               "name": "SCOREVAULT",
-              "url": "https://examready.co",
+              "url": "https://scorevault.app",
               "potentialAction": {
                 "@type": "SearchAction",
-                "target": "https://examready.co/tests?q={search_term_string}",
+                "target": "https://scorevault.app/tests?q={search_term_string}",
                 "query-input": "required name=search_term_string"
               }
             }

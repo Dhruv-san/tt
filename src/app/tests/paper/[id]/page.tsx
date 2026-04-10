@@ -50,7 +50,7 @@ export default async function TestDetailPage({ params }: { params: Promise<{ id:
   };
   const Icon = cat.icon;
 
-  const baseUrl = "https://examready.co";
+  const baseUrl = "https://scorevault.app";
 
   return (
     <div className="min-h-screen gradient-bg py-16 px-4">
