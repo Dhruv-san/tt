@@ -1,7 +1,4 @@
 import { PrismaClient } from "@prisma/client";
-import { PrismaNeon } from "@prisma/adapter-neon";
-import { Pool, neonConfig } from "@neondatabase/serverless";
-import ws from "ws";
 
 const createPrismaClient = () => {
   const url = process.env.DATABASE_URL;
@@ -12,41 +9,23 @@ const createPrismaClient = () => {
     console.log("[DB] Initializing. Phase:", process.env.NEXT_PHASE || "runtime");
   }
 
-  // Build-time safety: If we are building and the URL is missing, return the Proxy.
-  if (!url && isBuild) {
-    console.warn("[DB] Build-time fallback enabled.");
+  // Build-time safety or missing URL: Return Proxy to avoid crashes during SSG
+  if (!url || (isBuild && !url)) {
+    if (isServer) console.warn("[DB] Using build-time proxy (DATABASE_URL missing or building).");
     return createMockProxy();
   }
 
-  if (url) {
-    try {
-      if (url.includes('neon.tech')) {
-        console.log("[DB] Using Neon Serverless Adapter");
-        if (isServer) {
-          neonConfig.webSocketConstructor = ws;
-        }
-        const pool = new Pool({ connectionString: url });
-        const adapter = new PrismaNeon(pool);
-        const client = new PrismaClient({ adapter });
-        (client as any)._isMock = false;
-        return client;
-      }
-
-      console.log("[DB] Using standard PrismaClient");
-      const client = new PrismaClient();
-      (client as any)._isMock = false;
-      return client;
-    } catch (error) {
-      console.error("[DB] Initialization error:", error);
-      if (isBuild) return createMockProxy();
-      throw error;
-    }
+  // Runtime: Use standard PrismaClient (Works with Neon & Render Postgres via pooled URL)
+  try {
+    if (isServer) console.log("[DB] Initializing standard PrismaClient...");
+    const client = new PrismaClient();
+    (client as any)._isMock = false;
+    return client;
+  } catch (error) {
+    if (isServer) console.error("[DB] Runtime initialization error:", error);
+    if (isBuild) return createMockProxy();
+    throw error;
   }
-
-  if (isServer) {
-    console.error("[DB] CRITICAL: No DATABASE_URL found!");
-  }
-  return createMockProxy();
 };
 
 function createMockProxy() {
@@ -74,6 +53,7 @@ function createMockProxy() {
       if (typeof prop === 'string' && /^[a-z]/.test(prop)) return mockModel;
       if (prop === '$connect' || prop === '$disconnect') return async () => {};
       if (prop === '$transaction') return async (fn: any) => (typeof fn === 'function' ? fn(new Proxy({}, { get: () => mockModel })) : []);
+      if (prop === '$on' || prop === '$use' || prop === '$extends') return () => ({});
       return undefined;
     },
   });
