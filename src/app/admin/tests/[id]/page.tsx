@@ -88,6 +88,12 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
               </Badge>
             )}
           </div>
+          {(db as any)._isMock && (
+            <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-center gap-3 text-amber-700">
+              <Zap className="h-5 w-5 fill-current" />
+              <p className="text-xs font-bold uppercase tracking-tight">Viewing in Mock Mode - Database connection missing</p>
+            </div>
+          )}
           <h1 className="text-4xl font-black tracking-tight text-slate-800 leading-tight">{test.title}</h1>
           <p className="text-slate-400 font-medium mt-1">{test.duration} Minutes • {test.totalMarks} Total Marks</p>
         </div>

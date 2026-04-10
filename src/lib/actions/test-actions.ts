@@ -1,3 +1,5 @@
+"use server";
+
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { TestType } from "@prisma/client";
@@ -224,7 +226,6 @@ export async function submitAttempt(testId: string, userId: string | null, answe
     });
 
     if (!userId) {
-       // Return calculated metrics for guests without saving to DB
        return {
          score,
          correctCount,
@@ -235,29 +236,64 @@ export async function submitAttempt(testId: string, userId: string | null, answe
        };
     }
 
-    const attempt = await db.attempt.create({
-      data: {
-        testId,
-        userId,
-        score,
-        correctCount,
-        incorrectCount,
-        timeTaken: durationUsed,
-        answers: answers as any,
-        completed: true,
-        endedAt: new Date(),
-      },
-    });
+    // Gamification Logic
+    const xpEarned = Math.max(0, score * 10 + correctCount * 5);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-    // Update cumulative score
-    await db.user.update({
-      where: { id: userId },
-      data: {
-        cumulativeScore: {
-          increment: score,
+    const user = await db.user.findUnique({ where: { id: userId } });
+    let currentStreak = user?.currentStreak || 0;
+    let longestStreak = user?.longestStreak || 0;
+    let level = user?.level || 1;
+    let xp = (user?.xp || 0) + xpEarned;
+
+    // Streak handling
+    if (user?.lastTestDate) {
+       const lastDate = new Date(user.lastTestDate);
+       lastDate.setHours(0, 0, 0, 0);
+       const diff = (today.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24);
+
+       if (diff === 1) {
+          currentStreak += 1;
+       } else if (diff > 1) {
+          currentStreak = 1;
+       }
+    } else {
+       currentStreak = 1;
+    }
+
+    if (currentStreak > longestStreak) longestStreak = currentStreak;
+
+    // Leveling up (every 1000 XP)
+    level = Math.floor(xp / 1000) + 1;
+
+    // Atomic update
+    const [attempt] = await db.$transaction([
+      db.attempt.create({
+        data: {
+          testId,
+          userId,
+          score,
+          correctCount,
+          incorrectCount,
+          timeTaken: durationUsed,
+          answers: answers as any,
+          completed: true,
+          endedAt: new Date(),
         },
-      },
-    });
+      }),
+      db.user.update({
+        where: { id: userId },
+        data: {
+          cumulativeScore: { increment: score },
+          xp,
+          level,
+          currentStreak,
+          longestStreak,
+          lastTestDate: new Date(),
+        },
+      })
+    ]);
 
     revalidatePath("/leaderboard");
     revalidatePath("/dashboard");
