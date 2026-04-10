@@ -1,13 +1,8 @@
-import { PrismaClient, ExamCategory, TestType, Role } from '@prisma/client'
-import { PrismaNeon } from '@prisma/adapter-neon'
-import { Pool } from '@neondatabase/serverless'
+import { PrismaClient, TestType, Role } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import 'dotenv/config'
 
-const connectionString = process.env.DATABASE_URL!
-const pool = new Pool({ connectionString })
-const adapter = new PrismaNeon(pool)
-const prisma = new PrismaClient({ adapter: adapter as any })
+const prisma = new PrismaClient()
 
 async function main() {
   const hashedPassword = await bcrypt.hash('admin123', 10)
@@ -28,7 +23,7 @@ async function main() {
   const tests = [
     {
       title: 'UPSC Prelims Mock Test 1',
-      category: ExamCategory.UPSC,
+      category: 'UPSC',
       type: TestType.MOCK_TEST,
       duration: 120,
       totalMarks: 200,
@@ -39,6 +34,7 @@ async function main() {
           correctOption: 1,
           explanation: 'The Right to Property was removed from Fundamental Rights by the 44th Amendment Act, 1978.',
           marks: 2,
+          subject: 'Polity'
         },
         {
           text: 'The concept of "Directive Principles of State Policy" was borrowed from which country?',
@@ -46,12 +42,13 @@ async function main() {
           correctOption: 1,
           explanation: 'DPSP were borrowed from the Irish Constitution.',
           marks: 2,
+          subject: 'Polity'
         }
       ]
     },
     {
       title: 'SSC CGL Tier 1 Quantitative Aptitude',
-      category: ExamCategory.SSC,
+      category: 'SSC',
       type: TestType.SUBJECT_PRACTICE,
       duration: 60,
       totalMarks: 50,
@@ -62,6 +59,7 @@ async function main() {
           correctOption: 0,
           explanation: 'Let numbers be 3x and 4x. LCM(3x, 4x) = 12x. 12x = 120 => x = 10. Sum = 3x + 4x = 7x = 70.',
           marks: 2,
+          subject: 'Mathematics'
         }
       ]
     }
