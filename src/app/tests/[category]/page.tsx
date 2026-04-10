@@ -24,8 +24,8 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   }
 
   return {
-    title: `${name} Mock Tests & PYQs - EXAMREADY`,
-    description: `Practice ${name} competitive exam papers, mock tests, and previous year questions (PYQs) on EXAMREADY.`,
+    title: `${name} Mock Tests & PYQs - SCOREVAULT`,
+    description: `Practice ${name} competitive exam papers, mock tests, and previous year questions (PYQs) on SCOREVAULT.`,
   };
 }
 

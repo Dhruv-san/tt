@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!test) return { title: 'Test Not Found' };
 
   return {
-    title: `Free ${test.title} 2026 Mock Test - EXAMREADY`,
+    title: `Free ${test.title} 2026 Mock Test - SCOREVAULT`,
     description: `Take the authentic ${test.title} practice paper. ${test.duration} mins, ${test.totalMarks} marks. Designed by Lucknow experts for 100% exam readiness.`,
   };
 }

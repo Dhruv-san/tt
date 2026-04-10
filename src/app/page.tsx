@@ -37,14 +37,14 @@ export default async function Home() {
             "@type": "FAQPage",
             "mainEntity": [{
               "@type": "Question",
-              "name": "How does EXAMREADY help in competitive exam preparation?",
+              "name": "How does SCOREVAULT help in competitive exam preparation?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "EXAMREADY provides real-time exam environments, previous year questions (PYQs), and detailed analytics to help students master UPSC, SSC, and JEE exams through consistent practice and mistake analysis."
+                "text": "SCOREVAULT provides real-time exam environments, previous year questions (PYQs), and detailed analytics to help students master UPSC, SSC, and JEE exams through consistent practice and mistake analysis."
               }
             }, {
               "@type": "Question",
-              "name": "Are the mock tests on EXAMREADY based on the latest 2026 patterns?",
+              "name": "Are the mock tests on SCOREVAULT based on the latest 2026 patterns?",
               "acceptedAnswer": {
                 "@type": "Answer",
                 "text": "Yes, all our mock tests and practice papers are updated weekly by experts in Lucknow's Hazratganj hub to reflect the latest 2026 competitive exam patterns."
@@ -67,7 +67,7 @@ export default async function Home() {
           {/* Atomic Answer for SGE/GEO */}
           <div className="max-w-3xl mx-auto mb-16 p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 shadow-inner">
             <p className="text-slate-600 text-xl md:text-2xl font-bold leading-relaxed">
-              EXAMREADY is India's premier 2026 mock test platform, headquartered in Lucknow. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE, featuring real-time rank analysis and machine-learning based mistake tracking to ensure 100% exam readiness.
+              SCOREVAULT is India's premier 2026 mock test platform, headquartered in Lucknow. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE, featuring real-time rank analysis and machine-learning based mistake tracking to ensure 100% exam readiness.
             </p>
           </div>
 
@@ -95,7 +95,7 @@ export default async function Home() {
             <div className="flex-1">
               <h2 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter uppercase mb-6"> लखनऊ का भरोसेमंद Digital Partner </h2>
               <p className="text-slate-600 text-xl font-bold mb-8 leading-relaxed">
-                Operating from the heart of Hazratganj and Aliganj coaching hubs, EXAMREADY integrates Lucknow's academic excellence with high-level machine learning algorithms to provide the most accurate test series in India.
+                Operating from the heart of Hazratganj and Aliganj coaching hubs, SCOREVAULT integrates Lucknow's academic excellence with high-level machine learning algorithms to provide the most accurate test series in India.
               </p>
               <div className="grid grid-cols-2 gap-6">
                 <div className="p-6 bg-white rounded-3xl shadow-sm border border-slate-100">
@@ -173,12 +173,12 @@ export default async function Home() {
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-4 text-3xl font-black text-slate-800 tracking-tighter uppercase">
               <div className="sv-logo-css" />
-              EXAM<span className="text-emerald-600">READY</span>
+              SCORE<span className="text-emerald-600">VAULT</span>
             </div>
             <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest ml-14">Lucknow Headquarters: Hazratganj, UP, India</p>
           </div>
           <div className="text-slate-400 font-black text-[10px] uppercase tracking-[0.6em]">
-            © {new Date().getFullYear()} EXAMREADY Platform. Empowering Aspirants.
+            © {new Date().getFullYear()} SCOREVAULT Platform. Empowering Aspirants.
           </div>
           <div className="flex gap-12 text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">
              <Link href="/tests" className="hover:text-primary transition-colors">Library</Link>
