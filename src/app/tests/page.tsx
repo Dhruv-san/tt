@@ -32,7 +32,7 @@ export default async function TestsPage() {
     <div className="min-h-screen gradient-bg py-20 px-6">
       <div className="container mx-auto max-w-6xl">
         <div className="text-center mb-20">
-          <Badge className="mb-4 px-4 py-1.5 rounded-full bg-primary/10 text-primary font-black uppercase tracking-[0.2em] text-[10px] border-none">
+          <Badge className="mb-4 px-4 py-1.5 rounded-full bg-primary/10 text-primary font-black uppercase tracking-[0.2em] text-xs border-none">
             Test Series Explorer
           </Badge>
           <h1 className="text-6xl md:text-7xl font-black text-slate-800 tracking-tighter uppercase mb-6">
@@ -54,14 +54,14 @@ export default async function TestsPage() {
                     <Icon className="h-10 w-10" />
                   </div>
                   <CardTitle className="text-3xl font-black text-slate-800 mb-2">{cat.name}</CardTitle>
-                  <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">{cat.desc}</p>
+                  <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">{cat.desc}</p>
                 </CardHeader>
 
                 <CardContent className="px-12 pb-8">
                   <div className="flex flex-wrap justify-center gap-2">
-                    <Badge variant="outline" className="rounded-lg font-bold text-[10px] uppercase text-slate-400 border-slate-100">Mock Tests</Badge>
-                    <Badge variant="outline" className="rounded-lg font-bold text-[10px] uppercase text-slate-400 border-slate-100">PYQs</Badge>
-                    <Badge variant="outline" className="rounded-lg font-bold text-[10px] uppercase text-slate-400 border-slate-100">Practice</Badge>
+                    <Badge variant="outline" className="rounded-lg font-bold text-xs uppercase text-slate-400 border-slate-100">Mock Tests</Badge>
+                    <Badge variant="outline" className="rounded-lg font-bold text-xs uppercase text-slate-400 border-slate-100">PYQs</Badge>
+                    <Badge variant="outline" className="rounded-lg font-bold text-xs uppercase text-slate-400 border-slate-100">Practice</Badge>
                   </div>
                 </CardContent>
 

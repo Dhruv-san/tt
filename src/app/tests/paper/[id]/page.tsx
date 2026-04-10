@@ -114,10 +114,10 @@ export default async function TestDetailPage({ params }: { params: Promise<{ id:
 
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-3 mb-6">
-                    <Badge variant="outline" className={`font-black text-[10px] uppercase tracking-widest ${cat.accent} ${cat.bg} border-none px-4 py-1.5 rounded-full`}>
+                    <Badge variant="outline" className={`font-black text-xs uppercase tracking-widest ${cat.accent} ${cat.bg} border-none px-4 py-1.5 rounded-full`}>
                       {cat.name}
                     </Badge>
-                    <Badge className="font-black text-[10px] uppercase tracking-widest bg-slate-100 text-slate-400 border-none px-4 py-1.5 rounded-full">
+                    <Badge className="font-black text-xs uppercase tracking-widest bg-slate-100 text-slate-400 border-none px-4 py-1.5 rounded-full">
                       {test.type.replace("_", " ")}
                     </Badge>
                   </div>
@@ -140,8 +140,8 @@ export default async function TestDetailPage({ params }: { params: Promise<{ id:
                       <table className="w-full text-sm">
                         <thead className="bg-white">
                            <tr>
-                             <th className="px-6 py-4 text-left font-black text-[10px] uppercase tracking-widest text-slate-400">Metric</th>
-                             <th className="px-6 py-4 text-left font-black text-[10px] uppercase tracking-widest text-slate-400">Details</th>
+                             <th className="px-6 py-4 text-left font-black text-xs uppercase tracking-widest text-slate-400">Metric</th>
+                             <th className="px-6 py-4 text-left font-black text-xs uppercase tracking-widest text-slate-400">Details</th>
                            </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">

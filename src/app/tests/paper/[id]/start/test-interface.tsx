@@ -212,7 +212,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
                     </span>
                     <span className="font-bold text-slate-600 text-sm md:text-base">Question {currentIdx + 1} of {test.questions.length}</span>
                   </div>
-                  <Badge variant="secondary" className="px-3 md:px-4 py-1.5 rounded-full bg-blue-100 text-blue-700 font-bold border-none text-[10px] md:text-xs">
+                  <Badge variant="secondary" className="px-3 md:px-4 py-1.5 rounded-full bg-blue-100 text-blue-700 font-bold border-none text-xs md:text-xs">
                     +{currentQuestion.marks} Marks
                   </Badge>
                 </div>
@@ -408,28 +408,28 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
           </div>
 
           <div className="mt-4 md:mt-6 p-4 md:p-6 bg-slate-50 rounded-[1.5rem] md:rounded-[2rem] border border-slate-100">
-            <h4 className="text-[10px] font-black mb-4 md:mb-6 text-slate-400 uppercase tracking-[0.2em]">Summary</h4>
+            <h4 className="text-xs font-black mb-4 md:mb-6 text-slate-400 uppercase tracking-[0.2em]">Summary</h4>
             <div className="space-y-3 md:space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="h-3 w-3 md:h-4 md:w-4 bg-emerald-600 rounded-sm md:rounded-md shadow-sm" />
-                  <span className="text-[10px] md:text-xs font-bold text-slate-600">Answered</span>
+                  <span className="text-xs md:text-xs font-bold text-slate-600">Answered</span>
                 </div>
-                <span className="text-[10px] md:text-xs font-black text-emerald-600">{Object.keys(answers).length}</span>
+                <span className="text-xs md:text-xs font-black text-emerald-600">{Object.keys(answers).length}</span>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="h-3 w-3 md:h-4 md:w-4 bg-purple-600 rounded-sm md:rounded-md shadow-sm" />
-                  <span className="text-[10px] md:text-xs font-bold text-slate-600">Review</span>
+                  <span className="text-xs md:text-xs font-bold text-slate-600">Review</span>
                 </div>
-                <span className="text-[10px] md:text-xs font-black text-purple-600">{markedForReview.size}</span>
+                <span className="text-xs md:text-xs font-black text-purple-600">{markedForReview.size}</span>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="h-3 w-3 md:h-4 md:w-4 bg-slate-200 rounded-sm md:rounded-md shadow-sm" />
-                  <span className="text-[10px] md:text-xs font-bold text-slate-600">Unvisited</span>
+                  <span className="text-xs md:text-xs font-bold text-slate-600">Unvisited</span>
                 </div>
-                <span className="text-[10px] md:text-xs font-black text-slate-400">{unansweredCount}</span>
+                <span className="text-xs md:text-xs font-black text-slate-400">{unansweredCount}</span>
               </div>
             </div>
           </div>

@@ -106,11 +106,11 @@ export const QuestionForm = ({
         <form onSubmit={handleSubmit} className="p-10 pt-0 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="md:col-span-2 space-y-2">
-              <Label htmlFor="text" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Question Content</Label>
+              <Label htmlFor="text" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Question Content</Label>
               <Textarea id="text" name="text" defaultValue={initialData?.text} placeholder="Enter the question text..." className="rounded-2xl min-h-[120px] border-slate-200 p-6 text-lg font-medium" required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="tagSerialNumber" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Tag Serial Number</Label>
+              <Label htmlFor="tagSerialNumber" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Tag Serial Number</Label>
               <div className="relative">
                 <Input
                   id="tagSerialNumber"
@@ -121,13 +121,13 @@ export const QuestionForm = ({
                 />
                 <Tag className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
               </div>
-              <p className="text-[9px] text-slate-400 font-medium mt-1 ml-1">Unique identifier for this question's tag/topic.</p>
+              <p className="text-[10px] text-slate-400 font-medium mt-1 ml-1">Unique identifier for this question's tag/topic.</p>
             </div>
           </div>
 
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Diagram Integration</Label>
+              <Label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Diagram Integration</Label>
               {!cloudName && (
                 <Badge variant="destructive" className="text-[8px] flex items-center gap-1 bg-rose-50 text-rose-600 border-none px-2 py-1">
                   <AlertCircle className="h-3 w-3" /> Cloud Config Missing
@@ -136,8 +136,8 @@ export const QuestionForm = ({
             </div>
             <Tabs defaultValue={diagramSvg ? "svg" : "upload"} className="w-full">
               <TabsList className="grid w-full grid-cols-2 bg-slate-100 rounded-xl p-1 mb-6">
-                <TabsTrigger value="upload" className="rounded-lg font-black text-[10px] uppercase tracking-wider py-3"><ImagePlus className="h-4 w-4 mr-2" /> Image Upload</TabsTrigger>
-                <TabsTrigger value="svg" className="rounded-lg font-black text-[10px] uppercase tracking-wider py-3"><Code className="h-4 w-4 mr-2" /> SVG Code</TabsTrigger>
+                <TabsTrigger value="upload" className="rounded-lg font-black text-xs uppercase tracking-wider py-3"><ImagePlus className="h-4 w-4 mr-2" /> Image Upload</TabsTrigger>
+                <TabsTrigger value="svg" className="rounded-lg font-black text-xs uppercase tracking-wider py-3"><Code className="h-4 w-4 mr-2" /> SVG Code</TabsTrigger>
               </TabsList>
 
               <TabsContent value="upload" className="mt-0">
@@ -148,7 +148,7 @@ export const QuestionForm = ({
                         type="button"
                         variant="outline"
                         onClick={() => setIsCloudinaryReady(true)}
-                        className="bg-white rounded-xl font-black text-[10px] uppercase tracking-widest h-12 px-6"
+                        className="bg-white rounded-xl font-black text-xs uppercase tracking-widest h-12 px-6"
                       >
                         {imageUrl ? "Change Image" : "Choose Diagram"}
                       </Button>
@@ -170,7 +170,7 @@ export const QuestionForm = ({
                           type="button"
                           variant="outline"
                           onClick={() => open()}
-                          className="bg-white rounded-xl font-black text-[10px] uppercase tracking-widest h-12 px-6"
+                          className="bg-white rounded-xl font-black text-xs uppercase tracking-widest h-12 px-6"
                         >
                           {imageUrl ? "Change Image" : "Choose Diagram"}
                         </Button>
@@ -180,7 +180,7 @@ export const QuestionForm = ({
 
                     {imageUrl && (
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-black text-emerald-600 flex items-center gap-1.5 bg-emerald-50 px-4 py-2 rounded-xl">
+                        <span className="text-xs font-black text-emerald-600 flex items-center gap-1.5 bg-emerald-50 px-4 py-2 rounded-xl">
                           <CheckCircle className="h-4 w-4" /> Ready
                         </span>
                         <Button type="button" variant="ghost" size="icon" className="h-10 w-10 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-xl" onClick={() => setImageUrl("")}><X className="h-4 w-4" /></Button>
@@ -193,7 +193,7 @@ export const QuestionForm = ({
               <TabsContent value="svg" className="mt-0">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Paste SVG Code</Label>
+                    <Label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Paste SVG Code</Label>
                     <Textarea
                       value={diagramSvg}
                       onChange={(e) => setDiagramSvg(e.target.value)}
@@ -202,7 +202,7 @@ export const QuestionForm = ({
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">SVG Preview</Label>
+                    <Label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">SVG Preview</Label>
                     <div className="min-h-[200px] flex items-center justify-center p-4 bg-slate-50 rounded-2xl border border-slate-100 overflow-hidden">
                       {diagramSvg ? (
                         <div
@@ -221,7 +221,7 @@ export const QuestionForm = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-4">
-               <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Answer Options</Label>
+               <Label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Answer Options</Label>
                <div className="grid grid-cols-1 gap-3">
                 {(initialData?.options || ["", "", "", ""]).map((opt: string, i: number) => (
                   <div key={i} className="flex items-center gap-3 bg-slate-50 p-1.5 rounded-2xl border border-slate-100 pr-4">
@@ -235,7 +235,7 @@ export const QuestionForm = ({
             <div className="space-y-8">
                <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="correctOption" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Correct Choice</Label>
+                    <Label htmlFor="correctOption" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Correct Choice</Label>
                     <Select name="correctOption" defaultValue={(initialData?.correctOption || 0).toString()}>
                       <SelectTrigger className="rounded-2xl h-14 border-slate-200 font-black">
                         <SelectValue />
@@ -248,13 +248,13 @@ export const QuestionForm = ({
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="marks" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Question Marks</Label>
+                    <Label htmlFor="marks" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Question Marks</Label>
                     <Input id="marks" name="marks" type="number" defaultValue={initialData?.marks || 1} className="rounded-2xl h-14 border-slate-200 font-black" required />
                   </div>
                </div>
 
                <div className="space-y-2">
-                <Label htmlFor="explanation" className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Step-by-Step Explanation</Label>
+                <Label htmlFor="explanation" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Step-by-Step Explanation</Label>
                 <Textarea id="explanation" name="explanation" defaultValue={initialData?.explanation} placeholder="Why is this correct?" className="rounded-2xl min-h-[140px] border-slate-200 p-6" />
               </div>
             </div>

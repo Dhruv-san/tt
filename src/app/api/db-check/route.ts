@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const url = process.env.DATABASE_URL || "";
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL || "";
   const maskedUrl = url ? url.substring(0, 15) + "..." + url.substring(url.length - 5) : "NOT SET";
 
   const envKeys = Object.keys(process.env).filter(k =>
@@ -16,8 +16,14 @@ export async function GET() {
 
     let counts = {};
     if (!isMock) {
+      // Small timeout to prevent long hanging requests
+      const testCount = await Promise.race([
+        db.test.count(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Database Timeout")), 5000))
+      ]);
+
       counts = {
-        tests: await db.test.count(),
+        tests: testCount,
         users: await db.user.count(),
         subjects: await db.subject.count(),
       };

@@ -1,46 +1,48 @@
 import { PrismaClient } from "@prisma/client";
 
 const createPrismaClient = () => {
-  // Hardcoded check for common render/neon env var names
   const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL;
-  const isServer = typeof window === 'undefined';
   const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
+  const isServer = typeof window === 'undefined';
 
   if (isServer) {
-    console.log("[DB] STARTUP LOGGING");
-    console.log("[DB] Phase:", process.env.NEXT_PHASE || "runtime");
-
+    console.log("[DB] Init logic triggered. Phase:", process.env.NEXT_PHASE || "runtime");
     if (url) {
-      console.log("[DB] DATABASE_URL found. Length:", url.length);
-      console.log("[DB] DATABASE_URL starts with:", url.substring(0, 15));
+      console.log("[DB] Found DATABASE_URL. Character count: " + url.length);
     } else {
-      console.warn("[DB] NO DATABASE URL FOUND IN ANY KNOWN ENV VAR");
-      // Log all keys to find where it might be
-      console.log("[DB] All Env Keys:", Object.keys(process.env));
+      console.error("[DB] DATABASE_URL NOT FOUND in any standard env var!");
     }
   }
 
-  // Runtime: If we have a URL, use it.
+  // Use Proxy if building to prevent build-time failures during static generation
+  if (isBuild && !url) {
+    if (isServer) console.warn("[DB] Build fallback active.");
+    return createMockProxy();
+  }
+
+  // Runtime or Build-time with valid URL
   if (url && url.trim() !== "") {
     try {
-      if (isServer) console.log("[DB] Initializing standard PrismaClient...");
+      if (isServer) console.log("[DB] Attempting Prisma connection...");
       const client = new PrismaClient({
         datasources: {
           db: {
             url: url,
           },
         },
+        log: ['error', 'warn'],
       });
       (client as any)._isMock = false;
       return client;
     } catch (error) {
-      if (isServer) console.error("[DB] Initialization error:", error);
+      if (isServer) console.error("[DB] Prisma failed to initialize:", error);
       if (isBuild) return createMockProxy();
       throw error;
     }
   }
 
-  // Fallback for build or missing config
+  // If we reach here at runtime without a URL, it's a configuration failure.
+  if (isServer) console.error("[DB] CRITICAL: Operating in fallback mode at runtime.");
   return createMockProxy();
 };
 
@@ -50,7 +52,7 @@ function createMockProxy() {
     findMany: async () => [],
     findUnique: async () => null,
     findFirst: async () => null,
-    create: async () => ({ id: "mock-id" }),
+    create: async () => ({ id: "mock-id", email: "mock@example.com", name: "Mock User" }),
     update: async () => ({ id: "mock-id" }),
     delete: async () => ({ id: "mock-id" }),
     upsert: async () => ({ id: "mock-id" }),
@@ -62,7 +64,7 @@ function createMockProxy() {
     _count: { select: async () => ({}) }
   };
 
-  return new Proxy({} as PrismaClient, {
+  const proxy = new Proxy({} as PrismaClient, {
     get: (target, prop) => {
       if (prop === "_isMock") return true;
       if (prop === "then") return undefined;
@@ -74,6 +76,7 @@ function createMockProxy() {
       return undefined;
     },
   });
+  return proxy;
 }
 
 const globalForPrisma = globalThis as unknown as {

@@ -58,7 +58,7 @@ export default async function AdminPage() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-12">
         <div>
           <h1 className="text-4xl font-black tracking-tight text-slate-800 uppercase">Admin Dashboard</h1>
-          <p className="text-muted-foreground font-medium uppercase tracking-widest text-[10px] mt-1">Manage your examination vault</p>
+          <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs mt-1">Manage your examination vault</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Button asChild variant="outline" className="rounded-xl font-bold border-2 border-slate-100 hover:bg-slate-50 h-12">

@@ -70,11 +70,11 @@ export function ManageQuestionsClient({ test, availableSubjects }: { test: any, 
                   </TableCell>
                   <TableCell className="max-w-[500px]">
                      <div className="flex items-center gap-2 mb-1.5">
-                        <div className="px-2 py-0.5 rounded-md bg-slate-100 text-[9px] font-black text-slate-500 uppercase tracking-tighter">
+                        <div className="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-black text-slate-500 uppercase tracking-tighter">
                           {q.subject}
                         </div>
                         {q.tagSerialNumber && (
-                          <div className="px-2 py-0.5 rounded-md bg-primary/10 text-[9px] font-black text-primary uppercase tracking-tighter flex items-center gap-1">
+                          <div className="px-2 py-0.5 rounded-md bg-primary/10 text-[10px] font-black text-primary uppercase tracking-tighter flex items-center gap-1">
                             <Tag className="h-2 w-2" /> {q.tagSerialNumber}
                           </div>
                         )}
@@ -88,8 +88,8 @@ export function ManageQuestionsClient({ test, availableSubjects }: { test: any, 
                        {q.text}
                      </div>
                      <div className="flex items-center gap-3">
-                        {q.imageUrl && <div className="text-[10px] font-black text-emerald-600 uppercase tracking-widest italic flex items-center gap-1">• Has Diagram</div>}
-                        {q.diagramSvg && <div className="text-[10px] font-black text-blue-600 uppercase tracking-widest italic flex items-center gap-1">• SVG Diagram</div>}
+                        {q.imageUrl && <div className="text-xs font-black text-emerald-600 uppercase tracking-widest italic flex items-center gap-1">• Has Diagram</div>}
+                        {q.diagramSvg && <div className="text-xs font-black text-blue-600 uppercase tracking-widest italic flex items-center gap-1">• SVG Diagram</div>}
                      </div>
                   </TableCell>
                   <TableCell className="text-center font-black text-primary font-mono">{q.marks}</TableCell>
@@ -109,7 +109,7 @@ export function ManageQuestionsClient({ test, availableSubjects }: { test: any, 
                        <p className="text-slate-400 font-bold uppercase tracking-widest text-xs mb-4">
                          {search ? "No questions match your search" : "No questions added yet"}
                        </p>
-                       <p className="text-slate-300 text-[10px] font-medium max-w-xs mx-auto">
+                       <p className="text-slate-300 text-xs font-medium max-w-xs mx-auto">
                          {search ? "Try a different search term or clear the filter." : "Use the 'Add Question' button above to populate your test paper."}
                        </p>
                      </div>

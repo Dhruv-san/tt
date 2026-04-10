@@ -54,7 +54,7 @@ export function BulkUpdateDialog({ testId }: { testId: string }) {
         </DialogHeader>
         <div className="space-y-6 py-8">
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Universal Topic</Label>
+            <Label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Universal Topic</Label>
             <Input
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
@@ -63,7 +63,7 @@ export function BulkUpdateDialog({ testId }: { testId: string }) {
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Universal Serial Tag</Label>
+            <Label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Universal Serial Tag</Label>
             <Input
               value={tag}
               onChange={(e) => setTag(e.target.value)}

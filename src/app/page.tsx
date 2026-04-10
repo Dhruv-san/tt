@@ -96,11 +96,11 @@ export default async function Home() {
                     <div className="grid grid-cols-2 gap-4">
                       <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
                         <div className="text-2xl font-black text-emerald-600">92%</div>
-                        <div className="text-[10px] font-black text-emerald-700/60 uppercase tracking-widest">Avg. Precision</div>
+                        <div className="text-xs font-black text-emerald-700/60 uppercase tracking-widest">Avg. Precision</div>
                       </div>
                       <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                         <div className="text-2xl font-black text-slate-800">4.8x</div>
-                        <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Faster Progress</div>
+                        <div className="text-xs font-black text-slate-400 uppercase tracking-widest">Faster Progress</div>
                       </div>
                     </div>
                   </div>

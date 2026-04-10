@@ -45,7 +45,7 @@ export default function UpdatesPage() {
                    <Sparkles size={80} className="opacity-20 group-hover:scale-110 transition-transform" />
                  </div>
                  <div className="md:w-2/3 p-10 md:p-12">
-                   <Badge className="bg-emerald-50 text-emerald-600 border-none px-4 py-1.5 rounded-full font-black text-[10px] uppercase tracking-widest mb-6">
+                   <Badge className="bg-emerald-50 text-emerald-600 border-none px-4 py-1.5 rounded-full font-black text-xs uppercase tracking-widest mb-6">
                      {post.category}
                    </Badge>
                    <h2 className="text-3xl font-black text-slate-800 mb-6 group-hover:text-emerald-600 transition-colors leading-tight">{post.title}</h2>

@@ -89,12 +89,12 @@ export default async function DashboardPage() {
             </div>
             <div>
               <h1 className="text-4xl font-black tracking-tighter text-slate-800 uppercase">{user.name}</h1>
-              <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] mt-1">{user.email}</p>
+              <p className="text-slate-500 font-bold uppercase tracking-widest text-xs mt-1">{user.email}</p>
               <div className="flex gap-2 mt-3">
-                <Badge className="bg-orange-500 hover:bg-orange-600 font-black text-[10px] uppercase tracking-widest px-3 py-1 rounded-full border-none">
+                <Badge className="bg-orange-500 hover:bg-orange-600 font-black text-xs uppercase tracking-widest px-3 py-1 rounded-full border-none">
                   Student Rank # {currentRank}
                 </Badge>
-                <Badge className="bg-emerald-600 hover:bg-emerald-600 font-black text-[10px] uppercase tracking-widest px-3 py-1 rounded-full border-none">
+                <Badge className="bg-emerald-600 hover:bg-emerald-600 font-black text-xs uppercase tracking-widest px-3 py-1 rounded-full border-none">
                   Score: {user.cumulativeScore.toFixed(1)}
                 </Badge>
               </div>
@@ -103,14 +103,14 @@ export default async function DashboardPage() {
           <div className="grid grid-cols-2 gap-4 w-full md:w-auto">
              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 text-center">
                 <div className="text-2xl font-black text-slate-800">{user.attempts.length}</div>
-                <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Tests Taken</div>
+                <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Tests Taken</div>
              </div>
              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 text-center">
                 <div className="text-2xl font-black text-emerald-600 flex items-center justify-center gap-1">
                   <Zap className="h-5 w-5 fill-current" />
                   {Math.round(metrics.overallAccuracy)}%
                 </div>
-                <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Global Accuracy</div>
+                <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Global Accuracy</div>
              </div>
           </div>
         </div>
@@ -125,7 +125,7 @@ export default async function DashboardPage() {
                     <BarChart3 className="h-6 w-6 text-emerald-600" />
                     <CardTitle className="text-2xl font-black tracking-tight uppercase">Intelligence Engine</CardTitle>
                   </div>
-                  <Badge variant="outline" className="font-black text-[10px] uppercase border-emerald-200 text-emerald-600">
+                  <Badge variant="outline" className="font-black text-xs uppercase border-emerald-200 text-emerald-600">
                     Live Analysis
                   </Badge>
                 </div>
@@ -137,7 +137,7 @@ export default async function DashboardPage() {
                       <div className="flex justify-between items-end">
                         <div>
                           <span className="text-sm font-black text-slate-800 uppercase tracking-wider">{perf.subject}</span>
-                          <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{perf.totalQuestions} questions tracked</div>
+                          <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">{perf.totalQuestions} questions tracked</div>
                         </div>
                         <span className={`text-sm font-black ${perf.accuracy >= 70 ? 'text-emerald-600' : perf.accuracy < 50 ? 'text-rose-600' : 'text-amber-600'}`}>
                           {perf.accuracy.toFixed(1)}% Accuracy
@@ -198,13 +198,13 @@ export default async function DashboardPage() {
               </div>
               <CardHeader className="p-8 pb-4">
                 <div className="flex flex-col">
-                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-200 mb-1">Performance Score</span>
+                  <span className="text-xs font-black uppercase tracking-[0.3em] text-emerald-200 mb-1">Performance Score</span>
                   <CardTitle className="text-4xl font-black">{metrics.confidenceScore}%</CardTitle>
                 </div>
               </CardHeader>
               <CardContent className="p-8 pt-0">
                 <div className="flex items-center gap-2 mb-6">
-                   <Badge className="bg-white/20 hover:bg-white/20 text-white font-black text-[10px] uppercase tracking-widest px-4 py-2 rounded-xl">
+                   <Badge className="bg-white/20 hover:bg-white/20 text-white font-black text-xs uppercase tracking-widest px-4 py-2 rounded-xl">
                      {confidenceLevel} Confidence
                    </Badge>
                 </div>
@@ -225,7 +225,7 @@ export default async function DashboardPage() {
                 {strongSubjects.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
                     {strongSubjects.map(s => (
-                      <Badge key={s.subject} className="bg-slate-100 hover:bg-slate-200 text-slate-800 border-none font-black text-[10px] uppercase tracking-widest px-4 py-2 rounded-xl">
+                      <Badge key={s.subject} className="bg-slate-100 hover:bg-slate-200 text-slate-800 border-none font-black text-xs uppercase tracking-widest px-4 py-2 rounded-xl">
                         {s.subject}
                       </Badge>
                     ))}
@@ -244,7 +244,7 @@ export default async function DashboardPage() {
                   <h3 className="text-lg font-black text-slate-800 mb-2 uppercase tracking-tight">Daily Progress</h3>
                   <p className="text-xs text-slate-400 font-bold leading-relaxed mb-6">Complete at least 3 practice sets daily to maintain your peak performance.</p>
                   <Progress value={Math.min((user.attempts.filter((a: any) => new Date(a.createdAt).toDateString() === new Date().toDateString()).length / 3) * 100, 100)} className="h-2 w-full mb-2 bg-slate-100" />
-                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <span className="text-xs font-black text-slate-400 uppercase tracking-widest">
                     {user.attempts.filter((a: any) => new Date(a.createdAt).toDateString() === new Date().toDateString()).length}/3 Completed
                   </span>
                </CardContent>

@@ -16,7 +16,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Set production URL for metadata
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://tt-crju.onrender.com";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(baseUrl),
   title: "SCOREVAULT - Master Your Competitive Exams with Mock Tests",
   description: "SCOREVAULT is India's premier mock test platform. We provide 1000+ authentic practice papers for UPSC, SSC, and JEE with ML-based analytics.",
   keywords: ["UPSC mock tests", "SSC practice papers", "JEE entrance prep", "competitive exams India", "PYQs", "SCOREVAULT"],
@@ -24,7 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://scorevault.in",
+    url: baseUrl,
     siteName: "SCOREVAULT",
     title: "SCOREVAULT - Master Your Competitive Exams",
     description: "Practice with high-quality mock tests and PYQs for UPSC, SSC, JEE, and more.",
@@ -71,7 +75,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <Script id="org-jsonld" type="application/ld+json" strategy="afterInteractive">
+        <Script id="org-jsonld" type="application/ld+json" strategy="beforeInteractive">
           {`
             {
               "@context": "https://schema.org",
@@ -105,7 +109,7 @@ export default function RootLayout({
             }
           `}
         </Script>
-        <Script id="site-jsonld" type="application/ld+json" strategy="afterInteractive">
+        <Script id="site-jsonld" type="application/ld+json" strategy="beforeInteractive">
           {`
             {
               "@context": "https://schema.org",
@@ -132,23 +136,6 @@ export default function RootLayout({
             </main>
           </div>
           <Toaster position="top-center" expand={false} richColors />
-          <Script id="performance-patch" strategy="beforeInteractive">
-            {`
-              (function() {
-                var originalAddEventListener = EventTarget.prototype.addEventListener;
-                EventTarget.prototype.addEventListener = function(type, listener, options) {
-                  if (['touchstart', 'touchmove', 'wheel'].indexOf(type) >= 0) {
-                    if (typeof options === 'undefined') {
-                      options = { passive: true };
-                    } else if (typeof options === 'object' && options.passive === undefined) {
-                      options.passive = true;
-                    }
-                  }
-                  return originalAddEventListener.call(this, type, listener, options);
-                };
-              })();
-            `}
-          </Script>
         </AuthProvider>
       </body>
     </html>

@@ -60,7 +60,7 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
         </Button>
         <div className="flex items-center gap-3">
           {reviewCount > 0 && (
-            <Badge className="bg-orange-50 text-orange-600 border-orange-100 font-black text-[10px] uppercase tracking-widest px-4 py-2 rounded-xl">
+            <Badge className="bg-orange-50 text-orange-600 border-orange-100 font-black text-xs uppercase tracking-widest px-4 py-2 rounded-xl">
               <Flag className="h-3 w-3 mr-2 fill-current" /> {reviewCount} For Review
             </Badge>
           )}
@@ -71,19 +71,19 @@ export default async function ManageTestPage({ params }: { params: Promise<{ id:
       <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-10 gap-8">
         <div>
           <div className="flex flex-wrap items-center gap-3 mb-3">
-            <Badge variant="outline" className={`font-black text-[10px] uppercase tracking-widest ${cat.accent} ${cat.bg} border-none px-3 py-1`}>
+            <Badge variant="outline" className={`font-black text-xs uppercase tracking-widest ${cat.accent} ${cat.bg} border-none px-3 py-1`}>
               {cat.name}
             </Badge>
-            <Badge className="font-black text-[10px] uppercase tracking-widest bg-slate-100 text-slate-500 border-none px-3 py-1">
+            <Badge className="font-black text-xs uppercase tracking-widest bg-slate-100 text-slate-500 border-none px-3 py-1">
               {test.type.replace("_", " ")}
             </Badge>
             {test.subject && (
-              <Badge className="font-black text-[10px] uppercase tracking-widest bg-primary/10 text-primary border-none px-3 py-1">
+              <Badge className="font-black text-xs uppercase tracking-widest bg-primary/10 text-primary border-none px-3 py-1">
                 {test.subject}
               </Badge>
             )}
             {test.hasNegativeMarking && (
-              <Badge className="font-black text-[10px] uppercase tracking-widest bg-rose-50 text-rose-600 border-none px-3 py-1">
+              <Badge className="font-black text-xs uppercase tracking-widest bg-rose-50 text-rose-600 border-none px-3 py-1">
                 Penalty: {test.negativeMarkingValue}
               </Badge>
             )}
