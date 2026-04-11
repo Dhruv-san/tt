@@ -24,8 +24,8 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   }
 
   return {
-    title: `${name} Mock Tests & PYQs - EXAMREADY`,
-    description: `Practice ${name} competitive exam papers, mock tests, and previous year questions (PYQs) on EXAMREADY.`,
+    title: `${name} Mock Tests & PYQs - SCOREVAULT`,
+    description: `Practice ${name} competitive exam papers, mock tests, and previous year questions (PYQs) on SCOREVAULT.`,
   };
 }
 
@@ -109,7 +109,7 @@ export default async function CategoryTestsPage({
             </div>
             <div>
               <h1 className="text-5xl font-black text-slate-800 tracking-tighter uppercase">{cat.name} {type === 'PYQ' ? 'PYQs' : 'Tests'}</h1>
-              <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">{cat.desc}</p>
+              <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">{cat.desc}</p>
             </div>
           </div>
           <Badge className="px-6 py-2 rounded-2xl bg-white text-slate-800 font-black shadow-xl border-none">
@@ -134,12 +134,12 @@ export default async function CategoryTestsPage({
                     <div className={`h-2 w-full bg-gradient-to-r ${cat.color}`} />
                     <CardHeader className="p-10">
                       <div className="flex items-center justify-between mb-6">
-                        <Badge variant="secondary" className="px-3 py-1 rounded-lg font-black text-[10px] uppercase tracking-widest bg-slate-100 text-slate-500 border-none">
+                        <Badge variant="secondary" className="px-3 py-1 rounded-lg font-black text-xs uppercase tracking-widest bg-slate-100 text-slate-500 border-none">
                           {test.type.replace("_", " ")}
                         </Badge>
                         <div className="flex items-center gap-1.5 text-slate-400">
                           <Clock className="h-3 w-3" />
-                          <span className="text-[10px] font-black uppercase tracking-widest">{test.duration} Min</span>
+                          <span className="text-xs font-black uppercase tracking-widest">{test.duration} Min</span>
                         </div>
                       </div>
 

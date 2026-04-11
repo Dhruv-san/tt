@@ -1,3 +1,5 @@
+"use server";
+
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { TestType } from "@prisma/client";
@@ -37,26 +39,66 @@ export async function createTest(formData: FormData) {
     revalidatePath("/pyqs");
     revalidatePath(`/tests/${category}`);
     if (subject) revalidatePath(`/subjects/${subject}`);
+
     return JSON.parse(JSON.stringify(test));
   } catch (error) {
     console.error("Error creating test:", error);
-    throw new Error("Failed to create test");
+    throw new Error("Failed to create test. Please check if the database is connected.");
+  }
+}
+
+export async function updateTest(id: string, formData: FormData) {
+  try {
+    const title = formData.get("title") as string;
+    const description = formData.get("description") as string;
+    const category = formData.get("category") as string;
+    const type = formData.get("type") as TestType;
+    const duration = parseInt(formData.get("duration") as string) || 0;
+    const totalMarks = parseInt(formData.get("totalMarks") as string) || 0;
+    const year = formData.get("year") ? parseInt(formData.get("year") as string) : null;
+    const pdfUrl = formData.get("pdfUrl") as string;
+    const subject = formData.get("subject") as string;
+    const hasNegativeMarking = formData.get("hasNegativeMarking") === "on";
+    const negativeMarkingValue = parseFloat(formData.get("negativeMarkingValue") as string) || 0.25;
+
+    const test = await db.test.update({
+      where: { id },
+      data: {
+        title,
+        description,
+        category,
+        type,
+        duration,
+        totalMarks,
+        hasNegativeMarking,
+        negativeMarkingValue,
+        year,
+        pdfUrl: pdfUrl || null,
+        subject: subject || null,
+      },
+    });
+
+    revalidatePath("/admin");
+    revalidatePath(`/admin/tests/${id}`);
+    revalidatePath("/tests");
+    revalidatePath(`/tests/${category}`);
+    return JSON.parse(JSON.stringify(test));
+  } catch (error) {
+    console.error("Error updating test:", error);
+    throw new Error("Failed to update test");
   }
 }
 
 export async function deleteTest(id: string) {
   try {
-    const test = await db.test.findUnique({ where: { id } });
-    await db.test.delete({
-      where: { id }
+    const test = await db.test.delete({
+      where: { id },
     });
+
     revalidatePath("/admin");
     revalidatePath("/tests");
     revalidatePath("/pyqs");
-    if (test) {
-      revalidatePath(`/tests/${test.category}`);
-      if (test.subject) revalidatePath(`/subjects/${test.subject}`);
-    }
+    return { success: true };
   } catch (error) {
     console.error("Error deleting test:", error);
     throw new Error("Failed to delete test");
@@ -66,38 +108,32 @@ export async function deleteTest(id: string) {
 export async function addQuestion(testId: string, formData: FormData) {
   try {
     const text = formData.get("text") as string;
-    const subject = formData.get("subject") as string;
     const options = formData.getAll("options") as string[];
-    const correctOption = parseInt(formData.get("correctOption") as string) || 0;
+    const correctOption = parseInt(formData.get("correctOption") as string);
     const explanation = formData.get("explanation") as string;
     const marks = parseInt(formData.get("marks") as string) || 1;
-    const tagSerialNumber = formData.get("tagSerialNumber") as string;
     const imageUrl = formData.get("imageUrl") as string;
     const diagramSvg = formData.get("diagramSvg") as string;
+    const subject = formData.get("subject") as string || "General";
+    const tagSerialNumber = formData.get("tagSerialNumber") as string;
 
     const question = await db.question.create({
       data: {
         testId,
-        text: text || "Question text missing",
-        subject: subject || "General",
-        options: options.length > 0 ? options : ["Option 1", "Option 2", "Option 3", "Option 4"],
+        text,
+        options,
         correctOption,
         explanation,
         marks,
-        tagSerialNumber,
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
+        subject,
+        tagSerialNumber: tagSerialNumber || null,
       },
     });
 
-    const test = await db.test.findUnique({ where: { id: testId } });
-
     revalidatePath(`/admin/tests/${testId}`);
     revalidatePath(`/tests/paper/${testId}`);
-    if (test) {
-      revalidatePath(`/tests/${test.category}`);
-      if (test.subject) revalidatePath(`/subjects/${test.subject}`);
-    }
     return JSON.parse(JSON.stringify(question));
   } catch (error) {
     console.error("Error adding question:", error);
@@ -105,41 +141,36 @@ export async function addQuestion(testId: string, formData: FormData) {
   }
 }
 
-export async function updateQuestion(questionId: string, testId: string, formData: FormData) {
+export async function updateQuestion(id: string, formData: FormData) {
   try {
     const text = formData.get("text") as string;
-    const subject = formData.get("subject") as string;
     const options = formData.getAll("options") as string[];
-    const correctOption = parseInt(formData.get("correctOption") as string) || 0;
+    const correctOption = parseInt(formData.get("correctOption") as string);
     const explanation = formData.get("explanation") as string;
     const marks = parseInt(formData.get("marks") as string) || 1;
-    const tagSerialNumber = formData.get("tagSerialNumber") as string;
     const imageUrl = formData.get("imageUrl") as string;
     const diagramSvg = formData.get("diagramSvg") as string;
+    const subject = formData.get("subject") as string;
+    const tagSerialNumber = formData.get("tagSerialNumber") as string;
 
     const question = await db.question.update({
-      where: { id: questionId },
+      where: { id },
       data: {
         text,
-        subject: subject || "General",
         options,
         correctOption,
         explanation,
         marks,
-        tagSerialNumber,
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
+        subject,
+        tagSerialNumber: tagSerialNumber || null,
       },
     });
 
-    const test = await db.test.findUnique({ where: { id: testId } });
-
+    const testId = question.testId;
     revalidatePath(`/admin/tests/${testId}`);
     revalidatePath(`/tests/paper/${testId}`);
-    if (test) {
-      revalidatePath(`/tests/${test.category}`);
-      if (test.subject) revalidatePath(`/subjects/${test.subject}`);
-    }
     return JSON.parse(JSON.stringify(question));
   } catch (error) {
     console.error("Error updating question:", error);
@@ -147,51 +178,36 @@ export async function updateQuestion(questionId: string, testId: string, formDat
   }
 }
 
-export async function deleteQuestion(questionId: string, testId: string) {
+export async function bulkUpdateQuestions(testId: string, topic: string, tagSerialNumber: string) {
   try {
-    await db.question.delete({
-      where: { id: questionId }
+    await db.question.updateMany({
+      where: { testId },
+      data: {
+        topic: topic || undefined,
+        tagSerialNumber: tagSerialNumber || undefined
+      }
     });
 
-    const test = await db.test.findUnique({ where: { id: testId } });
-
     revalidatePath(`/admin/tests/${testId}`);
-    revalidatePath(`/tests/paper/${testId}`);
-    if (test) {
-      revalidatePath(`/tests/${test.category}`);
-      if (test.subject) revalidatePath(`/subjects/${test.subject}`);
-    }
+    return { success: true };
   } catch (error) {
-    console.error("Error deleting question:", error);
-    throw new Error("Failed to delete question");
+    console.error("Bulk update failed:", error);
+    throw new Error("Failed to update questions in bulk");
   }
 }
 
-export async function bulkAddQuestions(testId: string, questions: any[]) {
+export async function deleteQuestion(id: string, testId: string) {
   try {
-    await db.question.createMany({
-      data: questions.map(q => ({
-        testId,
-        text: q.text,
-        subject: q.subject || "General",
-        options: q.options,
-        correctOption: parseInt(q.correctOption) || 0,
-        marks: parseInt(q.marks) || 1,
-        tagSerialNumber: q.tagSerialNumber || null,
-      })),
+    await db.question.delete({
+      where: { id },
     });
-
-    const test = await db.test.findUnique({ where: { id: testId } });
 
     revalidatePath(`/admin/tests/${testId}`);
     revalidatePath(`/tests/paper/${testId}`);
-    if (test) {
-      revalidatePath(`/tests/${test.category}`);
-      if (test.subject) revalidatePath(`/subjects/${test.subject}`);
-    }
+    return { success: true };
   } catch (error) {
-    console.error("Error in bulk add questions:", error);
-    throw new Error("Failed to bulk add questions");
+    console.error("Error deleting question:", error);
+    throw new Error("Failed to delete question");
   }
 }
 
@@ -216,123 +232,81 @@ export async function submitAttempt(testId: string, userId: string | null, answe
           correctCount++;
         } else {
           if (test.hasNegativeMarking) {
-            score -= test.negativeMarkingValue;
+            score -= (q.marks * test.negativeMarkingValue);
           }
           incorrectCount++;
         }
       }
     });
 
-    if (!userId) {
-       // Return calculated metrics for guests without saving to DB
-       return {
-         score,
-         correctCount,
-         incorrectCount,
-         timeTaken: durationUsed,
-         answers,
-         isGuest: true
-       };
+    if (userId) {
+      await db.$transaction(async (tx) => {
+        await tx.attempt.create({
+          data: {
+            userId,
+            testId,
+            score,
+            correctCount,
+            incorrectCount,
+            timeTaken: durationUsed,
+            answers: JSON.parse(JSON.stringify(answers)),
+            completed: true,
+          },
+        });
+
+        await tx.user.update({
+          where: { id: userId },
+          data: {
+            cumulativeScore: { increment: score },
+          },
+        });
+      });
+
+      revalidatePath("/leaderboard");
+      revalidatePath("/dashboard");
     }
 
-    const attempt = await db.attempt.create({
-      data: {
-        testId,
-        userId,
-        score,
-        correctCount,
-        incorrectCount,
-        timeTaken: durationUsed,
-        answers: answers as any,
-        completed: true,
-        endedAt: new Date(),
-      },
-    });
-
-    // Update cumulative score
-    await db.user.update({
-      where: { id: userId },
-      data: {
-        cumulativeScore: {
-          increment: score,
-        },
-      },
-    });
-
-    revalidatePath("/leaderboard");
-    revalidatePath("/dashboard");
-
-    return JSON.parse(JSON.stringify(attempt));
+    return { score, correctCount, incorrectCount };
   } catch (error) {
-    console.error("Error submitting attempt:", error);
-    throw new Error("Failed to submit attempt");
+    console.error("Submission error:", error);
+    throw new Error("Failed to submit test attempt");
   }
 }
 
-export async function updateTest(testId: string, formData: FormData) {
+export async function bulkAddQuestions(testId: string, questions: any[]) {
   try {
-    const title = formData.get("title") as string;
-    const description = formData.get("description") as string;
-    const category = formData.get("category") as string;
-    const type = formData.get("type") as TestType;
-    const duration = parseInt(formData.get("duration") as string) || 0;
-    const totalMarks = parseInt(formData.get("totalMarks") as string) || 0;
-    const year = formData.get("year") ? parseInt(formData.get("year") as string) : null;
-    const pdfUrl = formData.get("pdfUrl") as string;
-    const subject = formData.get("subject") as string;
-    const hasNegativeMarking = formData.get("hasNegativeMarking") === "on";
-    const negativeMarkingValue = parseFloat(formData.get("negativeMarkingValue") as string) || 0.25;
+    const formattedQuestions = questions.map(q => ({
+      ...q,
+      testId,
+      options: Array.isArray(q.options) ? q.options : [],
+      marks: q.marks || 1,
+      subject: q.subject || "General"
+    }));
 
-    const test = await db.test.update({
-      where: { id: testId },
-      data: {
-        title,
-        description,
-        category: category || "OTHERS",
-        type,
-        duration,
-        totalMarks,
-        hasNegativeMarking,
-        negativeMarkingValue,
-        year,
-        pdfUrl: pdfUrl || null,
-        subject: subject || null,
-      },
-    });
-
-    revalidatePath("/admin");
-    revalidatePath(`/admin/tests/${testId}`);
-    revalidatePath("/tests");
-    revalidatePath("/pyqs");
-    revalidatePath(`/tests/${category}`);
-    if (subject) revalidatePath(`/subjects/${subject}`);
-    return JSON.parse(JSON.stringify(test));
-  } catch (error) {
-    console.error("Error updating test:", error);
-    throw new Error("Failed to update test details");
-  }
-}
-
-export async function toggleAdminReview(questionId: string, testId: string) {
-  try {
-    const question = await db.question.findUnique({
-      where: { id: questionId },
-      select: { isAdminReviewed: true }
-    });
-
-    if (!question) throw new Error("Question not found");
-
-    await db.question.update({
-      where: { id: questionId },
-      data: {
-        isAdminReviewed: !question.isAdminReviewed
-      }
+    await db.question.createMany({
+      data: formattedQuestions
     });
 
     revalidatePath(`/admin/tests/${testId}`);
+    revalidatePath(`/tests/paper/${testId}`);
     return { success: true };
   } catch (error) {
-    console.error("Error toggling admin review:", error);
+    console.error("Bulk add failed:", error);
+    throw new Error("Failed to add questions in bulk");
+  }
+}
+
+export async function toggleAdminReview(id: string, isAdminReviewed: boolean) {
+  try {
+    const question = await db.question.update({
+      where: { id },
+      data: { isAdminReviewed }
+    });
+
+    revalidatePath(`/admin/tests/${question.testId}`);
+    return JSON.parse(JSON.stringify(question));
+  } catch (error) {
+    console.error("Toggle review failed:", error);
     throw new Error("Failed to toggle review status");
   }
 }

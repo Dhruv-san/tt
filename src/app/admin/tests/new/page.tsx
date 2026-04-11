@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { FileUp, CheckCircle, GraduationCap, AlertCircle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { getSubjects } from "@/lib/actions/subject-actions";
 import { getExams } from "@/lib/actions/exam-actions";
 
@@ -188,7 +189,7 @@ export default function NewTestPage() {
               <Label htmlFor="hasNegativeMarking" className="font-black text-slate-700 uppercase tracking-widest text-xs cursor-pointer">Enable Negative Marking</Label>
             </div>
             {hasNegativeMarking && (
-               <Badge className="bg-primary text-white border-none text-[10px] font-black tracking-widest">ACTIVE</Badge>
+               <Badge className="bg-primary text-white border-none text-xs font-black tracking-widest">ACTIVE</Badge>
             )}
           </div>
 
@@ -207,7 +208,7 @@ export default function NewTestPage() {
                     />
                     <AlertCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary opacity-30" />
                   </div>
-                  <p className="text-[10px] font-medium text-slate-400 ml-1 italic">This value will be deducted from the total score for each incorrect answer.</p>
+                  <p className="text-xs font-medium text-slate-400 ml-1 italic">This value will be deducted from the total score for each incorrect answer.</p>
                </div>
             </div>
           )}

@@ -173,13 +173,13 @@ export function EditTestDialog({ test }: { test: any }) {
                 <Label htmlFor="editHasNegativeMarking" className="font-black text-slate-700 uppercase tracking-widest text-xs cursor-pointer">Enable Negative Marking</Label>
               </div>
               {hasNegativeMarking && (
-                 <Badge className="bg-primary text-white border-none text-[10px] font-black tracking-widest">ACTIVE</Badge>
+                 <Badge className="bg-primary text-white border-none text-xs font-black tracking-widest">ACTIVE</Badge>
               )}
             </div>
 
             {hasNegativeMarking && (
               <div className="space-y-2 animate-in slide-in-from-top-2">
-                 <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Penalty Amount</Label>
+                 <Label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">Penalty Amount</Label>
                  <div className="relative">
                     <Input
                       name="negativeMarkingValue"
@@ -218,7 +218,7 @@ export function EditTestDialog({ test }: { test: any }) {
             </div>
             {pdfUrl && (
               <div className="mt-2 flex items-center justify-between bg-emerald-50 p-2 rounded-lg">
-                <div className="text-[10px] font-black text-emerald-600 flex items-center gap-1.5">
+                <div className="text-xs font-black text-emerald-600 flex items-center gap-1.5">
                   <CheckCircle className="h-3 w-3" /> ATTACHED
                 </div>
                 <Button

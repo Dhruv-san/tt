@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { db } from "@/lib/db";
 import { Button } from "@/components/ui/button";
-import { Plus, BookOpen, Trophy } from "lucide-react";
+import { Plus, BookOpen, Trophy, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
@@ -16,7 +16,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ErrorState } from "@/components/error-state";
 import { DeleteTestButton } from "./delete-test-button";
 
 export default async function AdminPage() {
@@ -27,22 +26,39 @@ export default async function AdminPage() {
   }
 
   let tests: any[] = [];
+  let isUsingFallback = false;
+
   try {
+    // Check if the Proxy fallback is active
+    if (db.constructor.name === 'Object' || (db as any)._isMock) {
+       isUsingFallback = true;
+    }
+
     const rawTests = await db.test.findMany({
       orderBy: { createdAt: "desc" },
     });
     // Serialize to avoid Next.js serialization errors (Date fields, etc)
     tests = JSON.parse(JSON.stringify(rawTests));
   } catch (e) {
-    return <div className="p-10"><ErrorState title="Database Error" message="Could not fetch management data from the vault." /></div>;
+    console.error("Admin Dashboard Fetch Error:", e);
   }
 
   return (
     <div className="container mx-auto py-10 px-4">
+      {isUsingFallback && (
+        <div className="bg-amber-50 border-l-4 border-amber-500 p-4 mb-8 rounded-r-xl flex items-center gap-4">
+           <AlertTriangle className="text-amber-500 h-6 w-6 shrink-0" />
+           <div>
+              <p className="font-bold text-amber-800">Connection Alert</p>
+              <p className="text-sm text-amber-700">The application is currently running in fallback mode. DATABASE_URL may be missing or the connection failed. Changes will not be persisted.</p>
+           </div>
+        </div>
+      )}
+
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-12">
         <div>
           <h1 className="text-4xl font-black tracking-tight text-slate-800 uppercase">Admin Dashboard</h1>
-          <p className="text-muted-foreground font-medium uppercase tracking-widest text-[10px] mt-1">Manage your examination vault</p>
+          <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs mt-1">Manage your examination vault</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Button asChild variant="outline" className="rounded-xl font-bold border-2 border-slate-100 hover:bg-slate-50 h-12">

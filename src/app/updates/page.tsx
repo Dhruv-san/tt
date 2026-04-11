@@ -5,7 +5,7 @@ import { Sparkles, ArrowRight, User, Calendar, BookOpen } from "lucide-react";
 import Link from "next/link";
 
 export const metadata = {
-  title: "Exam Prep Updates & Mindset - EXAMREADY",
+  title: "Exam Prep Updates & Mindset - SCOREVAULT",
   description: "Stay ahead with the latest competitive exam updates and the 'Millionaire Mindset' for student success.",
 };
 
@@ -21,7 +21,7 @@ const POSTS = [
   {
     id: 2,
     title: "Why Lucknow is India's Secret Weapon for Competitive Exams",
-    excerpt: "An in-depth look at how the academic hubs of Hazratganj and Aliganj are shaping the future of Indian bureaucracy.",
+    excerpt: "An in-depth look at how the top academic institutions are shaping the future of Indian bureaucracy.",
     author: "Admin",
     date: "March 15, 2026",
     category: "Local Authority",
@@ -45,7 +45,7 @@ export default function UpdatesPage() {
                    <Sparkles size={80} className="opacity-20 group-hover:scale-110 transition-transform" />
                  </div>
                  <div className="md:w-2/3 p-10 md:p-12">
-                   <Badge className="bg-emerald-50 text-emerald-600 border-none px-4 py-1.5 rounded-full font-black text-[10px] uppercase tracking-widest mb-6">
+                   <Badge className="bg-emerald-50 text-emerald-600 border-none px-4 py-1.5 rounded-full font-black text-xs uppercase tracking-widest mb-6">
                      {post.category}
                    </Badge>
                    <h2 className="text-3xl font-black text-slate-800 mb-6 group-hover:text-emerald-600 transition-colors leading-tight">{post.title}</h2>

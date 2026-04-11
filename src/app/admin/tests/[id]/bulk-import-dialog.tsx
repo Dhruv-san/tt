@@ -99,7 +99,7 @@ export const BulkImportDialog = ({ testId }: { testId: string }) => {
 
         <div className="mt-6 space-y-6">
           <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-2">
-            <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Format Guide</h4>
+            <h4 className="text-xs font-black uppercase tracking-widest text-slate-400">Format Guide</h4>
             <p className="text-xs font-bold text-slate-600">Question | Opt A | Opt B | Opt C | Opt D | Correct Index (0-3) | Marks | Tag Serial (Optional)</p>
           </div>
 

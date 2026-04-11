@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ subject: 
   const name = subjectRecord?.name || decodedSlug;
 
   return {
-    title: `${name} Practice Tests - EXAMREADY`,
-    description: `Master ${name} for your competitive exams with curated practice tests and questions on EXAMREADY.`,
+    title: `${name} Practice Tests - SCOREVAULT`,
+    description: `Master ${name} for your competitive exams with curated practice tests and questions on SCOREVAULT.`,
   };
 }
 
@@ -92,12 +92,12 @@ export default async function SubjectTestsPage({ params }: { params: Promise<{ s
                 <div className={`h-3 w-full bg-gradient-to-r ${cat.color}`} />
                 <CardHeader className="p-10">
                   <div className="flex items-center justify-between mb-8">
-                    <Badge variant="secondary" className="px-3 py-1 rounded-lg font-black text-[10px] uppercase tracking-widest bg-slate-100 text-slate-500 border-none">
+                    <Badge variant="secondary" className="px-3 py-1 rounded-lg font-black text-xs uppercase tracking-widest bg-slate-100 text-slate-500 border-none">
                       {test.type.replace("_", " ")}
                     </Badge>
                     <div className="flex items-center gap-1.5 text-slate-400">
                       <Clock className="h-3 w-3" />
-                      <span className="text-[10px] font-black uppercase tracking-widest">{test.duration} Min</span>
+                      <span className="text-xs font-black uppercase tracking-widest">{test.duration} Min</span>
                     </div>
                   </div>
 
@@ -107,7 +107,7 @@ export default async function SubjectTestsPage({ params }: { params: Promise<{ s
                     </div>
                     <div>
                       <CardTitle className="text-2xl font-black text-slate-800 mb-1 group-hover:text-primary transition-colors">{test.title}</CardTitle>
-                      <div className={`text-[10px] font-black uppercase tracking-widest ${cat.accent}`}>{cat.name}</div>
+                      <div className={`text-xs font-black uppercase tracking-widest ${cat.accent}`}>{cat.name}</div>
                     </div>
                   </div>
                 </CardHeader>

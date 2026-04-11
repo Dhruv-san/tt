@@ -64,7 +64,7 @@ export const Navbar = () => {
               <GraduationCap className="h-6 w-6" />
             </div>
             <span className="text-2xl font-black text-slate-800 tracking-tighter">
-              EXAM<span className="text-emerald-600">READY</span>
+              SCORE<span className="text-emerald-600">VAULT</span>
             </span>
           </Link>
 
@@ -73,7 +73,7 @@ export const Navbar = () => {
             {session?.user && (session.user as any).role === "ADMIN" && (
               <Link
                 href="/admin"
-                className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-primary bg-primary/5 hover:bg-primary/10 px-3 py-2 rounded-lg border border-primary/10 transition-all shadow-sm"
+                className="flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-primary bg-primary/5 hover:bg-primary/10 px-3 py-2 rounded-lg border border-primary/10 transition-all shadow-sm"
               >
                 <LayoutDashboard className="h-4 w-4" />
                 Admin
@@ -83,7 +83,7 @@ export const Navbar = () => {
               <Link
                 key={link.href}
                 href={link.href}
-                className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-600 hover:text-primary bg-slate-50 hover:bg-white px-3 py-2 rounded-lg border border-transparent hover:border-slate-100 transition-all shadow-sm hover:shadow-md transition-colors"
+                className="flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-slate-600 hover:text-primary bg-slate-50 hover:bg-white px-3 py-2 rounded-lg border border-transparent hover:border-slate-100 transition-all shadow-sm hover:shadow-md transition-colors"
               >
                 <link.icon className="h-4 w-4" />
                 {link.label}
@@ -96,23 +96,23 @@ export const Navbar = () => {
             <div className="hidden sm:flex items-center space-x-2">
               {!session ? (
                 <>
-                  <Button variant="ghost" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4" asChild>
+                  <Button variant="ghost" className="font-black text-xs uppercase tracking-widest rounded-xl px-4" asChild>
                     <Link href="/login">
                       <LogIn className="h-4 w-4 mr-2" /> Login
                     </Link>
                   </Button>
-                  <Button className="font-black text-[10px] uppercase tracking-widest rounded-xl px-6" asChild>
+                  <Button className="font-black text-xs uppercase tracking-widest rounded-xl px-6" asChild>
                     <Link href="/register">Join Free</Link>
                   </Button>
                 </>
               ) : (
                 <>
-                  <Button variant="ghost" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4" asChild>
+                  <Button variant="ghost" className="font-black text-xs uppercase tracking-widest rounded-xl px-4" asChild>
                     <Link href="/dashboard">
                       <LayoutDashboard className="h-4 w-4 mr-2" /> Dashboard
                     </Link>
                   </Button>
-                  <Button variant="outline" className="font-black text-[10px] uppercase tracking-widest rounded-xl px-4 border-slate-200" onClick={() => signOut()}>
+                  <Button variant="outline" className="font-black text-xs uppercase tracking-widest rounded-xl px-4 border-slate-200" onClick={() => signOut()}>
                     <LogOut className="h-4 w-4 mr-2" /> Logout
                   </Button>
                 </>
@@ -146,7 +146,7 @@ export const Navbar = () => {
               <GraduationCap className="h-6 w-6" />
             </div>
             <span className="text-2xl font-black text-slate-800 tracking-tighter">
-              EXAM<span className="text-emerald-600">READY</span>
+              SCORE<span className="text-emerald-600">VAULT</span>
             </span>
           </Link>
           <button
@@ -245,8 +245,8 @@ export const Navbar = () => {
 
         {/* Mobile Menu Footer */}
         <div className="p-8 text-center bg-slate-50 border-t border-slate-100">
-           <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.6em]">Premium Exam Vault</p>
-           <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em] mt-2">© 2026 EXAMREADY Hub</p>
+           <p className="text-xs font-black text-slate-400 uppercase tracking-[0.6em]">Premium Exam Vault</p>
+           <p className="text-xs font-black text-slate-300 uppercase tracking-[0.2em] mt-2">© 2026 SCOREVAULT Hub</p>
         </div>
       </div>
     </>
