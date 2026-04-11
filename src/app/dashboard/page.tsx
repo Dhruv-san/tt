@@ -103,14 +103,14 @@ export default async function DashboardPage() {
           <div className="grid grid-cols-2 gap-4 w-full md:w-auto">
              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 text-center">
                 <div className="text-2xl font-black text-slate-800">{user.attempts.length}</div>
-                <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Tests Taken</div>
+                <div className="text-xs font-black text-slate-400 uppercase tracking-widest">Tests Taken</div>
              </div>
              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 text-center">
                 <div className="text-2xl font-black text-emerald-600 flex items-center justify-center gap-1">
                   <Zap className="h-5 w-5 fill-current" />
                   {Math.round(metrics.overallAccuracy)}%
                 </div>
-                <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Global Accuracy</div>
+                <div className="text-xs font-black text-slate-400 uppercase tracking-widest">Global Accuracy</div>
              </div>
           </div>
         </div>

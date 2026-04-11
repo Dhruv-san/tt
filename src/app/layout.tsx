@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Set production URL for metadata
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://tt-crju.onrender.com";
+// Production Domain
+const baseUrl = "https://scorevault.in";
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -75,52 +75,16 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        {/* Structured Data in Head */}
         <Script id="org-jsonld" type="application/ld+json" strategy="beforeInteractive">
           {`
             {
               "@context": "https://schema.org",
               "@type": "EducationalOrganization",
-              "@id": "https://scorevault.in/#organization",
               "name": "SCOREVAULT",
               "url": "https://scorevault.in",
-              "logo": {
-                "@type": "ImageObject",
-                "url": "https://scorevault.in/logo.png",
-                "width": 512,
-                "height": 512
-              },
-              "description": "Premium mock test platform for Indian competitive exams like UPSC, SSC, and JEE.",
-              "address": {
-                "@type": "PostalAddress",
-                "addressLocality": "Lucknow",
-                "addressRegion": "Uttar Pradesh",
-                "addressCountry": "IN"
-              },
-              "geo": {
-                "@type": "GeoCoordinates",
-                "latitude": "26.8467",
-                "longitude": "80.9462"
-              },
-              "contactPoint": {
-                "@type": "ContactPoint",
-                "telephone": "+91-522-0000000",
-                "contactType": "customer service"
-              }
-            }
-          `}
-        </Script>
-        <Script id="site-jsonld" type="application/ld+json" strategy="beforeInteractive">
-          {`
-            {
-              "@context": "https://schema.org",
-              "@type": "WebSite",
-              "name": "SCOREVAULT",
-              "url": "https://scorevault.in",
-              "potentialAction": {
-                "@type": "SearchAction",
-                "target": "https://scorevault.in/tests?q={search_term_string}",
-                "query-input": "required name=search_term_string"
-              }
+              "logo": "https://scorevault.in/logo.png",
+              "sameAs": []
             }
           `}
         </Script>

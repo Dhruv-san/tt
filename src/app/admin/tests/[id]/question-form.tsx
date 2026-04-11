@@ -121,7 +121,7 @@ export const QuestionForm = ({
                 />
                 <Tag className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
               </div>
-              <p className="text-[10px] text-slate-400 font-medium mt-1 ml-1">Unique identifier for this question's tag/topic.</p>
+              <p className="text-xs text-slate-400 font-medium mt-1 ml-1">Unique identifier for this question's tag/topic.</p>
             </div>
           </div>
 

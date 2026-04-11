@@ -70,11 +70,11 @@ export function ManageQuestionsClient({ test, availableSubjects }: { test: any, 
                   </TableCell>
                   <TableCell className="max-w-[500px]">
                      <div className="flex items-center gap-2 mb-1.5">
-                        <div className="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-black text-slate-500 uppercase tracking-tighter">
+                        <div className="px-2 py-0.5 rounded-md bg-slate-100 text-xs font-black text-slate-500 uppercase tracking-tighter">
                           {q.subject}
                         </div>
                         {q.tagSerialNumber && (
-                          <div className="px-2 py-0.5 rounded-md bg-primary/10 text-[10px] font-black text-primary uppercase tracking-tighter flex items-center gap-1">
+                          <div className="px-2 py-0.5 rounded-md bg-primary/10 text-xs font-black text-primary uppercase tracking-tighter flex items-center gap-1">
                             <Tag className="h-2 w-2" /> {q.tagSerialNumber}
                           </div>
                         )}

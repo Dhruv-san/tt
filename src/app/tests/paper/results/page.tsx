@@ -158,7 +158,7 @@ export default async function ResultsPage() {
                     <div className="mt-10 p-6 bg-white/5 rounded-2xl border border-white/10">
                        <div className="flex items-center gap-2 mb-2">
                           <Zap size={12} className="text-emerald-400" />
-                          <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Confidence Score</div>
+                          <div className="text-xs font-black text-slate-500 uppercase tracking-widest">Confidence Score</div>
                        </div>
                        <div className="text-2xl font-black text-emerald-400">{metrics.confidenceScore}%</div>
                     </div>
