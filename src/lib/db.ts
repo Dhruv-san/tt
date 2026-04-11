@@ -1,43 +1,26 @@
 import { PrismaClient } from "@prisma/client";
 
 const createPrismaClient = () => {
-  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL;
   const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
-  const isServer = typeof window === 'undefined';
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL;
 
-  if (isServer) {
-    console.log("[DB] Init logic. Phase:", process.env.NEXT_PHASE || "runtime");
-    if (url) {
-       // Log masked URL for confirmation
-       const masked = url.substring(0, 15) + "..." + url.substring(url.length - 5);
-       console.log("[DB] URL identified: " + masked);
-    } else {
-       console.error("[DB] NO DATABASE_URL found in environment.");
-    }
-  }
-
-  // Use Proxy during build if URL is missing to avoid blocking the build
+  // Build-time safety: Use proxy only if building and URL is missing.
   if (isBuild && !url) {
     return createMockProxy();
   }
 
-  // Runtime or Build with URL
-  if (url && url.trim() !== "") {
-    try {
-      if (isServer) console.log("[DB] Constructing PrismaClient...");
-      const client = new PrismaClient({
-        log: ['error', 'warn'],
-      });
-      (client as any)._isMock = false;
-      return client;
-    } catch (error) {
-      if (isServer) console.error("[DB] Prisma failed to initialize:", error);
-      if (isBuild) return createMockProxy();
-      throw error;
-    }
+  try {
+    // In Prisma 7, the recommended way is to have the URL in prisma.config.ts
+    // or pass it explicitly to the constructor if not using Config.
+    // Given the previous error about engineType 'client', we use the standard constructor.
+    const client = new PrismaClient();
+    (client as any)._isMock = false;
+    return client;
+  } catch (error) {
+    console.error("[DB] Prisma failed to initialize:", error);
+    if (isBuild) return createMockProxy();
+    throw error;
   }
-
-  return createMockProxy();
 };
 
 function createMockProxy() {
@@ -46,7 +29,7 @@ function createMockProxy() {
     findMany: async () => [],
     findUnique: async () => null,
     findFirst: async () => null,
-    create: async () => ({ id: "mock-id", email: "mock@example.com", name: "Mock User" }),
+    create: async () => ({ id: "mock-id" }),
     update: async () => ({ id: "mock-id" }),
     delete: async () => ({ id: "mock-id" }),
     upsert: async () => ({ id: "mock-id" }),
@@ -65,7 +48,6 @@ function createMockProxy() {
       if (prop === '$connect' || prop === '$disconnect') return async () => {};
       if (prop === '$transaction') return async (fn: any) => (typeof fn === 'function' ? fn(new Proxy({}, { get: () => mockModel })) : []);
       if (prop === '$on' || prop === '$use' || prop === '$extends') return () => ({});
-
       if (typeof prop === 'string' && /^[a-z]/.test(prop)) return mockModel;
       return undefined;
     },
