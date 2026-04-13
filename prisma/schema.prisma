@@ -8,29 +8,30 @@ datasource db {
 }
 
 model User {
-  id              String    @id @default(cuid())
+  id              String            @id @default(cuid())
   name            String?
-  email           String?   @unique
+  email           String?           @unique
   emailVerified   DateTime?
   image           String?
   password        String?
-  role            Role      @default(STUDENT)
-  cumulativeScore Float     @default(0)
+  role            Role              @default(STUDENT)
+  cumulativeScore Float             @default(0)
   rank            Int?
-
-  // Gamification
-  xp              Float     @default(0)
-  level           Int       @default(1)
-  currentStreak   Int       @default(0)
-  longestStreak   Int       @default(0)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  badges          Json?             @default("[]")
+  currentStreak   Int               @default(0)
   lastTestDate    DateTime?
-  badges          Json?     @default("[]")
-
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  level           Int               @default(1)
+  longestStreak   Int               @default(0)
+  xp              Float             @default(0)
+  customExamName  String?
+  targetExam      String?
   accounts        Account[]
   attempts        Attempt[]
+  QuestionAttempt QuestionAttempt[]
   sessions        Session[]
+  Weakness        Weakness[]
 }
 
 model Account {
@@ -39,12 +40,12 @@ model Account {
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
   user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -68,45 +69,45 @@ model VerificationToken {
 }
 
 model Test {
-  id                    String     @id @default(cuid())
-  title                 String
-  description           String?
-  category              String
-  type                  TestType
-  duration              Int
-  totalMarks            Int
-  hasNegativeMarking    Boolean    @default(false)
-  negativeMarkingValue  Float      @default(0.25)
-  createdAt             DateTime   @default(now())
-  updatedAt             DateTime   @updatedAt
-  pdfUrl                String?
-  subject               String?
-  year                  Int?
-  attempts              Attempt[]
-  questions             Question[]
+  id                   String            @id @default(cuid())
+  title                String
+  description          String?
+  category             String
+  type                 TestType
+  duration             Int
+  totalMarks           Int
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  pdfUrl               String?
+  subject              String?
+  year                 Int?
+  hasNegativeMarking   Boolean           @default(false)
+  negativeMarkingValue Float             @default(0.25)
+  attempts             Attempt[]
+  questions            Question[]
+  QuestionAttempt      QuestionAttempt[]
 }
 
 model Question {
-  id              String   @id @default(cuid())
+  id              String            @id @default(cuid())
   testId          String
   text            String
   options         String[]
   correctOption   Int
   explanation     String?
-  marks           Int      @default(1)
-  tagSerialNumber String?
-
-  // Analytics
-  topic           String?
-  difficulty      Difficulty @default(MEDIUM)
-
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  marks           Int               @default(1)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
   imageUrl        String?
-  diagramSvg      String?  @db.Text
-  isAdminReviewed Boolean  @default(false)
-  subject         String   @default("General")
-  test            Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
+  subject         String            @default("General")
+  isAdminReviewed Boolean           @default(false)
+  diagramSvg      String?
+  tagSerialNumber String?
+  difficulty      Difficulty        @default(MEDIUM)
+  topic           String?
+  type            QuestionType      @default(CONCEPTUAL)
+  test            Test              @relation(fields: [testId], references: [id], onDelete: Cascade)
+  QuestionAttempt QuestionAttempt[]
 }
 
 model Attempt {
@@ -146,6 +147,35 @@ model Exam {
   updatedAt   DateTime @updatedAt
 }
 
+model QuestionAttempt {
+  id         String   @id
+  userId     String
+  testId     String
+  questionId String
+  isCorrect  Boolean
+  timeTaken  Int
+  createdAt  DateTime @default(now())
+  Question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  Test       Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
+  User       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+  @@index([testId])
+  @@index([userId])
+}
+
+model Weakness {
+  id             String   @id
+  userId         String
+  topic          String
+  lastDetectedAt DateTime @default(now())
+  priority       String   @default("NORMAL")
+  User           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, topic])
+  @@index([userId])
+}
+
 enum Role {
   STUDENT
   ADMIN
@@ -162,4 +192,11 @@ enum Difficulty {
   EASY
   MEDIUM
   HARD
+}
+
+enum QuestionType {
+  CONCEPTUAL
+  CALCULATION
+  WORD
+  TRAP
 }

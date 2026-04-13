@@ -209,11 +209,14 @@ export async function submitAttempt(testId: string, userId: string | null, answe
     let score = 0;
     let correctCount = 0;
     let incorrectCount = 0;
+    const questionAttemptsData: any[] = [];
 
     test.questions.forEach((q) => {
       const userAnswer = answers[q.id];
+      const isCorrect = userAnswer === q.correctOption;
+
       if (userAnswer !== undefined) {
-        if (userAnswer === q.correctOption) {
+        if (isCorrect) {
           score += q.marks;
           correctCount++;
         } else {
@@ -222,52 +225,27 @@ export async function submitAttempt(testId: string, userId: string | null, answe
           }
           incorrectCount++;
         }
+
+        if (userId) {
+          questionAttemptsData.push({
+            id: `qa_${Date.now()}_${q.id}`,
+            userId,
+            testId,
+            questionId: q.id,
+            isCorrect,
+            timeTaken: 0
+          });
+        }
       }
     });
 
     if (!userId) {
-       return {
-         score,
-         correctCount,
-         incorrectCount,
-         timeTaken: durationUsed,
-         answers,
-         isGuest: true
-       };
+       return { score, correctCount, incorrectCount, timeTaken: durationUsed, isGuest: true };
     }
 
-    // Gamification Logic
     const xpEarned = Math.max(0, score * 10 + correctCount * 5);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
 
-    const user = await db.user.findUnique({ where: { id: userId } });
-    let currentStreak = user?.currentStreak || 0;
-    let longestStreak = user?.longestStreak || 0;
-    let level = user?.level || 1;
-    let xp = (user?.xp || 0) + xpEarned;
-
-    // Streak handling
-    if (user?.lastTestDate) {
-       const lastDate = new Date(user.lastTestDate);
-       lastDate.setHours(0, 0, 0, 0);
-       const diff = (today.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24);
-
-       if (diff === 1) {
-          currentStreak += 1;
-       } else if (diff > 1) {
-          currentStreak = 1;
-       }
-    } else {
-       currentStreak = 1;
-    }
-
-    if (currentStreak > longestStreak) longestStreak = currentStreak;
-
-    // Leveling up (every 1000 XP)
-    level = Math.floor(xp / 1000) + 1;
-
-    // Atomic update
+    // Atomic Transaction
     const [attempt] = await db.$transaction([
       db.attempt.create({
         data: {
@@ -286,17 +264,32 @@ export async function submitAttempt(testId: string, userId: string | null, answe
         where: { id: userId },
         data: {
           cumulativeScore: { increment: score },
-          xp,
-          level,
-          currentStreak,
-          longestStreak,
+          xp: { increment: xpEarned },
           lastTestDate: new Date(),
         },
-      })
+      }),
+      ...(questionAttemptsData.length > 0 ? [
+          ...questionAttemptsData.map(qa => db.questionAttempt.create({ data: qa }))
+      ] : [])
     ]);
+
+    // Weakness detection
+    if (correctCount / (correctCount + incorrectCount || 1) < 0.5) {
+      await db.weakness.upsert({
+        where: { userId_topic: { userId, topic: test.subject || test.category } },
+        update: { lastDetectedAt: new Date(), priority: "HIGH" },
+        create: {
+          id: `w_${Date.now()}`,
+          userId,
+          topic: test.subject || test.category,
+          priority: "HIGH"
+        }
+      }).catch(() => {});
+    }
 
     revalidatePath("/leaderboard");
     revalidatePath("/dashboard");
+    revalidatePath("/tests/paper/results");
 
     return JSON.parse(JSON.stringify(attempt));
   } catch (error) {
