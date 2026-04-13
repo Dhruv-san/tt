@@ -5,7 +5,6 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
-  url      = env("DATABASE_URL")
 
 model User {
   id              String    @id @default(cuid())
@@ -17,15 +16,12 @@ model User {
   role            Role      @default(STUDENT)
   cumulativeScore Float     @default(0)
   rank            Int?
-
-  // Gamification
   xp              Float     @default(0)
   level           Int       @default(1)
   currentStreak   Int       @default(0)
   longestStreak   Int       @default(0)
   lastTestDate    DateTime?
   badges          Json?     @default("[]")
-
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   accounts        Account[]
@@ -47,7 +43,6 @@ model Account {
   id_token          String? @db.Text
   session_state     String?
   user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
   @@unique([provider, providerAccountId])
 }
 
@@ -63,7 +58,6 @@ model VerificationToken {
   identifier String
   token      String   @unique
   expires    DateTime
-
   @@unique([identifier, token])
 }
 
@@ -95,11 +89,8 @@ model Question {
   explanation     String?
   marks           Int      @default(1)
   tagSerialNumber String?
-
-  // Analytics
   topic           String?
   difficulty      Difficulty @default(MEDIUM)
-
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
   imageUrl        String?

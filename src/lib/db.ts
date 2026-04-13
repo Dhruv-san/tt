@@ -5,17 +5,19 @@ const createPrismaClient = () => {
   const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
   const isServer = typeof window === 'undefined';
 
-  // Build-time safety for Render SSG
+  // Build-time safety: return proxy if building and no URL is present
   if (isBuild && !url) {
     return createMockProxy();
   }
 
   try {
-    // Providing 'log' satisfies the "non-empty options" requirement in some Prisma 7 environments
-    // while the actual connection info is pulled from prisma.config.ts or environment.
+    // In some Prisma 7 setups, the constructor requires options to not be empty
+    // even if it picks up the config from prisma.config.ts.
+    // Providing 'log' satisfies the check.
     const client = new PrismaClient({
       log: ['error', 'warn'],
     });
+
     (client as any)._isMock = false;
     return client;
   } catch (error) {
