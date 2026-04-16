@@ -1,29 +1,24 @@
 import { PrismaClient } from "@prisma/client";
 
-const createPrismaClient = () => {
-  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL;
-  const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
-  const isServer = typeof window === 'undefined';
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined;
+};
 
-  // Build-time safety: return proxy if building and no URL is present
+const createPrismaClient = () => {
+  const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL;
+
+  // Use a proxy during build if no URL is present to prevent SSG failures
   if (isBuild && !url) {
+    console.log("🛠️ Build Phase: Using Mock Prisma Client Proxy");
     return createMockProxy();
   }
 
-  try {
-    // In some Prisma 7 setups, the constructor requires options to not be empty
-    // even if it picks up the config from prisma.config.ts.
-    // Providing 'log' satisfies the check.
-    const client = new PrismaClient({
-      log: ['error', 'warn'],
-    });
+  console.log("🔌 Initializing SCOREVAULT Database Connection...");
 
-    (client as any)._isMock = false;
-    return client;
-  } catch (error) {
-    if (isBuild) return createMockProxy();
-    throw error;
-  }
+  return new PrismaClient({
+    log: ["error"],
+  });
 };
 
 function createMockProxy() {
@@ -32,7 +27,7 @@ function createMockProxy() {
     findMany: async () => [],
     findUnique: async () => null,
     findFirst: async () => null,
-    create: async () => ({ id: "mock-id", email: "mock@example.com", name: "Mock User" }),
+    create: async () => ({ id: "mock-id" }),
     update: async () => ({ id: "mock-id" }),
     delete: async () => ({ id: "mock-id" }),
     upsert: async () => ({ id: "mock-id" }),
@@ -51,17 +46,12 @@ function createMockProxy() {
       if (prop === '$connect' || prop === '$disconnect') return async () => {};
       if (prop === '$transaction') return async (fn: any) => (typeof fn === 'function' ? fn(new Proxy({}, { get: () => mockModel })) : []);
       if (prop === '$on' || prop === '$use' || prop === '$extends') return () => ({});
-
       if (typeof prop === 'string' && /^[a-z]/.test(prop)) return mockModel;
       return undefined;
     },
   });
   return proxy;
 }
-
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
 
 export const db = globalForPrisma.prisma ?? createPrismaClient();
 

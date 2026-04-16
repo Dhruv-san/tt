@@ -66,7 +66,7 @@ export const QuestionForm = ({
 
     try {
       if (initialData) {
-        await updateQuestion(initialData.id, testId, formData);
+        await updateQuestion(initialData.id, formData);
         toast.success("Question updated!");
       } else {
         await addQuestion(testId, formData);

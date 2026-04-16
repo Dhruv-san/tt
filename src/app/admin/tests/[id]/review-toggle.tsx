@@ -12,7 +12,7 @@ export function ReviewToggle({ questionId, testId, initialStatus }: { questionId
   const handleToggle = async () => {
     setLoading(true);
     try {
-      await toggleAdminReview(questionId, testId);
+      await toggleAdminReview(questionId, !initialStatus);
       toast.success(initialStatus ? "Removed from review" : "Marked for review");
     } catch (error) {
       toast.error("Failed to update status");

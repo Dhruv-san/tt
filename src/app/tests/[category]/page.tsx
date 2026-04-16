@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
     name = EXAM_CATEGORIES[category].name;
   } else {
     const dynamicExam = await db.exam.findFirst({ where: { slug: category } });
-    if (dynamicExam) name = dynamicExam.name;
+    if (dynamicExam) name = dynamicExam?.name;
   }
 
   return {
@@ -48,8 +48,8 @@ export default async function CategoryTestsPage({
   }
 
   const cat = isHardcoded ? EXAM_CATEGORIES[category] : {
-    name: dynamicExam.name,
-    desc: dynamicExam.description,
+    name: dynamicExam?.name,
+    desc: dynamicExam?.description,
     icon: GraduationCap,
     bg: "bg-primary/10",
     accent: "text-primary",

@@ -43,7 +43,7 @@ export async function createTest(formData: FormData) {
     return JSON.parse(JSON.stringify(test));
   } catch (error) {
     console.error("Error creating test:", error);
-    throw new Error("Failed to create test. Please check if the database is connected.");
+    throw new Error("Failed to create test.");
   }
 }
 
@@ -91,7 +91,7 @@ export async function updateTest(id: string, formData: FormData) {
 
 export async function deleteTest(id: string) {
   try {
-    const test = await db.test.delete({
+    await db.test.delete({
       where: { id },
     });
 
@@ -133,7 +133,6 @@ export async function addQuestion(testId: string, formData: FormData) {
     });
 
     revalidatePath(`/admin/tests/${testId}`);
-    revalidatePath(`/tests/paper/${testId}`);
     return JSON.parse(JSON.stringify(question));
   } catch (error) {
     console.error("Error adding question:", error);
@@ -168,9 +167,7 @@ export async function updateQuestion(id: string, formData: FormData) {
       },
     });
 
-    const testId = question.testId;
-    revalidatePath(`/admin/tests/${testId}`);
-    revalidatePath(`/tests/paper/${testId}`);
+    revalidatePath(`/admin/tests/${question.testId}`);
     return JSON.parse(JSON.stringify(question));
   } catch (error) {
     console.error("Error updating question:", error);
@@ -203,7 +200,6 @@ export async function deleteQuestion(id: string, testId: string) {
     });
 
     revalidatePath(`/admin/tests/${testId}`);
-    revalidatePath(`/tests/paper/${testId}`);
     return { success: true };
   } catch (error) {
     console.error("Error deleting question:", error);
@@ -241,6 +237,7 @@ export async function submitAttempt(testId: string, userId: string | null, answe
 
     if (userId) {
       await db.$transaction(async (tx) => {
+        // Create attempt
         await tx.attempt.create({
           data: {
             userId,
@@ -254,12 +251,45 @@ export async function submitAttempt(testId: string, userId: string | null, answe
           },
         });
 
-        await tx.user.update({
-          where: { id: userId },
-          data: {
-            cumulativeScore: { increment: score },
-          },
-        });
+        // XP Calculation: 10 XP per correct answer, 5 XP for finishing
+        const xpGained = (correctCount * 10) + 5;
+
+        // Update user: Score, XP, and Streaks
+        const user = await tx.user.findUnique({ where: { id: userId } });
+        if (user) {
+          const now = new Date();
+          const lastDate = user.lastTestDate ? new Date(user.lastTestDate) : null;
+          let newStreak = user.currentStreak;
+
+          if (!lastDate) {
+            newStreak = 1;
+          } else {
+            const diffTime = Math.abs(now.getTime() - lastDate.getTime());
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays === 1) {
+              newStreak += 1;
+            } else if (diffDays > 1) {
+              newStreak = 1;
+            }
+          }
+
+          const newLongestStreak = Math.max(newStreak, user.longestStreak);
+          const newTotalXp = user.xp + xpGained;
+          const newLevel = Math.floor(Math.sqrt(newTotalXp / 100)) + 1;
+
+          await tx.user.update({
+            where: { id: userId },
+            data: {
+              cumulativeScore: { increment: score },
+              xp: newTotalXp,
+              level: newLevel,
+              currentStreak: newStreak,
+              longestStreak: newLongestStreak,
+              lastTestDate: now,
+            },
+          });
+        }
       });
 
       revalidatePath("/leaderboard");
@@ -288,7 +318,6 @@ export async function bulkAddQuestions(testId: string, questions: any[]) {
     });
 
     revalidatePath(`/admin/tests/${testId}`);
-    revalidatePath(`/tests/paper/${testId}`);
     return { success: true };
   } catch (error) {
     console.error("Bulk add failed:", error);
