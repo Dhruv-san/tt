@@ -1,12 +1,14 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import pg from "pg";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
 const createPrismaClient = () => {
-  const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
   const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL;
+  const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
 
   // Use a proxy during build if no URL is present to prevent SSG failures
   if (isBuild && !url) {
@@ -14,11 +16,24 @@ const createPrismaClient = () => {
     return createMockProxy();
   }
 
-  console.log("🔌 Initializing SCOREVAULT Database Connection...");
+  if (!url) {
+    console.warn("⚠️ DATABASE_URL is not defined. Using mock proxy.");
+    return createMockProxy();
+  }
 
-  return new PrismaClient({
-    log: ["error"],
-  });
+  console.log("🔌 Initializing SCOREVAULT Database Connection (Prisma 7 Adapter)...");
+
+  try {
+    const pool = new pg.Pool({ connectionString: url });
+    const adapter = new PrismaPg(pool);
+    return new PrismaClient({
+      adapter,
+      log: ["error"],
+    });
+  } catch (error) {
+    console.error("Failed to initialize Prisma Client:", error);
+    return createMockProxy();
+  }
 };
 
 function createMockProxy() {

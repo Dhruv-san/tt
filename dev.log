@@ -2,10 +2,48 @@
 > web@0.1.0 dev
 > next dev
 
- ⚠ Port 3000 is in use by an unknown process, using available port 3001 instead.
+ ⚠ Port 3000 is in use by an unknown process, using available port 3002 instead.
    ▲ Next.js 15.5.15
-   - Local:        http://localhost:3001
-   - Network:      http://192.168.0.2:3001
+   - Local:        http://localhost:3002
+   - Network:      http://192.168.0.2:3002
 
  ✓ Starting...
- ✓ Ready in 2.7s
+ ✓ Ready in 2.6s
+ ○ Compiling / ...
+ ✓ Compiled / in 8.1s (1044 modules)
+⚠️ DATABASE_URL is not defined. Using mock proxy.
+ GET / 200 in 11064ms
+ ○ Compiling /api/auth/[...nextauth] ...
+ ✓ Compiled /dashboard in 5.3s (1313 modules)
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url
+ GET /dashboard 307 in 3705ms
+ GET / 200 in 1617ms
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1251ms (1329 modules)
+⚠️ DATABASE_URL is not defined. Using mock proxy.
+ GET /api/auth/session 200 in 9117ms
+ GET /login 200 in 2612ms
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url
+ POST /api/auth/_log 200 in 164ms
+ GET /api/auth/session 200 in 32ms
+⚠️ DATABASE_URL is not defined. Using mock proxy.
+ ○ Compiling /admin ...
+ ✓ Compiled /admin in 1563ms (1443 modules)
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url
+ GET /admin 307 in 2478ms
+ GET / 200 in 336ms
+ GET /api/auth/session 200 in 58ms
+⚠️ DATABASE_URL is not defined. Using mock proxy.
+ ○ Compiling /subjects ...
+ ✓ Compiled /subjects in 1163ms (1465 modules)
+ GET /subjects 200 in 2277ms
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url
+ GET /api/auth/session 200 in 94ms
+⚠️ DATABASE_URL is not defined. Using mock proxy.
+ ○ Compiling /api/db-check ...
+ ✓ Compiled /api/db-check in 1618ms (1115 modules)
+ GET /api/db-check 200 in 1878ms
