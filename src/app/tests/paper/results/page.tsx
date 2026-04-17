@@ -15,10 +15,10 @@ import {
   BrainCircuit,
   TrendingDown,
   TrendingUp,
-  ChevronLeft,
   Sparkles,
   Zap,
-  LayoutDashboard
+  LayoutDashboard,
+  PlayCircle
 } from "lucide-react";
 import { calculateIntelligenceMetrics } from "@/lib/analytics";
 import { generateImprovementPlan } from "@/lib/improvement-engine";
@@ -166,6 +166,16 @@ export default async function ResultsPage() {
                              </div>
                            )}
                          </div>
+
+                         {improvement.weakestArea && (
+                           <div className="pt-6">
+                              <Button asChild className="w-full h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 font-black text-white shadow-xl shadow-emerald-900/20">
+                                 <Link href={`/tests/practice?topic=${encodeURIComponent(improvement.weakestArea)}`}>
+                                    <PlayCircle className="mr-2 h-5 w-5" /> START REMEDIAL PRACTICE
+                                 </Link>
+                              </Button>
+                           </div>
+                         )}
                       </div>
 
                       <div className="mt-12 p-6 md:p-8 bg-white/5 rounded-[2rem] border border-white/10 shadow-inner">

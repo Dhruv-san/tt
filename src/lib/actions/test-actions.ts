@@ -343,3 +343,28 @@ export async function toggleAdminReview(id: string, isAdminReviewed: boolean) {
     throw new Error("Failed to toggle review status");
   }
 }
+
+export async function getTopicPractice(topicOrTag: string) {
+  try {
+    const questions = await db.question.findMany({
+      where: {
+        OR: [
+          { topic: { equals: topicOrTag, mode: 'insensitive' } },
+          { tagSerialNumber: { equals: topicOrTag, mode: 'insensitive' } },
+          { subject: { equals: topicOrTag, mode: 'insensitive' } }
+        ]
+      },
+      take: 50, // Get a pool to randomize from
+    });
+
+    // Randomize and take 15
+    const randomized = questions
+      .sort(() => 0.5 - Math.random())
+      .slice(0, 15);
+
+    return JSON.parse(JSON.stringify(randomized));
+  } catch (error) {
+    console.error("Error fetching topic practice:", error);
+    throw new Error("Failed to fetch practice questions");
+  }
+}
