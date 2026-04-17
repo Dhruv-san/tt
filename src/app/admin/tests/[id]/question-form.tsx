@@ -110,6 +110,20 @@ export const QuestionForm = ({
               <Textarea id="text" name="text" defaultValue={initialData?.text} placeholder="Enter the question text..." className="rounded-2xl min-h-[120px] border-slate-200 p-6 text-lg font-medium" required />
             </div>
             <div className="space-y-2">
+              <Label htmlFor="topic" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Specific Topic</Label>
+              <div className="relative">
+                <Input
+                  id="topic"
+                  name="topic"
+                  defaultValue={initialData?.topic}
+                  placeholder="e.g., Algebra"
+                  className="rounded-2xl h-full border-slate-200 p-6 font-bold pl-12"
+                />
+                <BookOpen className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
+              </div>
+              <p className="text-xs text-slate-400 font-medium mt-1 ml-1">The specific academic topic for mapping.</p>
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="tagSerialNumber" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Tag Serial Number</Label>
               <div className="relative">
                 <Input

@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { TestType } from "@prisma/client";
+import { Role, TestType, Difficulty } from "@prisma/client";
 
 export async function createTest(formData: FormData) {
   try {
@@ -115,6 +115,7 @@ export async function addQuestion(testId: string, formData: FormData) {
     const imageUrl = formData.get("imageUrl") as string;
     const diagramSvg = formData.get("diagramSvg") as string;
     const subject = formData.get("subject") as string || "General";
+    const topic = formData.get("topic") as string;
     const tagSerialNumber = formData.get("tagSerialNumber") as string;
 
     const question = await db.question.create({
@@ -128,6 +129,7 @@ export async function addQuestion(testId: string, formData: FormData) {
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
         subject,
+        topic: topic || null,
         tagSerialNumber: tagSerialNumber || null,
       },
     });
@@ -150,6 +152,7 @@ export async function updateQuestion(id: string, formData: FormData) {
     const imageUrl = formData.get("imageUrl") as string;
     const diagramSvg = formData.get("diagramSvg") as string;
     const subject = formData.get("subject") as string;
+    const topic = formData.get("topic") as string;
     const tagSerialNumber = formData.get("tagSerialNumber") as string;
 
     const question = await db.question.update({
@@ -163,6 +166,7 @@ export async function updateQuestion(id: string, formData: FormData) {
         imageUrl: imageUrl || null,
         diagramSvg: diagramSvg || null,
         subject,
+        topic: topic || null,
         tagSerialNumber: tagSerialNumber || null,
       },
     });
