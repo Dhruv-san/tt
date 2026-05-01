@@ -9,8 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import {
   Trophy,
   Clock,
-  CheckCircle,
-  XCircle,
+  CircleCheck,
+  CircleX,
   Target,
   BrainCircuit,
   TrendingDown,
@@ -110,12 +110,12 @@ export default async function ResultsPage() {
 
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
                         <div className="bg-emerald-50/40 p-6 md:p-10 rounded-[1.5rem] md:rounded-[3rem] border border-emerald-100/50 flex flex-col items-center text-center transition-all hover:bg-emerald-50">
-                           <CheckCircle className="h-6 w-6 md:h-10 md:w-10 text-emerald-600 mb-4" />
+                           <CircleCheck className="h-6 w-6 md:h-10 md:w-10 text-emerald-600 mb-4" />
                            <div className="text-2xl md:text-4xl font-black text-emerald-800 leading-none mb-1">{attempt.correctCount}</div>
                            <div className="text-[9px] md:text-xs font-black text-emerald-600/50 uppercase tracking-widest mt-1">Correct</div>
                         </div>
                         <div className="bg-red-50/40 p-6 md:p-10 rounded-[1.5rem] md:rounded-[3rem] border border-red-100/50 flex flex-col items-center text-center transition-all hover:bg-red-50">
-                           <XCircle className="h-6 w-6 md:h-10 md:w-10 text-red-600 mb-4" />
+                           <CircleX className="h-6 w-6 md:h-10 md:w-10 text-red-600 mb-4" />
                            <div className="text-2xl md:text-4xl font-black text-red-800 leading-none mb-1">{attempt.incorrectCount}</div>
                            <div className="text-[9px] md:text-xs font-black text-red-600/50 uppercase tracking-widest mt-1">Mistakes</div>
                         </div>

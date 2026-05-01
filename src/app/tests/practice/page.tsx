@@ -10,7 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import {
   ChevronLeft,
   ChevronRight,
-  CheckCircle,
+  CircleCheck,
   Award,
   Clock,
   BrainCircuit,
@@ -108,7 +108,7 @@ function PracticeContent() {
 
            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
               <Card className="border-none shadow-xl rounded-[2rem] bg-white p-8 text-center">
-                 <CheckCircle className="h-8 w-8 text-emerald-600 mx-auto mb-4" />
+                 <CircleCheck className="h-8 w-8 text-emerald-600 mx-auto mb-4" />
                  <div className="text-3xl font-black text-slate-800">{results.correct}</div>
                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Correct</div>
               </Card>
@@ -202,7 +202,7 @@ function PracticeContent() {
 
              {currentIdx === questions.length - 1 ? (
                 <Button onClick={finishPractice} className="rounded-2xl font-black px-10 h-14 shadow-xl shadow-primary/20">
-                   FINISH PRACTICE <CheckCircle className="ml-2 h-5 w-5" />
+                   FINISH PRACTICE <CircleCheck className="ml-2 h-5 w-5" />
                 </Button>
              ) : (
                 <Button onClick={() => setCurrentIdx(prev => prev + 1)} className="rounded-2xl font-black px-10 h-14 shadow-xl shadow-primary/20">

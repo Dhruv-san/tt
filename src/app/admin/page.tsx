@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { db } from "@/lib/db";
 import { Button } from "@/components/ui/button";
-import { Plus, BookOpen, Trophy, AlertTriangle } from "lucide-react";
+import { Plus, BookOpen, Trophy, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { EXAM_CATEGORIES } from "@/lib/constants";
@@ -47,7 +47,7 @@ export default async function AdminPage() {
     <div className="container mx-auto py-10 px-4">
       {isUsingFallback && (
         <div className="bg-amber-50 border-l-4 border-amber-500 p-4 mb-8 rounded-r-xl flex items-center gap-4">
-           <AlertTriangle className="text-amber-500 h-6 w-6 shrink-0" />
+           <TriangleAlert className="text-amber-500 h-6 w-6 shrink-0" />
            <div>
               <p className="font-bold text-amber-800">Connection Alert</p>
               <p className="text-sm text-amber-700">The application is currently running in fallback mode. DATABASE_URL may be missing or the connection failed. Changes will not be persisted.</p>
