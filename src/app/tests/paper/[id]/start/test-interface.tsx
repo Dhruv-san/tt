@@ -9,6 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import {
   ChevronLeft,
+  AlertTriangle,
   ChevronRight,
   Flag,
   Send,
@@ -19,6 +20,16 @@ import {
 import { toast } from "sonner";
 import { submitAttempt } from "@/lib/actions/test-actions";
 import Image from "next/image";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { PostTestAuthModal } from "@/components/auth/post-test-auth-modal";
 
 // Isolated Timer Component to prevent root re-renders every second
@@ -92,6 +103,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [pendingResults, setPendingResults] = useState<any>(null);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
 
   // Ref to track time without triggering root re-renders
   const timeLeftRef = useRef(test.duration * 60);
@@ -106,6 +118,17 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
   const handleTick = useCallback((time: number) => {
     timeLeftRef.current = time;
   }, []);
+
+  const onConfirmSubmit = useCallback(() => {
+    setIsConfirmDialogOpen(false);
+    if (!userId) {
+      const timeTaken = test.duration * 60 - timeLeftRef.current;
+      setPendingResults({ answers: { ...answersRef.current }, timeTaken });
+      setIsAuthModalOpen(true);
+    } else {
+      handleFinalSubmit(userId);
+    }
+  }, [userId, test.duration, handleFinalSubmit]);
 
   const handleFinalSubmit = useCallback(async (currentUserId: string) => {
     if (isSubmittingRef.current) return;
@@ -125,17 +148,8 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
 
   const handleSubmit = useCallback(async () => {
     if (isSubmittingRef.current) return;
-
-    // If guest, show auth modal instead of submitting directly
-    if (!userId) {
-      const timeTaken = test.duration * 60 - timeLeftRef.current;
-      setPendingResults({ answers: { ...answersRef.current }, timeTaken });
-      setIsAuthModalOpen(true);
-      return;
-    }
-
-    handleFinalSubmit(userId);
-  }, [userId, test.id, test.duration, handleFinalSubmit]);
+    setIsConfirmDialogOpen(true);
+  }, []);
 
   const currentQuestion = test.questions[currentIdx];
 
@@ -194,7 +208,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
             <button
               onClick={() => setIsPaletteOpen(!isPaletteOpen)}
               className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 active:scale-95 transition-all touch-manipulation"
-              data-testid="palette-toggle"
+              aria-label="Toggle question palette" data-testid="palette-toggle"
             >
               {isPaletteOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
@@ -387,7 +401,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
             <button
               className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 active:scale-95 transition-all touch-manipulation"
               onClick={() => setIsPaletteOpen(false)}
-              data-testid="palette-close-button"
+              aria-label="Close palette" data-testid="palette-close-button"
             >
               <X className="h-6 w-6" />
             </button>
@@ -454,6 +468,30 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
           handleFinalSubmit(newUserId);
         }}
       />
+      <AlertDialog open={isConfirmDialogOpen} onOpenChange={setIsConfirmDialogOpen}>
+        <AlertDialogContent className="rounded-[2rem] border-none shadow-2xl p-8 max-w-[400px]">
+          <AlertDialogHeader className="flex flex-col items-center text-center space-y-4">
+            <div className="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600">
+              <AlertTriangle className="h-8 w-8" />
+            </div>
+            <AlertDialogTitle className="text-2xl font-black text-slate-800 tracking-tight uppercase">Ready to Submit?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-500 font-medium leading-relaxed">
+              You have answered <span className="text-emerald-600 font-bold">{Object.keys(answers).length}</span> out of <span className="font-bold text-slate-700">{test.questions.length}</span> questions.
+              <br />
+              Are you sure you want to finish the test?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col sm:flex-row gap-3 mt-8">
+            <AlertDialogCancel className="flex-1 h-14 rounded-xl font-bold text-slate-500 hover:bg-slate-50 border-2 border-slate-100 mt-0">REVIEW AGAIN</AlertDialogCancel>
+            <AlertDialogAction
+              className="flex-1 h-14 rounded-xl font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-100"
+              onClick={onConfirmSubmit}
+            >
+              YES, SUBMIT
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
