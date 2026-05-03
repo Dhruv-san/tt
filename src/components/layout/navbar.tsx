@@ -60,7 +60,7 @@ export const Navbar = () => {
       <nav className="bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm sticky top-0 z-[100] w-full">
         <div className="container mx-auto flex h-20 items-center justify-between px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2 relative z-[110]" onClick={closeMenu}>
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg">
+            <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg">
               <GraduationCap className="h-6 w-6" />
             </div>
             <span className="text-2xl font-black text-slate-800 tracking-tighter">
@@ -124,7 +124,7 @@ export const Navbar = () => {
               type="button"
               onClick={toggleMenu}
               data-testid="mobile-menu-toggle"
-              className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-95 transition-all outline-none touch-manipulation"
+              className="lg:hidden w-12 h-12 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-95 transition-all outline-none touch-manipulation"
               aria-label="Toggle menu"
             >
               {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -142,7 +142,7 @@ export const Navbar = () => {
         {/* Mobile Menu Header (matching navbar height/alignment) */}
         <div className="h-20 flex items-center justify-between px-6 border-b shrink-0 bg-white">
           <Link href="/" className="flex items-center gap-2" onClick={closeMenu}>
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg">
+            <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg">
               <GraduationCap className="h-6 w-6" />
             </div>
             <span className="text-2xl font-black text-slate-800 tracking-tighter">
@@ -152,7 +152,7 @@ export const Navbar = () => {
           <button
             type="button"
             onClick={closeMenu}
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 active:scale-95 transition-all touch-manipulation"
+            className="w-12 h-12 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 active:scale-95 transition-all touch-manipulation"
           >
             <X className="h-6 w-6" />
           </button>
@@ -179,7 +179,7 @@ export const Navbar = () => {
               className="p-5 bg-primary/10 text-primary rounded-[2rem] font-bold flex items-center gap-4 border border-primary/20 shadow-sm touch-manipulation"
               onClick={closeMenu}
             >
-              <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
+              <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm">
                 <LayoutDashboard className="h-5 w-5" />
               </div>
               <span className="tracking-widest uppercase text-xs">Admin Dashboard</span>
@@ -196,7 +196,7 @@ export const Navbar = () => {
                 onClick={closeMenu}
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm text-primary group-hover:scale-110 transition-transform">
+                  <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm text-primary group-hover:scale-110 transition-transform">
                     <link.icon className="h-5 w-5" />
                   </div>
                   <span className="tracking-widest uppercase text-sm">{link.label}</span>
@@ -212,7 +212,7 @@ export const Navbar = () => {
                 onClick={closeMenu}
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm text-primary">
+                  <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm text-primary">
                     <LayoutDashboard className="h-5 w-5" />
                   </div>
                   <span className="tracking-widest uppercase text-sm">My Dashboard</span>

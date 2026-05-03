@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { Settings2, Loader2, CheckCircle, FileUp, X, AlertCircle } from "lucide-react";
+import { Settings2, Loader, CircleCheck, FileUp, X, CircleAlert } from "lucide-react";
 import { updateTest } from "@/lib/actions/test-actions";
 import { getSubjects } from "@/lib/actions/subject-actions";
 import { getExams } from "@/lib/actions/exam-actions";
@@ -188,7 +188,7 @@ export function EditTestDialog({ test }: { test: any }) {
                       defaultValue={test.negativeMarkingValue || 0.25}
                       className="rounded-xl h-11 bg-white border-slate-200 font-bold pl-10"
                     />
-                    <AlertCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-30" />
+                    <CircleAlert className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary opacity-30" />
                  </div>
               </div>
             )}
@@ -219,7 +219,7 @@ export function EditTestDialog({ test }: { test: any }) {
             {pdfUrl && (
               <div className="mt-2 flex items-center justify-between bg-emerald-50 p-2 rounded-lg">
                 <div className="text-xs font-black text-emerald-600 flex items-center gap-1.5">
-                  <CheckCircle className="h-3 w-3" /> ATTACHED
+                  <CircleCheck className="h-3 w-3" /> ATTACHED
                 </div>
                 <Button
                   type="button"
@@ -237,7 +237,7 @@ export function EditTestDialog({ test }: { test: any }) {
           <div className="flex justify-end gap-3 pt-4 border-t border-slate-50">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)} className="rounded-xl font-bold">Cancel</Button>
             <Button type="submit" disabled={loading} className="rounded-xl font-bold px-8 shadow-lg shadow-primary/20">
-              {loading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Updating...</> : "Save Changes"}
+              {loading ? <><Loader className="h-4 w-4 mr-2 animate-spin" /> Updating...</> : "Save Changes"}
             </Button>
           </div>
         </form>
