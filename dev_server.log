@@ -28,3 +28,4 @@ https://next-auth.js.org/warnings#nextauth_url
 ⚠️ DATABASE_URL is not defined. Using mock proxy.
    Reload env: .env
  ✓ Compiled in 6.6s (417 modules)
+ ✓ Compiled in 4s (431 modules)
