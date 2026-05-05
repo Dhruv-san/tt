@@ -12,14 +12,14 @@ model Account {
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String?
-  access_token      String?
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String?
+  id_token          String? @db.Text
   session_state     String?
-  User              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
 }
@@ -44,10 +44,10 @@ model Attempt {
   avgTimePerQuestion         Float?
   timePressureScore          Float?
 
-  Test           Test      @relation(fields: [testId], references: [id], onDelete: Cascade)
-  User           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  test           Test      @relation(fields: [testId], references: [id], onDelete: Cascade)
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  EnrichedQuestionAttempt EnrichedQuestionAttempt[]
+  enrichedQuestionAttempts EnrichedQuestionAttempt[]
 }
 
 model Exam {
@@ -78,13 +78,13 @@ model Question {
   difficulty      Difficulty        @default(MEDIUM)
   topic           String?
   type            QuestionType      @default(CONCEPTUAL)
-  Test            Test              @relation(fields: [testId], references: [id], onDelete: Cascade)
-  QuestionAttempt QuestionAttempt[]
+  test            Test              @relation(fields: [testId], references: [id], onDelete: Cascade)
+  questionAttempts QuestionAttempt[]
 
   // Phase 1 Additions
-  EnrichedQuestionAttempt EnrichedQuestionAttempt[]
-  DifficultyRating        QuestionDifficultyRating?
-  Tags                    Tag[] @relation("QuestionTags")
+  enrichedQuestionAttempts EnrichedQuestionAttempt[]
+  difficultyRating        QuestionDifficultyRating?
+  tags                    Tag[] @relation("QuestionTags")
 }
 
 model QuestionAttempt {
@@ -95,9 +95,9 @@ model QuestionAttempt {
   isCorrect  Boolean
   timeTaken  Int
   createdAt  DateTime @default(now())
-  Question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  Test       Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
-  User       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  test       Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([questionId])
   @@index([testId])
@@ -119,8 +119,8 @@ model EnrichedQuestionAttempt {
   errorType            String?  // 'conceptual_gap', 'silly_mistake', 'time_pressure', 'blind_guess', 'trap_answer'
   createdAt            DateTime @default(now())
 
-  Attempt              Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-  Question             Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  attempt              Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question             Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
   @@map("enriched_question_attempts")
 }
@@ -130,7 +130,7 @@ model Session {
   sessionToken String   @unique
   userId       String
   expires      DateTime
-  User         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Subject {
@@ -158,9 +158,9 @@ model Test {
   year                 Int?
   hasNegativeMarking   Boolean           @default(false)
   negativeMarkingValue Float             @default(0.25)
-  Attempt              Attempt[]
-  Question             Question[]
-  QuestionAttempt      QuestionAttempt[]
+  attempts             Attempt[]
+  questions            Question[]
+  questionAttempts     QuestionAttempt[]
 }
 
 model User {
@@ -183,17 +183,17 @@ model User {
   xp              Float             @default(0)
   customExamName  String?
   targetExam      String?
-  Account         Account[]
-  Attempt         Attempt[]
-  QuestionAttempt QuestionAttempt[]
-  Session         Session[]
-  Weakness        Weakness[]
+  accounts        Account[]
+  attempts        Attempt[]
+  questionAttempts QuestionAttempt[]
+  sessions        Session[]
+  weaknesses      Weakness[]
 
   // Phase 1 Additions
-  TopicReviewSchedule      TopicReviewSchedule[]
-  UserAbilityEstimate      UserAbilityEstimate[]
-  UserPerformanceSnapshot  UserPerformanceSnapshot[]
-  AccuracyStreak           AccuracyStreak[]
+  topicReviewSchedules     TopicReviewSchedule[]
+  userAbilityEstimates     UserAbilityEstimate[]
+  userPerformanceSnapshots UserPerformanceSnapshot[]
+  accuracyStreaks          AccuracyStreak[]
 }
 
 model VerificationToken {
@@ -210,7 +210,7 @@ model Weakness {
   topic          String
   lastDetectedAt DateTime @default(now())
   priority       String   @default("NORMAL")
-  User           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, topic])
   @@index([userId])
@@ -235,11 +235,11 @@ model Tag {
   id          String   @id @default(cuid())
   name        String   @unique
   description String?
-  Questions   Question[] @relation("QuestionTags")
+  questions   Question[] @relation("QuestionTags")
 
-  TopicReviewSchedule TopicReviewSchedule[]
-  UserAbilityEstimate UserAbilityEstimate[]
-  AccuracyStreak      AccuracyStreak[]
+  topicReviewSchedules TopicReviewSchedule[]
+  userAbilityEstimates UserAbilityEstimate[]
+  accuracyStreaks      AccuracyStreak[]
 
   @@map("tags")
 }
@@ -258,8 +258,8 @@ model TopicReviewSchedule {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
-  User             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  Tag              Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tag              Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@unique([userId, tagId])
   @@map("topic_review_schedule")
@@ -274,7 +274,7 @@ model QuestionDifficultyRating {
   discriminationIndex Float    @default(1.0000)
   lastCalculatedAt   DateTime @default(now())
 
-  Question           Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  question           Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
   @@map("question_difficulty_ratings")
 }
@@ -288,8 +288,8 @@ model UserAbilityEstimate {
   sampleSize       Int      @default(0)
   lastUpdatedAt    DateTime @default(now())
 
-  User             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  Tag              Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tag              Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@unique([userId, tagId])
   @@map("user_ability_estimates")
@@ -310,7 +310,7 @@ model UserPerformanceSnapshot {
   estimatedExamScoreHigh  Int?
   createdAt               DateTime @default(now())
 
-  User                    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, snapshotDate])
   @@map("user_performance_snapshots")
@@ -327,8 +327,8 @@ model AccuracyStreak {
   lastSessionAt    DateTime?
   streakBrokenAt   DateTime?
 
-  User             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  Tag              Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tag              Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@unique([userId, tagId])
   @@map("accuracy_streaks")
