@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { finishPracticeSession } from "@/lib/actions/remedial-actions";
 
 interface PracticeInterfaceProps {
   questions: any[];
@@ -23,10 +24,11 @@ interface PracticeInterfaceProps {
   userId: string;
 }
 
-export function PracticeInterface({ questions, tagId }: PracticeInterfaceProps) {
+export function PracticeInterface({ questions, tagId, userId }: PracticeInterfaceProps) {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [isFinished, setIsFinished] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
 
   if (questions.length === 0) {
@@ -44,9 +46,24 @@ export function PracticeInterface({ questions, tagId }: PracticeInterfaceProps) 
     setAnswers({ ...answers, [currentQuestion.id]: optionIdx });
   };
 
-  const handleFinish = () => {
-    setIsFinished(true);
-    toast.success("Practice session completed!");
+  const handleFinish = async () => {
+    setIsSubmitting(true);
+    let score = 0;
+    questions.forEach(q => {
+      if (answers[q.id] === q.correctOption) score++;
+    });
+
+    try {
+      await finishPracticeSession(userId, tagId, score, questions.length);
+      setIsFinished(true);
+      toast.success("Practice session completed! Schedule updated.");
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to save progress, but session is complete.");
+      setIsFinished(true);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (isFinished) {
@@ -167,8 +184,9 @@ export function PracticeInterface({ questions, tagId }: PracticeInterfaceProps) 
                 <Button
                   className="h-12 px-8 rounded-xl font-black bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-200"
                   onClick={handleFinish}
+                  disabled={isSubmitting}
                 >
-                  <Send className="mr-2 h-4 w-4" /> Finish Session
+                  {isSubmitting ? "Saving..." : <><Send className="mr-2 h-4 w-4" /> Finish Session</>}
                 </Button>
               ) : (
                 <Button

@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import {
-  User,
+  User as UserIcon,
   Zap,
   BarChart3,
   TrendingUp,
@@ -18,14 +18,19 @@ import {
 } from "lucide-react";
 import { calculateIntelligenceMetrics, getConfidenceLevel } from "@/lib/analytics";
 import { generateImprovementPlan } from "@/lib/improvement-engine";
+import { isFeatureEnabled } from "@/lib/feature-flags";
+import { ReviewSection } from "./review-section";
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
   if (!session || !session.user) redirect("/login");
 
   const userEmail = session.user.email!;
+  const userId = (session.user as any).id;
 
   let user: any = null;
+  let reviewTopics: any[] = [];
+
   try {
     const rawUser = await db.user.findUnique({
       where: { email: userEmail },
@@ -46,6 +51,28 @@ export default async function DashboardPage() {
     if (rawUser) {
       user = JSON.parse(JSON.stringify(rawUser));
     }
+
+    if (await isFeatureEnabled('spaced_repetition', userId)) {
+      const dueReviews: any = await (db as any).topicReviewSchedule.findMany({
+        where: {
+          userId,
+          nextReviewDate: { lte: new Date() },
+          status: { not: 'mastered' }
+        },
+        orderBy: [
+          { nextReviewDate: 'asc' },
+          { lastReviewScore: 'asc' }
+        ]
+      });
+
+      reviewTopics = dueReviews.map((r: any) => ({
+        topic_name: r.tagId,
+        last_review_score: r.lastReviewScore,
+        interval_days: r.intervalDays,
+        status: r.status,
+        days_overdue: Math.max(0, Math.floor((Date.now() - new Date(r.nextReviewDate).getTime()) / (1000 * 60 * 60 * 24)))
+      }));
+    }
   } catch (error) {
     console.error("Dashboard DB error:", error);
   }
@@ -54,41 +81,37 @@ export default async function DashboardPage() {
      return (
        <div className="p-20 text-center">
          <h1 className="text-4xl font-bold">User not found</h1>
-         <p className="mt-4">Please contact support if this persists.</p>
+         <p className="mt-4 text-slate-500">Please contact support if this persists.</p>
        </div>
      );
   }
 
-  // Calculate Rank
-  const higherScoreCount = await db.user.count({
-    where: { cumulativeScore: { gt: user.cumulativeScore } },
-  });
-  const currentRank = higherScoreCount + 1;
-
-  // Analysis Loop Integration
   const questionsByTestId: Record<string, any[]> = {};
   user.attempts.forEach((a: any) => {
     questionsByTestId[a.testId] = a.test.questions;
   });
 
   const metrics = calculateIntelligenceMetrics(user.attempts, questionsByTestId);
-  const improvementPlan = generateImprovementPlan(metrics.subjectPerformances);
   const confidenceLevel = getConfidenceLevel(metrics.confidenceScore);
+  const improvementPlan = generateImprovementPlan(metrics.subjectPerformances);
 
-  const strongSubjects = metrics.subjectPerformances.filter(p => p.accuracy >= 70);
-  const weakSubjects = metrics.subjectPerformances.filter(p => p.accuracy < 50);
+  const strongSubjects = metrics.subjectPerformances
+    .filter(s => s.accuracy >= 75)
+    .sort((a, b) => b.accuracy - a.accuracy);
+
+  const currentRank = user.rank || "Pending";
 
   return (
-    <div className="min-h-screen bg-slate-50/50 py-12 px-4">
-      <div className="container mx-auto max-w-6xl">
-        {/* Header Profile Section */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-12 gap-6 bg-white p-8 rounded-[3rem] border border-slate-200 shadow-xl shadow-slate-200/50">
+    <div className="min-h-screen bg-slate-50/50 pb-20">
+      <div className="container mx-auto py-10 px-6 max-w-7xl">
+        {/* Header Section */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
           <div className="flex items-center gap-6">
-            <div className="w-20 h-20 rounded-3xl bg-emerald-600 flex items-center justify-center text-white shadow-2xl shadow-emerald-600/20">
-              <User className="h-10 w-10" />
+            <div className="w-20 h-20 rounded-[2rem] bg-emerald-600 flex items-center justify-center text-white shadow-2xl shadow-emerald-200">
+               <UserIcon className="h-10 w-10" />
             </div>
             <div>
-              <h1 className="text-4xl font-black tracking-tighter text-slate-800 uppercase">{user.name}</h1>
+              <h1 className="text-4xl font-black text-slate-800 uppercase">{user.name}</h1>
               <p className="text-slate-500 font-bold uppercase tracking-widest text-xs mt-1">{user.email}</p>
               <div className="flex gap-2 mt-3">
                 <Badge className="bg-orange-500 hover:bg-orange-600 font-black text-xs uppercase tracking-widest px-3 py-1 rounded-full border-none">
@@ -113,6 +136,11 @@ export default async function DashboardPage() {
                 <div className="text-xs font-black text-slate-400 uppercase tracking-widest">Global Accuracy</div>
              </div>
           </div>
+        </div>
+
+        {/* Spaced Repetition Section */}
+        <div className="mb-12">
+          <ReviewSection topics={reviewTopics} />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

@@ -3,6 +3,7 @@
 import { db } from "@/lib/db";
 import { updateAbilityEstimate, selectAdaptiveQuestions } from "@/lib/irt-engine";
 import { isFeatureEnabled } from "@/lib/feature-flags";
+import { updateTopicSchedule } from "@/lib/spaced-repetition";
 
 export async function updateUserAbility(userId: string, sessionId: string) {
   try {
@@ -18,7 +19,6 @@ export async function updateUserAbility(userId: string, sessionId: string) {
     });
 
     for (const attempt of attempts) {
-      // Use topic or subject as the grouping key for ability
       const tagId = attempt.question.topic || attempt.question.subject || "general";
 
       const currentEstimate: any = await (db as any).userAbilityEstimate.findUnique({
@@ -69,7 +69,6 @@ export async function getRemedialPractice(userId: string, tagId: string, count: 
             { subject: tagId },
             { tagSerialNumber: tagId }
           ],
-          // Exclude questions seen in last 7 days
           NOT: {
             enrichedQuestionAttempts: {
               some: {
@@ -94,7 +93,6 @@ export async function getRemedialPractice(userId: string, tagId: string, count: 
       );
     }
 
-    // Fallback or padding
     if (questionIds.length < count) {
       const remainingCount = count - questionIds.length;
       const fallbackQuestions = await (db as any).question.findMany({
@@ -111,15 +109,29 @@ export async function getRemedialPractice(userId: string, tagId: string, count: 
       questionIds.push(...fallbackQuestions.map((q: any) => q.id));
     }
 
-    // Fetch full question data
     const questions = await (db as any).question.findMany({
       where: { id: { in: questionIds } }
     });
 
-    // Shuffle results for variety
     return JSON.parse(JSON.stringify(questions.sort(() => Math.random() - 0.5)));
   } catch (error) {
     console.error("[IRT] Error fetching remedial practice:", error);
     return [];
+  }
+}
+
+export async function finishPracticeSession(userId: string, tagId: string, score: number, total: number) {
+  try {
+    const accuracy = score / total;
+    const srsEnabled = await isFeatureEnabled('spaced_repetition', userId);
+
+    if (srsEnabled) {
+      await updateTopicSchedule(userId, tagId, accuracy);
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error("[SRS] Error finishing practice:", error);
+    return { success: false };
   }
 }
