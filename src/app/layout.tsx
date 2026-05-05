@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 // Production Domain
-const baseUrl = "https://scorevault.in";
+const baseUrl = "https://tt-crju.onrender.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -82,8 +82,8 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "EducationalOrganization",
               "name": "SCOREVAULT",
-              "url": "https://scorevault.in",
-              "logo": "https://scorevault.in/logo.png",
+              "url": "https://tt-crju.onrender.com",
+              "logo": "https://tt-crju.onrender.com/logo.png",
               "sameAs": []
             }
           `}
