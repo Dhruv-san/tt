@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth-options";
 import { redirect } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   CheckCircle,
   XCircle,
@@ -14,13 +15,15 @@ import {
   BrainCircuit,
   Sparkles,
   Zap,
-  Target
+  Target,
+  ArrowRight
 } from "lucide-react";
 import { calculateIntelligenceMetrics } from "@/lib/analytics";
 import { generateImprovementPlan } from "@/lib/improvement-engine";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { processErrorTaxonomy } from "@/lib/error-taxonomy";
 import { ErrorTaxonomyView } from "./error-taxonomy-ui";
+import Link from "next/link";
 
 export default async function ResultsPage() {
   const session = await getServerSession(authOptions);
@@ -49,7 +52,6 @@ export default async function ResultsPage() {
       take: 2,
     });
 
-    // Process error taxonomy for the latest attempt if enabled
     if (errorTaxonomyEnabled && rawAttempts.length > 0) {
       await processErrorTaxonomy(rawAttempts[0].id, userId);
     }
@@ -85,6 +87,11 @@ export default async function ResultsPage() {
           const improvement = generateImprovementPlan(metrics.subjectPerformances);
 
           const incorrectEnriched = attempt.enrichedQuestionAttempts?.filter((a: any) => !a.isCorrect) || [];
+
+          // Get the most critical weakness for remedial practice link
+          const primaryWeakness = improvement.weaknesses.length > 0
+            ? metrics.subjectPerformances.sort((a, b) => a.accuracy - b.accuracy)[0].subject
+            : null;
 
           return (
             <div key={attempt.id} className="space-y-8">
@@ -171,6 +178,17 @@ export default async function ResultsPage() {
                              </p>
                            )}
                          </div>
+
+                         {primaryWeakness && (
+                           <div className="pt-6">
+                              <Button asChild className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase tracking-widest rounded-xl shadow-lg shadow-emerald-500/20 group">
+                                <Link href={`/tests/practice?tagId=${encodeURIComponent(primaryWeakness)}`}>
+                                  Start Remedial Practice <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                                </Link>
+                              </Button>
+                              <p className="text-[10px] text-center text-slate-500 font-bold uppercase tracking-widest mt-3">Targeted 15-question adaptive session</p>
+                           </div>
+                         )}
                       </div>
 
                       <div className="mt-10 p-6 bg-white/5 rounded-2xl border border-white/10">

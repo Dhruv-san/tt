@@ -3,6 +3,7 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { TestType } from "@prisma/client";
+import { updateUserAbility } from "./remedial-actions";
 
 export async function createTest(formData: FormData) {
   try {
@@ -256,7 +257,6 @@ export async function submitAttempt(testId: string, userId: string | null, answe
           },
         });
 
-        // Create enriched attempts for each answered question
         const enrichedData = test.questions
           .filter(q => answers[q.id] !== undefined)
           .map((q, index) => ({
@@ -266,8 +266,7 @@ export async function submitAttempt(testId: string, userId: string | null, answe
             isCorrect: answers[q.id] === q.correctOption,
             selectedOptionIndex: answers[q.id],
             attemptSequence: index + 1,
-            // Basic heuristic for confidence/time (can be refined later with per-question timing from UI)
-            timeTakenSeconds: Math.floor(durationUsed / Object.keys(answers).length),
+            timeTakenSeconds: Math.floor(durationUsed / Math.max(1, Object.keys(answers).length)),
           }));
 
         if (enrichedData.length > 0) {
@@ -283,6 +282,9 @@ export async function submitAttempt(testId: string, userId: string | null, answe
             xp: { increment: (score * 10) + (correctCount * 5) },
           },
         });
+
+        // Trigger IRT ability update
+        await updateUserAbility(userId, attempt.id);
       });
 
       revalidatePath("/leaderboard");
