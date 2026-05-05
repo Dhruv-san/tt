@@ -1,4 +1,7 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaNeon } from "@prisma/adapter-neon";
+import { neonConfig } from "@neondatabase/serverless";
+import ws from "ws";
 
 const createPrismaClient = () => {
   const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL;
@@ -8,7 +11,6 @@ const createPrismaClient = () => {
   if (isServer) {
     console.log("[DB] Init logic. Phase:", process.env.NEXT_PHASE || "runtime");
     if (url) {
-       // Log masked URL for confirmation
        const masked = url.substring(0, 15) + "..." + url.substring(url.length - 5);
        console.log("[DB] URL identified: " + masked);
     } else {
@@ -16,16 +18,22 @@ const createPrismaClient = () => {
     }
   }
 
-  // Use Proxy during build if URL is missing to avoid blocking the build
   if (isBuild && !url) {
     return createMockProxy();
   }
 
-  // Runtime or Build with URL
   if (url && url.trim() !== "") {
     try {
-      if (isServer) console.log("[DB] Constructing PrismaClient...");
+      if (isServer) console.log("[DB] Constructing PrismaClient with PrismaNeon Adapter...");
+
+      // Configure Neon for serverless environments
+      if (isServer) {
+        neonConfig.webSocketConstructor = ws;
+      }
+
+      const adapter = new PrismaNeon({ connectionString: url });
       const client = new PrismaClient({
+        adapter,
         log: ['error', 'warn'],
       });
       (client as any)._isMock = false;
@@ -66,7 +74,7 @@ function createMockProxy() {
       if (prop === '$transaction') return async (fn: any) => (typeof fn === 'function' ? fn(new Proxy({}, { get: () => mockModel })) : []);
       if (prop === '$on' || prop === '$use' || prop === '$extends') return () => ({});
 
-      if (typeof prop === 'string' && /^[a-z]/.test(prop)) return mockModel;
+      if (typeof prop === 'string' && /^[A-Za-z]/.test(prop)) return mockModel;
       return undefined;
     },
   });

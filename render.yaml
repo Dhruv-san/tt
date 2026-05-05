@@ -15,3 +15,13 @@ services:
         value: https://scorevault-platform.onrender.com
       - key: NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
         value: dul8vtvxf
+
+  - type: cron
+    name: scorevault-nightly-difficulty
+    env: node
+    schedule: "0 2 * * *"
+    buildCommand: npm install && npx prisma generate
+    startCommand: "DATABASE_URL=$DATABASE_URL npx ts-node -e \"import { updateQuestionDifficulties } from './src/lib/actions/difficulty-actions'; updateQuestionDifficulties().then(r => console.log(r)).catch(e => console.error(e))\""
+    envVars:
+      - key: DATABASE_URL
+        sync: false

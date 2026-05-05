@@ -241,7 +241,7 @@ export async function submitAttempt(testId: string, userId: string | null, answe
 
     if (userId) {
       await db.$transaction(async (tx) => {
-        await tx.attempt.create({
+        const attempt = await tx.attempt.create({
           data: {
             userId,
             testId,
@@ -251,13 +251,36 @@ export async function submitAttempt(testId: string, userId: string | null, answe
             timeTaken: durationUsed,
             answers: JSON.parse(JSON.stringify(answers)),
             completed: true,
+            totalTimeSeconds: durationUsed,
+            avgTimePerQuestion: durationUsed / Math.max(1, Object.keys(answers).length),
           },
         });
+
+        // Create enriched attempts for each answered question
+        const enrichedData = test.questions
+          .filter(q => answers[q.id] !== undefined)
+          .map((q, index) => ({
+            attemptId: attempt.id,
+            questionId: q.id,
+            userId,
+            isCorrect: answers[q.id] === q.correctOption,
+            selectedOptionIndex: answers[q.id],
+            attemptSequence: index + 1,
+            // Basic heuristic for confidence/time (can be refined later with per-question timing from UI)
+            timeTakenSeconds: Math.floor(durationUsed / Object.keys(answers).length),
+          }));
+
+        if (enrichedData.length > 0) {
+          await (tx as any).enrichedQuestionAttempt.createMany({
+            data: enrichedData,
+          });
+        }
 
         await tx.user.update({
           where: { id: userId },
           data: {
             cumulativeScore: { increment: score },
+            xp: { increment: (score * 10) + (correctCount * 5) },
           },
         });
       });
