@@ -23,6 +23,8 @@ import { generateImprovementPlan } from "@/lib/improvement-engine";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { processErrorTaxonomy } from "@/lib/error-taxonomy";
 import { ErrorTaxonomyView } from "./error-taxonomy-ui";
+import { TimeAnalyticsView } from "./time-analytics-ui";
+import { calculateTimeProjection, getTopicTimeAnalysis } from "@/lib/time-intelligence";
 import Link from "next/link";
 
 export default async function ResultsPage() {
@@ -30,9 +32,14 @@ export default async function ResultsPage() {
   if (!session || !session.user) redirect("/login");
 
   const userId = (session.user as any).id;
-  const errorTaxonomyEnabled = await isFeatureEnabled('error_taxonomy', userId);
+  const flags = {
+    errorTaxonomy: await isFeatureEnabled('error_taxonomy', userId),
+    timeIntelligence: await isFeatureEnabled('time_intelligence', userId)
+  };
 
   let attempts: any[] = [];
+  let timeAnalysis: any[] = [];
+
   try {
     const rawAttempts = await db.attempt.findMany({
       where: { userId },
@@ -52,8 +59,12 @@ export default async function ResultsPage() {
       take: 2,
     });
 
-    if (errorTaxonomyEnabled && rawAttempts.length > 0) {
+    if (flags.errorTaxonomy && rawAttempts.length > 0) {
       await processErrorTaxonomy(rawAttempts[0].id, userId);
+    }
+
+    if (flags.timeIntelligence) {
+      timeAnalysis = await getTopicTimeAnalysis(userId);
     }
 
     attempts = JSON.parse(JSON.stringify(rawAttempts));
@@ -69,8 +80,8 @@ export default async function ResultsPage() {
   };
 
   return (
-    <div className="container mx-auto py-12 px-6 max-w-6xl">
-      <div className="flex items-center gap-4 mb-10">
+    <div className="container mx-auto py-12 px-6 max-w-6xl space-y-12">
+      <div className="flex items-center gap-4">
         <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-lg">
           <BarChart3 className="h-6 w-6" />
         </div>
@@ -88,13 +99,18 @@ export default async function ResultsPage() {
 
           const incorrectEnriched = attempt.enrichedQuestionAttempts?.filter((a: any) => !a.isCorrect) || [];
 
-          // Get the most critical weakness for remedial practice link
           const primaryWeakness = improvement.weaknesses.length > 0
             ? metrics.subjectPerformances.sort((a, b) => a.accuracy - b.accuracy)[0].subject
             : null;
 
+          const timeProjection = index === 0 && attempt.test.type === 'MOCK_TEST' ? calculateTimeProjection(
+            attempt.timeTaken / Math.max(1, Object.keys(attempt.answers).length),
+            attempt.test.questions.length,
+            attempt.test.duration * 60
+          ) : null;
+
           return (
-            <div key={attempt.id} className="space-y-8">
+            <div key={attempt.id} className="space-y-12 pb-12 border-b border-slate-100 last:border-0">
               <div className="relative">
                 {index === 0 && (
                   <div className="absolute -top-3 -left-3 bg-emerald-600 text-white px-6 py-2 rounded-full font-black text-xs uppercase tracking-widest z-10 shadow-xl flex items-center gap-2">
@@ -103,7 +119,6 @@ export default async function ResultsPage() {
                 )}
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  {/* Main Stats */}
                   <Card className="lg:col-span-2 border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white group">
                     <div className="p-8 md:p-12">
                       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
@@ -152,7 +167,6 @@ export default async function ResultsPage() {
                     </div>
                   </Card>
 
-                  {/* Intelligence Loop Feedback Card */}
                   <Card className="border-none shadow-2xl rounded-[3rem] overflow-hidden bg-slate-900 text-white flex flex-col relative group">
                     <div className="absolute inset-0 bg-emerald-600/10 opacity-0 group-hover:opacity-100 transition-opacity" />
                     <div className="p-10 flex-1 relative z-10 flex flex-col">
@@ -203,8 +217,14 @@ export default async function ResultsPage() {
                 </div>
               </div>
 
-              {/* Error Taxonomy Section (Flag Gated) */}
-              {errorTaxonomyEnabled && incorrectEnriched.length > 0 && (
+              {flags.timeIntelligence && index === 0 && (
+                <TimeAnalyticsView
+                  analysis={timeAnalysis}
+                  projection={timeProjection}
+                />
+              )}
+
+              {flags.errorTaxonomy && incorrectEnriched.length > 0 && (
                 <ErrorTaxonomyView attempts={incorrectEnriched} />
               )}
             </div>
