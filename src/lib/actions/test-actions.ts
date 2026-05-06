@@ -214,7 +214,14 @@ export async function deleteQuestion(id: string, testId: string) {
   }
 }
 
-export async function submitAttempt(testId: string, userId: string | null, answers: Record<string, number>, durationUsed: number) {
+export async function submitAttempt(
+  testId: string,
+  userId: string | null,
+  answers: Record<string, number>,
+  durationUsed: number,
+  instituteId?: string,
+  batchId?: string
+) {
   try {
     const test = await db.test.findUnique({
       where: { id: testId },
@@ -256,6 +263,8 @@ export async function submitAttempt(testId: string, userId: string | null, answe
             completed: true,
             totalTimeSeconds: durationUsed,
             avgTimePerQuestion: durationUsed / Math.max(1, Object.keys(answers).length),
+            instituteId: instituteId || null,
+            batchId: batchId || null
           },
         });
 
@@ -269,6 +278,7 @@ export async function submitAttempt(testId: string, userId: string | null, answe
             selectedOptionIndex: answers[q.id],
             attemptSequence: index + 1,
             timeTakenSeconds: Math.floor(durationUsed / Math.max(1, Object.keys(answers).length)),
+            instituteId: instituteId || null
           }));
 
         if (enrichedData.length > 0) {
@@ -288,13 +298,11 @@ export async function submitAttempt(testId: string, userId: string | null, answe
           },
         });
 
-        // Trigger intelligence updates
         await updateUserAbility(userId, attempt.id);
 
         const accuracy = Object.keys(answers).length > 0 ? correctCount / Object.keys(answers).length : 0;
         await updateMomentum(userId, accuracy, Object.keys(answers).length);
 
-        // Update streaks per subject/tag
         const subjectsInTest = [...new Set(test.questions.map(q => q.subject))];
         for (const sub of subjectsInTest) {
           const subQuestions = test.questions.filter(q => q.subject === sub && answers[q.id] !== undefined);
