@@ -26,6 +26,7 @@ import { PeerRankingBar } from "./peer-ranking";
 import { getUserPeerRank } from "@/lib/actions/ranking-actions";
 import { predictExamScore } from "@/lib/score-predictor";
 import { ScorePredictorCard } from "./score-predictor";
+import { calculateConsistencyMetrics } from "@/lib/consistency-engine";
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
@@ -40,6 +41,7 @@ export default async function DashboardPage() {
   let subjectStreaks: any[] = [];
   let peerRank: any = null;
   let scorePrediction: any = null;
+  let consistencyData: any[] = [];
 
   try {
     const rawUser = await db.user.findUnique({
@@ -117,16 +119,25 @@ export default async function DashboardPage() {
              avgTimePerQuestion: a.timeTaken / Math.max(1, (a.correctCount + a.incorrectCount)),
              difficultyAvg: 0.5,
              date: new Date(a.createdAt)
-          })).reverse(); // oldest to newest
+          })).reverse();
 
           scorePrediction = predictExamScore(results, {
             totalQuestions: mockAttempts[0].test.questions.length,
             totalMarks: mockAttempts[0].test.totalMarks,
             negativeMarkingFactor: mockAttempts[0].test.negativeMarkingValue,
-            targetScore: mockAttempts[0].test.totalMarks * 0.85, // 85% is target cutoff
+            targetScore: mockAttempts[0].test.totalMarks * 0.85,
             timeSeconds: mockAttempts[0].test.duration * 60
           });
        }
+    }
+
+    // Phase 8: Consistency
+    if (await isFeatureEnabled('consistency_score', userId)) {
+       const questionsByTestId: Record<string, any[]> = {};
+       user.attempts.forEach((a: any) => {
+         questionsByTestId[a.testId] = a.test.questions;
+       });
+       consistencyData = calculateConsistencyMetrics(user.attempts, questionsByTestId);
     }
 
   } catch (error) {
@@ -194,7 +205,7 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        {/* Phase 5/7: Analytics and Retention row */}
+        {/* Analytics and Retention row */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           <MomentumGauge score={momentumScore} />
           {peerRank && <PeerRankingBar percentile={peerRank.percentile} cohort={peerRank.cohort} />}
@@ -224,20 +235,46 @@ export default async function DashboardPage() {
               </CardHeader>
               <CardContent className="p-8 space-y-8">
                 {metrics.subjectPerformances.length > 0 ? (
-                  metrics.subjectPerformances.map((perf) => (
-                    <div key={perf.subject} className="space-y-3">
-                      <div className="flex justify-between items-end">
-                        <div>
-                          <span className="text-sm font-black text-slate-800 uppercase tracking-wider">{perf.subject}</span>
-                          <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">{perf.totalQuestions} questions tracked</div>
+                  metrics.subjectPerformances.map((perf) => {
+                    const consistency = consistencyData.find(c => c.topic === perf.subject);
+                    return (
+                      <div key={perf.subject} className="space-y-3 p-6 rounded-[2rem] hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
+                        <div className="flex justify-between items-end">
+                          <div>
+                            <span className="text-sm font-black text-slate-800 uppercase tracking-wider">{perf.subject}</span>
+                            <div className="flex items-center gap-2 mt-1">
+                               <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">{perf.totalQuestions} questions tracked</div>
+                               {consistency && (
+                                 <Badge className={`text-[8px] font-black uppercase px-2 py-0 ${
+                                   consistency.stabilityLabel === 'Stable' ? 'bg-emerald-100 text-emerald-600' :
+                                   consistency.stabilityLabel === 'Volatile' ? 'bg-amber-100 text-amber-600' : 'bg-rose-100 text-rose-600'
+                                 }`}>
+                                   {consistency.stabilityLabel}
+                                 </Badge>
+                               )}
+                            </div>
+                          </div>
+                          <div className="text-right">
+                             <span className={`text-sm font-black ${perf.accuracy >= 70 ? 'text-emerald-600' : perf.accuracy < 50 ? 'text-rose-600' : 'text-amber-600'}`}>
+                               {perf.accuracy.toFixed(1)}% Accuracy
+                             </span>
+                             {consistency && (
+                               <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                 Consistency: {consistency.consistencyScore}%
+                               </div>
+                             )}
+                          </div>
                         </div>
-                        <span className={`text-sm font-black ${perf.accuracy >= 70 ? 'text-emerald-600' : perf.accuracy < 50 ? 'text-rose-600' : 'text-amber-600'}`}>
-                          {perf.accuracy.toFixed(1)}% Accuracy
-                        </span>
+                        <Progress value={perf.accuracy} className="h-3 rounded-full bg-slate-100" />
+
+                        {consistency && consistency.stabilityLabel !== 'Stable' && (
+                          <p className="text-[10px] text-slate-400 font-bold italic mt-2">
+                             "{consistency.stabilityLabel === 'Volatile' ? 'Performance is fluctuating. Focus on exam-day reliability.' : 'Highly erratic performance. Revision of fundamentals recommended.'}"
+                          </p>
+                        )}
                       </div>
-                      <Progress value={perf.accuracy} className="h-3 rounded-full bg-slate-100" />
-                    </div>
-                  ))
+                    );
+                  })
                 ) : (
                   <div className="py-20 text-center">
                     <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
