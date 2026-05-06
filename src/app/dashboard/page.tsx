@@ -20,6 +20,10 @@ import { calculateIntelligenceMetrics, getConfidenceLevel } from "@/lib/analytic
 import { generateImprovementPlan } from "@/lib/improvement-engine";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { ReviewSection } from "./review-section";
+import { MomentumGauge } from "./momentum-gauge";
+import { AccuracyStreaks } from "./accuracy-streaks";
+import { PeerRankingBar } from "./peer-ranking";
+import { getUserPeerRank } from "@/lib/actions/ranking-actions";
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
@@ -30,6 +34,9 @@ export default async function DashboardPage() {
 
   let user: any = null;
   let reviewTopics: any[] = [];
+  let momentumScore = 50.0;
+  let subjectStreaks: any[] = [];
+  let peerRank: any = null;
 
   try {
     const rawUser = await db.user.findUnique({
@@ -52,6 +59,7 @@ export default async function DashboardPage() {
       user = JSON.parse(JSON.stringify(rawUser));
     }
 
+    // Phase 4: SRS
     if (await isFeatureEnabled('spaced_repetition', userId)) {
       const dueReviews: any = await (db as any).topicReviewSchedule.findMany({
         where: {
@@ -73,6 +81,29 @@ export default async function DashboardPage() {
         days_overdue: Math.max(0, Math.floor((Date.now() - new Date(r.nextReviewDate).getTime()) / (1000 * 60 * 60 * 24)))
       }));
     }
+
+    // Phase 5: Momentum
+    if (await isFeatureEnabled('momentum_score', userId)) {
+      const snapshot: any = await (db as any).userPerformanceSnapshot.findFirst({
+        where: { userId },
+        orderBy: { snapshotDate: 'desc' }
+      });
+      if (snapshot) momentumScore = snapshot.momentumScore;
+    }
+
+    // Phase 5: Accuracy Streaks
+    if (await isFeatureEnabled('accuracy_streaks', userId)) {
+       subjectStreaks = await (db as any).accuracyStreak.findMany({
+         where: { userId, currentStreak: { gt: 0 } },
+         orderBy: { currentStreak: 'desc' }
+       });
+    }
+
+    // Phase 5: Peer Ranking
+    if (await isFeatureEnabled('peer_ranking', userId)) {
+       peerRank = await getUserPeerRank(userId);
+    }
+
   } catch (error) {
     console.error("Dashboard DB error:", error);
   }
@@ -136,6 +167,13 @@ export default async function DashboardPage() {
                 <div className="text-xs font-black text-slate-400 uppercase tracking-widest">Global Accuracy</div>
              </div>
           </div>
+        </div>
+
+        {/* Phase 5: Retention Mechanics Row */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+          <MomentumGauge score={momentumScore} />
+          {peerRank && <PeerRankingBar percentile={peerRank.percentile} cohort={peerRank.cohort} />}
+          <AccuracyStreaks streaks={subjectStreaks} />
         </div>
 
         {/* Spaced Repetition Section */}

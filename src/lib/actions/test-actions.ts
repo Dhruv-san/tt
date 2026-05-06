@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { TestType } from "@prisma/client";
 import { updateUserAbility } from "./remedial-actions";
+import { updateMomentum } from "@/lib/momentum-score";
+import { updateAccuracyStreak } from "./streak-actions";
 
 export async function createTest(formData: FormData) {
   try {
@@ -275,16 +277,32 @@ export async function submitAttempt(testId: string, userId: string | null, answe
           });
         }
 
+        const xpEarned = (score * 10) + (correctCount * 5);
+
         await tx.user.update({
           where: { id: userId },
           data: {
             cumulativeScore: { increment: score },
-            xp: { increment: (score * 10) + (correctCount * 5) },
+            xp: { increment: xpEarned },
+            lastTestDate: new Date()
           },
         });
 
-        // Trigger IRT ability update
+        // Trigger intelligence updates
         await updateUserAbility(userId, attempt.id);
+
+        const accuracy = Object.keys(answers).length > 0 ? correctCount / Object.keys(answers).length : 0;
+        await updateMomentum(userId, accuracy, Object.keys(answers).length);
+
+        // Update streaks per subject/tag
+        const subjectsInTest = [...new Set(test.questions.map(q => q.subject))];
+        for (const sub of subjectsInTest) {
+          const subQuestions = test.questions.filter(q => q.subject === sub && answers[q.id] !== undefined);
+          if (subQuestions.length > 0) {
+            const subCorrect = subQuestions.filter(q => answers[q.id] === q.correctOption).length;
+            await updateAccuracyStreak(userId, sub, subCorrect / subQuestions.length);
+          }
+        }
       });
 
       revalidatePath("/leaderboard");
