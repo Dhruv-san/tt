@@ -24,6 +24,8 @@ import { MomentumGauge } from "./momentum-gauge";
 import { AccuracyStreaks } from "./accuracy-streaks";
 import { PeerRankingBar } from "./peer-ranking";
 import { getUserPeerRank } from "@/lib/actions/ranking-actions";
+import { predictExamScore } from "@/lib/score-predictor";
+import { ScorePredictorCard } from "./score-predictor";
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
@@ -37,6 +39,7 @@ export default async function DashboardPage() {
   let momentumScore = 50.0;
   let subjectStreaks: any[] = [];
   let peerRank: any = null;
+  let scorePrediction: any = null;
 
   try {
     const rawUser = await db.user.findUnique({
@@ -104,6 +107,28 @@ export default async function DashboardPage() {
        peerRank = await getUserPeerRank(userId);
     }
 
+    // Phase 7: Score Predictor
+    if (await isFeatureEnabled('score_predictor', userId)) {
+       const mockAttempts = user.attempts.filter((a: any) => a.test.type === 'MOCK_TEST');
+       if (mockAttempts.length >= 3) {
+          const results = mockAttempts.map((a: any) => ({
+             accuracy: a.correctCount / Math.max(1, (a.correctCount + a.incorrectCount)),
+             questionsAttempted: a.correctCount + a.incorrectCount,
+             avgTimePerQuestion: a.timeTaken / Math.max(1, (a.correctCount + a.incorrectCount)),
+             difficultyAvg: 0.5,
+             date: new Date(a.createdAt)
+          })).reverse(); // oldest to newest
+
+          scorePrediction = predictExamScore(results, {
+            totalQuestions: mockAttempts[0].test.questions.length,
+            totalMarks: mockAttempts[0].test.totalMarks,
+            negativeMarkingFactor: mockAttempts[0].test.negativeMarkingValue,
+            targetScore: mockAttempts[0].test.totalMarks * 0.85, // 85% is target cutoff
+            timeSeconds: mockAttempts[0].test.duration * 60
+          });
+       }
+    }
+
   } catch (error) {
     console.error("Dashboard DB error:", error);
   }
@@ -169,11 +194,12 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        {/* Phase 5: Retention Mechanics Row */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        {/* Phase 5/7: Analytics and Retention row */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           <MomentumGauge score={momentumScore} />
           {peerRank && <PeerRankingBar percentile={peerRank.percentile} cohort={peerRank.cohort} />}
           <AccuracyStreaks streaks={subjectStreaks} />
+          {scorePrediction && <ScorePredictorCard prediction={scorePrediction} />}
         </div>
 
         {/* Spaced Repetition Section */}
