@@ -72,6 +72,7 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.role = (user as any).role;
         token.id = user.id;
+        token.primaryInstituteId = (user as any).primaryInstituteId;
       }
       return token;
     },
@@ -79,6 +80,7 @@ export const authOptions: NextAuthOptions = {
       if (session.user) {
         (session.user as any).role = token.role;
         (session.user as any).id = token.id;
+        (session.user as any).primaryInstituteId = token.primaryInstituteId;
       }
       return session;
     }
