@@ -32,19 +32,19 @@ export default function TeacherDashboard() {
            </Card>
            <Card className="border-none shadow-lg rounded-3xl">
              <CardHeader className="pb-2">
-               <CardDescription className="text-[10px] font-black uppercase tracking-widest">Total Students</CardTitle>
+               <CardDescription className="text-[10px] font-black uppercase tracking-widest">Total Students</CardDescription>
                <CardTitle className="text-3xl font-black">124</CardTitle>
              </CardHeader>
            </Card>
            <Card className="border-none shadow-lg rounded-3xl">
              <CardHeader className="pb-2">
-               <CardDescription className="text-[10px] font-black uppercase tracking-widest">Batch Accuracy</CardTitle>
+               <CardDescription className="text-[10px] font-black uppercase tracking-widest">Batch Accuracy</CardDescription>
                <CardTitle className="text-3xl font-black text-emerald-600">68.4%</CardTitle>
              </CardHeader>
            </Card>
            <Card className="border-none shadow-lg rounded-3xl">
              <CardHeader className="pb-2">
-               <CardDescription className="text-[10px] font-black uppercase tracking-widest">Test Coverage</CardTitle>
+               <CardDescription className="text-[10px] font-black uppercase tracking-widest">Test Coverage</CardDescription>
                <CardTitle className="text-3xl font-black">92%</CardTitle>
              </CardHeader>
            </Card>
