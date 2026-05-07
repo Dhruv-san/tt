@@ -3,6 +3,9 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { TestType } from "@prisma/client";
+import { updateUserAbility } from "./remedial-actions";
+import { updateMomentum } from "@/lib/momentum-score";
+import { updateAccuracyStreak } from "./streak-actions";
 
 export async function createTest(formData: FormData) {
   try {
@@ -211,7 +214,14 @@ export async function deleteQuestion(id: string, testId: string) {
   }
 }
 
-export async function submitAttempt(testId: string, userId: string | null, answers: Record<string, number>, durationUsed: number) {
+export async function submitAttempt(
+  testId: string,
+  userId: string | null,
+  answers: Record<string, number>,
+  durationUsed: number,
+  instituteId?: string,
+  batchId?: string
+) {
   try {
     const test = await db.test.findUnique({
       where: { id: testId },
@@ -241,7 +251,7 @@ export async function submitAttempt(testId: string, userId: string | null, answe
 
     if (userId) {
       await db.$transaction(async (tx) => {
-        await tx.attempt.create({
+        const attempt = await tx.attempt.create({
           data: {
             userId,
             testId,
@@ -251,15 +261,56 @@ export async function submitAttempt(testId: string, userId: string | null, answe
             timeTaken: durationUsed,
             answers: JSON.parse(JSON.stringify(answers)),
             completed: true,
+            totalTimeSeconds: durationUsed,
+            avgTimePerQuestion: durationUsed / Math.max(1, Object.keys(answers).length),
+            instituteId: instituteId || null,
+            batchId: batchId || null
           },
         });
+
+        const enrichedData = test.questions
+          .filter(q => answers[q.id] !== undefined)
+          .map((q, index) => ({
+            attemptId: attempt.id,
+            questionId: q.id,
+            userId,
+            isCorrect: answers[q.id] === q.correctOption,
+            selectedOptionIndex: answers[q.id],
+            attemptSequence: index + 1,
+            timeTakenSeconds: Math.floor(durationUsed / Math.max(1, Object.keys(answers).length)),
+            instituteId: instituteId || null
+          }));
+
+        if (enrichedData.length > 0) {
+          await tx.enrichedQuestionAttempt.createMany({
+            data: enrichedData,
+          });
+        }
+
+        const xpEarned = (score * 10) + (correctCount * 5);
 
         await tx.user.update({
           where: { id: userId },
           data: {
             cumulativeScore: { increment: score },
+            xp: { increment: xpEarned },
+            lastTestDate: new Date()
           },
         });
+
+        await updateUserAbility(userId, attempt.id);
+
+        const accuracy = Object.keys(answers).length > 0 ? correctCount / Object.keys(answers).length : 0;
+        await updateMomentum(userId, accuracy, Object.keys(answers).length);
+
+        const subjectsInTest = [...new Set(test.questions.map(q => q.subject))];
+        for (const sub of subjectsInTest) {
+          const subQuestions = test.questions.filter(q => q.subject === sub && answers[q.id] !== undefined);
+          if (subQuestions.length > 0) {
+            const subCorrect = subQuestions.filter(q => answers[q.id] === q.correctOption).length;
+            await updateAccuracyStreak(userId, sub, subCorrect / subQuestions.length);
+          }
+        }
       });
 
       revalidatePath("/leaderboard");
