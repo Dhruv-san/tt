@@ -1,34 +1,41 @@
 "use client";
 
-import { createContext, useContext, ReactNode } from "react";
+import { createContext, useContext, ReactNode, useEffect, useState } from "react";
+import { getWhiteLabelData } from "@/lib/actions/white-label-actions";
 
-interface WhiteLabelConfig {
+interface WhiteLabelData {
+  displayName: string;
+  logoUrl: string | null;
   primaryColor: string;
   secondaryColor: string;
-  displayName: string;
-  logoUrl?: string;
 }
 
-const WhiteLabelContext = createContext<WhiteLabelConfig | null>(null);
+const WhiteLabelContext = createContext<WhiteLabelData | null>(null);
 
 export function WhiteLabelProvider({
   children,
-  config
+  subdomain
 }: {
   children: ReactNode;
-  config: WhiteLabelConfig | null;
+  subdomain: string | null;
 }) {
-  if (!config) return <>{children}</>;
+  const [data, setData] = useState<WhiteLabelData | null>(null);
+
+  useEffect(() => {
+    if (subdomain) {
+      getWhiteLabelData(subdomain).then(setData);
+    }
+  }, [subdomain]);
+
+  useEffect(() => {
+    if (data) {
+      document.documentElement.style.setProperty("--primary", data.primaryColor);
+      // You could add more CSS variable injections here
+    }
+  }, [data]);
 
   return (
-    <WhiteLabelContext.Provider value={config}>
-      <style jsx global>{`
-        :root {
-          --primary: ${config.primaryColor};
-          --primary-foreground: 210 40% 98%;
-          /* Add more mapping as needed */
-        }
-      `}</style>
+    <WhiteLabelContext.Provider value={data}>
       {children}
     </WhiteLabelContext.Provider>
   );

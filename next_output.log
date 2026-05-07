@@ -21,3 +21,224 @@
 [DB] NO DATABASE_URL found in environment.
 [next-auth][warn][NEXTAUTH_URL]
 https://next-auth.js.org/warnings#nextauth_url
+ ✓ Compiled in 7.3s (428 modules)
+ ✓ Compiled in 778ms (428 modules)
+ ✓ Compiled in 374ms (428 modules)
+ ✓ Compiled in 718ms (428 modules)
+ ✓ Compiled in 580ms (428 modules)
+ ✓ Compiled in 449ms (428 modules)
+ ✓ Compiled in 268ms (428 modules)
+ ✓ Compiled in 2.2s (428 modules)
+ ✓ Compiled in 791ms (428 modules)
+ ✓ Compiled in 1414ms (528 modules)
+ ✓ Compiled in 537ms (428 modules)
+ ✓ Compiled in 561ms (428 modules)
+ ✓ Compiled in 781ms (528 modules)
+ ✓ Compiled in 1133ms (542 modules)
+ ✓ Compiled in 494ms (528 modules)
+ ✓ Compiled in 318ms (428 modules)
+ ✓ Compiled in 844ms (528 modules)
+ ✓ Compiled in 708ms (428 modules)
+ ✓ Compiled in 390ms (428 modules)
+ ✓ Compiled in 409ms (428 modules)
+ ✓ Compiled in 610ms (528 modules)
+ ✓ Compiled in 596ms (528 modules)
+ ✓ Compiled in 742ms (542 modules)
+ ✓ Compiled in 683ms (528 modules)
+ ✓ Compiled in 463ms (528 modules)
+ ✓ Compiled in 239ms (428 modules)
+ ✓ Compiled in 393ms (428 modules)
+ ✓ Compiled in 240ms (428 modules)
+ ✓ Compiled in 362ms (428 modules)
+ ✓ Compiled in 442ms (528 modules)
+ ✓ Compiled in 273ms (428 modules)
+ ✓ Compiled in 1311ms (542 modules)
+ ✓ Compiled in 351ms (428 modules)
+ ✓ Compiled in 271ms (428 modules)
+ ⨯ ./src/components/layout/navbar.tsx
+Error:   [31mx[0m The "use client" directive must be placed before other expressions. Move it to the top of the file to resolve this issue.
+   ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:3:1]
+ [2m1[0m | import { useWhiteLabel } from "./white-label-provider";
+ [2m2[0m | import Image from "next/image";
+ [2m3[0m | "use client";
+   : [35;1m^^^^^^^^^^^^^[0m
+ [2m4[0m |
+ [2m5[0m | import { useState, useEffect } from "react";
+ [2m6[0m | import Link from "next/link";
+   `----
+
+Import trace for requested module:
+./src/components/layout/navbar.tsx
+ ⨯ ./src/components/layout/navbar.tsx
+Error:   [31mx[0m The "use client" directive must be placed before other expressions. Move it to the top of the file to resolve this issue.
+   ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:3:1]
+ [2m1[0m | import { useWhiteLabel } from "./white-label-provider";
+ [2m2[0m | import Image from "next/image";
+ [2m3[0m | "use client";
+   : [35;1m^^^^^^^^^^^^^[0m
+ [2m4[0m |
+ [2m5[0m | import { useState, useEffect } from "react";
+ [2m6[0m | import Link from "next/link";
+   `----
+
+Import trace for requested module:
+./src/components/layout/navbar.tsx
+ ⨯ ./src/components/layout/navbar.tsx
+Error:   [31mx[0m The "use client" directive must be placed before other expressions. Move it to the top of the file to resolve this issue.
+   ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:3:1]
+ [2m1[0m | import { useWhiteLabel } from "./white-label-provider";
+ [2m2[0m | import Image from "next/image";
+ [2m3[0m | "use client";
+   : [35;1m^^^^^^^^^^^^^[0m
+ [2m4[0m |
+ [2m5[0m | import { useState, useEffect } from "react";
+ [2m6[0m | import Link from "next/link";
+   `----
+
+Import trace for requested module:
+./src/components/layout/navbar.tsx
+ ⨯ ./src/components/layout/navbar.tsx
+Error:   [31mx[0m The "use client" directive must be placed before other expressions. Move it to the top of the file to resolve this issue.
+   ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:3:1]
+ [2m1[0m | import { useWhiteLabel } from "./white-label-provider";
+ [2m2[0m | import Image from "next/image";
+ [2m3[0m | "use client";
+   : [35;1m^^^^^^^^^^^^^[0m
+ [2m4[0m |
+ [2m5[0m | import { useState, useEffect } from "react";
+ [2m6[0m | import Link from "next/link";
+   `----
+
+Import trace for requested module:
+./src/components/layout/navbar.tsx
+ ⨯ ./src/components/layout/navbar.tsx
+Error:   [31mx[0m The "use client" directive must be placed before other expressions. Move it to the top of the file to resolve this issue.
+   ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:3:1]
+ [2m1[0m | import { useWhiteLabel } from "./white-label-provider";
+ [2m2[0m | import Image from "next/image";
+ [2m3[0m | "use client";
+   : [35;1m^^^^^^^^^^^^^[0m
+ [2m4[0m |
+ [2m5[0m | import { useState, useEffect } from "react";
+ [2m6[0m | import Link from "next/link";
+   `----
+
+Import trace for requested module:
+./src/components/layout/navbar.tsx
+ ○ Compiling /_error ...
+ ⨯ ./src/components/layout/navbar.tsx
+Error:   [31mx[0m The "use client" directive must be placed before other expressions. Move it to the top of the file to resolve this issue.
+   ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:3:1]
+ [2m1[0m | import { useWhiteLabel } from "./white-label-provider";
+ [2m2[0m | import Image from "next/image";
+ [2m3[0m | "use client";
+   : [35;1m^^^^^^^^^^^^^[0m
+ [2m4[0m |
+ [2m5[0m | import { useState, useEffect } from "react";
+ [2m6[0m | import Link from "next/link";
+   `----
+
+Import trace for requested module:
+./src/components/layout/navbar.tsx
+ GET /dashboard-selector 404 in 16ms
+ ⨯ ./src/components/layout/navbar.tsx
+Error:   [31mx[0m The "use client" directive must be placed before other expressions. Move it to the top of the file to resolve this issue.
+   ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:3:1]
+ [2m1[0m | import { useWhiteLabel } from "./white-label-provider";
+ [2m2[0m | import Image from "next/image";
+ [2m3[0m | "use client";
+   : [35;1m^^^^^^^^^^^^^[0m
+ [2m4[0m |
+ [2m5[0m | import { useState, useEffect } from "react";
+ [2m6[0m | import Link from "next/link";
+   `----
+  [31mx[0m You're importing a component that needs `useState`. This React Hook only works in a Client Component. To fix, mark the file (or its parent) with the `"use client"` directive.
+  [31m|[0m
+  [31m|[0m  Learn more: https://nextjs.org/docs/app/api-reference/directives/use-client
+  [31m|[0m
+
+   ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:5:1]
+ [2m2[0m | import Image from "next/image";
+ [2m3[0m | "use client";
+ [2m4[0m |
+ [2m5[0m | import { useState, useEffect } from "react";
+   : [35;1m         ^^^^^^^^[0m
+ [2m6[0m | import Link from "next/link";
+ [2m7[0m | import { useSession, signOut } from "next-auth/react";
+ [2m8[0m | import { Button } from "@/components/ui/button";
+   `----
+  [31mx[0m You're importing a component that needs `useEffect`. This React Hook only works in a Client Component. To fix, mark the file (or its parent) with the `"use client"` directive.
+  [31m|[0m
+  [31m|[0m  Learn more: https://nextjs.org/docs/app/api-reference/directives/use-client
+  [31m|[0m
+
+   ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:5:1]
+ [2m2[0m | import Image from "next/image";
+ [2m3[0m | "use client";
+ [2m4[0m |
+ [2m5[0m | import { useState, useEffect } from "react";
+   : [35;1m                   ^^^^^^^^^[0m
+ [2m6[0m | import Link from "next/link";
+ [2m7[0m | import { useSession, signOut } from "next-auth/react";
+ [2m8[0m | import { Button } from "@/components/ui/button";
+   `----
+
+Import trace for requested module:
+./src/components/layout/navbar.tsx
+./src/app/layout.tsx
+ GET /dashboard-selector 404 in 11ms
+ ✓ Compiled /_not-found in 357ms (565 modules)
+ ✓ Compiled in 278ms (565 modules)
+ ✓ Compiled in 530ms (561 modules)
+ ✓ Compiled in 306ms (561 modules)
+ ✓ Compiled in 141ms (547 modules)
+ GET /b2b/institute/signup 404 in 3ms
+ ⨯ ./src/components/layout/navbar.tsx
+Error:   [31mx[0m The "use client" directive must be placed before other expressions. Move it to the top of the file to resolve this issue.
+   ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:3:1]
+ [2m1[0m | import { useWhiteLabel } from "./white-label-provider";
+ [2m2[0m | import Image from "next/image";
+ [2m3[0m | "use client";
+   : [35;1m^^^^^^^^^^^^^[0m
+ [2m4[0m |
+ [2m5[0m | import { useState, useEffect } from "react";
+ [2m6[0m | import Link from "next/link";
+   `----
+  [31mx[0m You're importing a component that needs `useState`. This React Hook only works in a Client Component. To fix, mark the file (or its parent) with the `"use client"` directive.
+  [31m|[0m
+  [31m|[0m  Learn more: https://nextjs.org/docs/app/api-reference/directives/use-client
+  [31m|[0m
+
+   ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:5:1]
+ [2m2[0m | import Image from "next/image";
+ [2m3[0m | "use client";
+ [2m4[0m |
+ [2m5[0m | import { useState, useEffect } from "react";
+   : [35;1m         ^^^^^^^^[0m
+ [2m6[0m | import Link from "next/link";
+ [2m7[0m | import { useSession, signOut } from "next-auth/react";
+ [2m8[0m | import { Button } from "@/components/ui/button";
+   `----
+  [31mx[0m You're importing a component that needs `useEffect`. This React Hook only works in a Client Component. To fix, mark the file (or its parent) with the `"use client"` directive.
+  [31m|[0m
+  [31m|[0m  Learn more: https://nextjs.org/docs/app/api-reference/directives/use-client
+  [31m|[0m
+
+   ,-[[36;1;4m/app/src/components/layout/navbar.tsx[0m:5:1]
+ [2m2[0m | import Image from "next/image";
+ [2m3[0m | "use client";
+ [2m4[0m |
+ [2m5[0m | import { useState, useEffect } from "react";
+   : [35;1m                   ^^^^^^^^^[0m
+ [2m6[0m | import Link from "next/link";
+ [2m7[0m | import { useSession, signOut } from "next-auth/react";
+ [2m8[0m | import { Button } from "@/components/ui/button";
+   `----
+
+Import trace for requested module:
+./src/components/layout/navbar.tsx
+./src/app/layout.tsx
+ ○ Compiling /_not-found ...
+ ✓ Compiled /_not-found in 250ms (565 modules)
+ ✓ Compiled in 217ms (565 modules)
+ ✓ Compiled in 616ms (764 modules)

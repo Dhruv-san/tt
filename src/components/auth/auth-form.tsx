@@ -33,7 +33,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
           await signIn("credentials", {
             email,
             password,
-            callbackUrl: "/",
+            callbackUrl: "/dashboard-selector",
           });
         } else {
           const data = await res.text();
@@ -55,7 +55,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
         toast.error(res.error === "CredentialsSignin" ? "Invalid credentials" : res.error);
       } else {
         toast.success("Logged in!");
-        router.push("/");
+        router.push("/dashboard-selector");
         router.refresh();
       }
       setIsLoading(false);
@@ -64,7 +64,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
 
   const handleGoogleLogin = () => {
     setIsLoading(true);
-    signIn("google", { callbackUrl: "/" });
+    signIn("google", { callbackUrl: "/dashboard-selector" });
   };
 
   return (

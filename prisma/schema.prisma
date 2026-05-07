@@ -173,30 +173,36 @@ model Test {
 }
 
 model User {
-  id              String            @id @default(cuid())
-  name            String?
-  email           String?           @unique
-  emailVerified   DateTime?
-  image           String?
-  password        String?
-  role            Role              @default(STUDENT)
-  cumulativeScore Float             @default(0)
-  rank            Int?
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-  badges          Json?             @default("[]")
-  currentStreak   Int               @default(0)
-  lastTestDate    DateTime?
-  level           Int               @default(1)
-  longestStreak   Int               @default(0)
-  xp              Float             @default(0)
-  customExamName  String?
-  targetExam      String?
-  accounts        Account[]
-  attempts        Attempt[]
-  questionAttempts QuestionAttempt[]
-  sessions        Session[]
-  weaknesses      Weakness[]
+  id                String            @id @default(cuid())
+  name              String?
+  email             String?           @unique
+  emailVerified     DateTime?
+  image             String?
+  password          String?
+  role              Role              @default(STUDENT)
+  roles             Json              @default("[]")
+  primaryInstituteId String?
+  phone             String?
+  verified          Boolean           @default(false)
+  lastLoginAt       DateTime?
+  cumulativeScore   Float             @default(0)
+  rank              Int?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  badges            Json?             @default("[]")
+  currentStreak     Int               @default(0)
+  lastTestDate      DateTime?
+  level             Int               @default(1)
+  longestStreak     Int               @default(0)
+  xp                Float             @default(0)
+  customExamName    String?
+  targetExam        String?
+
+  accounts          Account[]
+  attempts          Attempt[]
+  questionAttempts  QuestionAttempt[]
+  sessions          Session[]
+  weaknesses        Weakness[]
 
   // Phase 1 Additions
   topicReviewSchedules     TopicReviewSchedule[]
@@ -205,18 +211,18 @@ model User {
   accuracyStreaks          AccuracyStreak[]
 
   // B2B Additions
-  primaryInstituteId       String?
-  instituteMemberships     InstituteMember[]
-  ownedInstitutes          Institute[] @relation("InstituteOwner")
-  createdBatches           Batch[] @relation("BatchCreator")
-  enrolledBatches          BatchStudent[]
-  teacherBatches           BatchTeacher[]
-  customQuestions          CustomQuestion[]
-  parentAccount            ParentAccount[] @relation("ParentUser")
-  studentOfParent          ParentAccount[] @relation("StudentUser")
-  snapshots                InstituteStudentSnapshot[]
-  reportsGenerated         ParentReportGenerated[] @relation("ReportParent")
-  studentReports           ParentReportGenerated[] @relation("ReportStudent")
+  primaryInstitute     Institute?        @relation("PrimaryInstitute", fields: [primaryInstituteId], references: [id])
+  instituteMemberships InstituteMember[]
+  ownedInstitutes      Institute[]       @relation("InstituteOwner")
+  createdBatches       Batch[]           @relation("BatchCreator")
+  enrolledBatches      BatchStudent[]
+  teacherBatches       BatchTeacher[]
+  customQuestions      CustomQuestion[]
+  parentAccount        ParentAccount[]   @relation("ParentUser")
+  studentOfParent      ParentAccount[]   @relation("StudentUser")
+  snapshots            InstituteStudentSnapshot[]
+  reportsGenerated     ParentReportGenerated[] @relation("ReportParent")
+  studentReports       ParentReportGenerated[] @relation("ReportStudent")
 }
 
 // B2B Models
@@ -242,6 +248,7 @@ model Institute {
 
   owner               User     @relation("InstituteOwner", fields: [ownerUserId], references: [id])
   members             InstituteMember[]
+  primaryUsers        User[]            @relation("PrimaryInstitute")
   batches             Batch[]
   customQuestions     CustomQuestion[]
   parentAccounts      ParentAccount[]
