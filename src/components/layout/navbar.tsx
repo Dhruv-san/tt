@@ -1,4 +1,6 @@
 "use client";
+import { useWhiteLabel } from "./white-label-provider";
+import Image from "next/image";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -14,13 +16,16 @@ import {
   Tags,
   LogIn,
   LogOut,
-  LayoutDashboard,
+  Building2, LayoutDashboard,
   Sparkles
 } from "lucide-react";
 
 export const Navbar = () => {
   const { data: session } = useSession();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const role = (session?.user as any)?.role;
+  const roles = (session?.user as any)?.roles || [];
+  const whiteLabel = useWhiteLabel();
 
   useEffect(() => {
     const handleResize = () => {
@@ -60,17 +65,30 @@ export const Navbar = () => {
       <nav className="bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm sticky top-0 z-[100] w-full">
         <div className="container mx-auto flex h-20 items-center justify-between px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2 relative z-[110]" onClick={closeMenu}>
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg">
-              <GraduationCap className="h-6 w-6" />
+            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg overflow-hidden">
+              {whiteLabel?.logoUrl ? (
+                <Image src={whiteLabel.logoUrl} alt="Logo" width={24} height={24} className="w-6 h-6 object-contain" />
+              ) : (
+                <GraduationCap className="h-6 w-6" />
+              )}
             </div>
             <span className="text-2xl font-black text-slate-800 tracking-tighter">
-              SCORE<span className="text-emerald-600">VAULT</span>
+              {whiteLabel ? whiteLabel.displayName.toUpperCase() : <>SCORE<span className="text-emerald-600">VAULT</span></>}
             </span>
           </Link>
 
           {/* Desktop Nav */}
           <div className="hidden lg:flex items-center space-x-4">
-            {session?.user && (session.user as any).role === "ADMIN" && (
+                        {roles.includes("institute_owner") && (
+              <Link
+                href="/admin/b2b"
+                className="flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-emerald-600 bg-emerald-50 hover:bg-emerald-100 px-3 py-2 rounded-lg border border-emerald-100 transition-all shadow-sm"
+              >
+                <Building2 className="h-4 w-4" />
+                B2B Admin
+              </Link>
+            )}
+            {roles.includes("admin") && (
               <Link
                 href="/admin"
                 className="flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-primary bg-primary/5 hover:bg-primary/10 px-3 py-2 rounded-lg border border-primary/10 transition-all shadow-sm"
@@ -108,7 +126,7 @@ export const Navbar = () => {
               ) : (
                 <>
                   <Button variant="ghost" className="font-black text-xs uppercase tracking-widest rounded-xl px-4" asChild>
-                    <Link href="/dashboard">
+                    <Link href="/dashboard-selector">
                       <LayoutDashboard className="h-4 w-4 mr-2" /> Dashboard
                     </Link>
                   </Button>
@@ -142,11 +160,15 @@ export const Navbar = () => {
         {/* Mobile Menu Header (matching navbar height/alignment) */}
         <div className="h-20 flex items-center justify-between px-6 border-b shrink-0 bg-white">
           <Link href="/" className="flex items-center gap-2" onClick={closeMenu}>
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg">
-              <GraduationCap className="h-6 w-6" />
+            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg overflow-hidden">
+              {whiteLabel?.logoUrl ? (
+                <Image src={whiteLabel.logoUrl} alt="Logo" width={24} height={24} className="w-6 h-6 object-contain" />
+              ) : (
+                <GraduationCap className="h-6 w-6" />
+              )}
             </div>
             <span className="text-2xl font-black text-slate-800 tracking-tighter">
-              SCORE<span className="text-emerald-600">VAULT</span>
+              {whiteLabel ? whiteLabel.displayName.toUpperCase() : <>SCORE<span className="text-emerald-600">VAULT</span></>}
             </span>
           </Link>
           <button
@@ -172,22 +194,70 @@ export const Navbar = () => {
             </div>
           )}
 
-          {/* Admin Link if Admin */}
-          {session?.user && (session.user as any).role === "ADMIN" && (
-            <Link
-              href="/admin"
-              className="p-5 bg-primary/10 text-primary rounded-[2rem] font-bold flex items-center gap-4 border border-primary/20 shadow-sm touch-manipulation"
-              onClick={closeMenu}
-            >
-              <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
-                <LayoutDashboard className="h-5 w-5" />
-              </div>
-              <span className="tracking-widest uppercase text-xs">Admin Dashboard</span>
-            </Link>
-          )}
-
-          {/* Navigation Links */}
+          {/* Navigation & Admin Links */}
           <div className="grid grid-cols-1 gap-3">
+            {roles.includes("institute_owner") && (
+              <Link
+                href="/admin/b2b"
+                className="p-4 bg-emerald-50 hover:bg-emerald-100 rounded-2xl text-emerald-600 font-bold flex items-center justify-between transition-colors border border-emerald-100 touch-manipulation"
+                onClick={closeMenu}
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                    <Building2 className="h-5 w-5" />
+                  </div>
+                  <span className="tracking-widest uppercase text-sm">B2B Admin</span>
+                </div>
+                <Trophy className="h-4 w-4 text-emerald-300" />
+              </Link>
+            )}
+
+            {roles.includes("admin") && (
+              <Link
+                href="/admin"
+                className="p-4 bg-primary/5 hover:bg-primary/10 rounded-2xl text-primary font-bold flex items-center justify-between transition-colors border border-primary/10 touch-manipulation"
+                onClick={closeMenu}
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                    <LayoutDashboard className="h-5 w-5" />
+                  </div>
+                  <span className="tracking-widest uppercase text-sm">Admin Panel</span>
+                </div>
+                <Trophy className="h-4 w-4 text-primary/30" />
+              </Link>
+            )
+}
+            {roles.includes("teacher") && (
+              <Link
+                href="/dashboard/teacher"
+                className="p-4 bg-orange-50 hover:bg-orange-100 rounded-2xl text-orange-600 font-bold flex items-center justify-between transition-colors border border-orange-100 touch-manipulation"
+                onClick={closeMenu}
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                    <Users className="h-5 w-5" />
+                  </div>
+                  <span className="tracking-widest uppercase text-sm">Teacher Portal</span>
+                </div>
+              </Link>
+            )}
+
+            {roles.includes("parent") && (
+              <Link
+                href="/dashboard/parent"
+                className="p-4 bg-rose-50 hover:bg-rose-100 rounded-2xl text-rose-600 font-bold flex items-center justify-between transition-colors border border-rose-100 touch-manipulation"
+                onClick={closeMenu}
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                    <UserCircle className="h-5 w-5" />
+                  </div>
+                  <span className="tracking-widest uppercase text-sm">Parent Portal</span>
+                </div>
+              </Link>
+            )}
+
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -207,7 +277,7 @@ export const Navbar = () => {
 
             {session && (
               <Link
-                href="/dashboard"
+                href="/dashboard-selector"
                 className="p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl text-slate-700 font-bold flex items-center justify-between transition-colors border border-transparent hover:border-slate-200 touch-manipulation"
                 onClick={closeMenu}
               >

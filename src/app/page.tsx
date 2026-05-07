@@ -30,8 +30,8 @@ export default async function Home() {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
     "name": "SCOREVAULT",
-    "url": "https://scorevault.in",
-    "logo": "https://scorevault.in/logo.png",
+    "url": "https://tt-crju.onrender.com",
+    "logo": "https://tt-crju.onrender.com/logo.png",
     "description": "India's most advanced competitive exam preparation platform with ML-driven analytics.",
     "address": {
       "@type": "PostalAddress",

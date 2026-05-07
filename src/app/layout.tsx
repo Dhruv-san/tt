@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { WhiteLabelProvider } from "@/components/layout/white-label-provider";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -17,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 // Production Domain
-const baseUrl = "https://scorevault.in";
+const baseUrl = "https://tt-crju.onrender.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -67,11 +69,14 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const headerList = await headers();
+  const subdomain = headerList.get("x-institute-subdomain");
+
   return (
     <html lang="en">
       <head>
@@ -82,8 +87,8 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "EducationalOrganization",
               "name": "SCOREVAULT",
-              "url": "https://scorevault.in",
-              "logo": "https://scorevault.in/logo.png",
+              "url": "https://tt-crju.onrender.com",
+              "logo": "https://tt-crju.onrender.com/logo.png",
               "sameAs": []
             }
           `}
@@ -93,6 +98,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <AuthProvider>
+          <WhiteLabelProvider subdomain={subdomain}>
           <div className="flex min-h-screen flex-col">
             <Navbar />
             <main className="flex-1">
@@ -100,6 +106,7 @@ export default function RootLayout({
             </main>
           </div>
           <Toaster position="top-center" expand={false} richColors />
+        </WhiteLabelProvider>
         </AuthProvider>
       </body>
     </html>
