@@ -8,3 +8,16 @@
 
  ✓ Starting...
  ✓ Ready in 3.3s
+ ○ Compiling /middleware ...
+ ✓ Compiled /middleware in 2.8s (114 modules)
+ ○ Compiling / ...
+ ✓ Compiled / in 13s (1109 modules)
+[DB] Init logic. Phase: runtime
+[DB] NO DATABASE_URL found in environment.
+ GET / 200 in 15603ms
+ ○ Compiling /api/auth/[...nextauth] ...
+ ✓ Compiled /api/auth/[...nextauth] in 2.6s (1325 modules)
+[DB] Init logic. Phase: runtime
+[DB] NO DATABASE_URL found in environment.
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url
