@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { toast } from "sonner";
+import { Loader2, Sparkles, Rocket } from "lucide-react";
 
 export const AuthForm = ({ type }: { type: "login" | "register" }) => {
   const [email, setEmail] = useState("");
@@ -68,7 +69,23 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
   };
 
   return (
-    <Card className="w-[400px] border-none shadow-2xl rounded-[2rem] overflow-hidden">
+    <Card className="w-[400px] border-none shadow-2xl rounded-[2rem] overflow-hidden relative">
+      {isLoading && (
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm transition-all">
+          <div className="relative">
+            <div className="animate-bounce">
+              <Rocket className="h-12 w-12 text-emerald-600 fill-emerald-100" />
+            </div>
+            <div className="absolute -top-4 -right-4 animate-pulse">
+               <Sparkles className="h-6 w-6 text-amber-400" />
+            </div>
+          </div>
+          <p className="mt-4 font-black text-emerald-800 uppercase tracking-widest text-sm animate-pulse">
+            Prepping your Vault...
+          </p>
+        </div>
+      )}
+
       <CardHeader className="bg-slate-50 border-b border-slate-100 p-8">
         <CardTitle className="text-2xl font-black uppercase tracking-tight">{type === "login" ? "Welcome Back" : "Create Account"}</CardTitle>
         <CardDescription className="font-medium">
@@ -159,7 +176,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
         </CardContent>
         <CardFooter className="flex flex-col space-y-4 p-8">
           <Button type="submit" className="w-full h-12 rounded-xl font-black uppercase tracking-widest shadow-lg shadow-primary/20" disabled={isLoading}>
-            {isLoading ? "Processing..." : type === "login" ? "Sign In" : "Create Account"}
+             {type === "login" ? "Sign In" : "Create Account"}
           </Button>
           <Button
             variant="ghost"

@@ -59,8 +59,8 @@ function createMockProxy() {
     get: (target, prop) => {
       if (prop === "_isMock") return true;
       if (prop === "then") return undefined;
-      if (prop === '' || prop === '') return async () => {};
-      if (prop === '') return async (fn: any) => {
+      if (prop === '$connect' || prop === '$disconnect') return async () => {};
+      if (prop === '$transaction') return async (fn: any) => {
         if (typeof fn === 'function') {
           const mockTx = new Proxy({}, {
             get: (t, p) => {
@@ -72,8 +72,8 @@ function createMockProxy() {
         }
         return [];
       };
-      if (prop === '' || prop === '' || prop === '') return () => ({});
-      if (prop === '' || prop === '' || prop === '' || prop === '') return async () => [];
+      if (prop === '$on' || prop === '$use' || prop === '$extends') return () => ({});
+      if (prop === '$queryRaw' || prop === '$executeRaw' || prop === '$queryRawUnsafe' || prop === '$executeRawUnsafe') return async () => [];
 
       if (typeof prop === 'string' && /^[A-Za-z]/.test(prop)) {
         return mockModel;
