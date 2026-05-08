@@ -7,7 +7,7 @@ import { updateTopicSchedule } from "@/lib/spaced-repetition";
 
 export async function updateUserAbility(userId: string, sessionId: string) {
   try {
-    const attempts: any = await (db as any).enrichedQuestionAttempt.findMany({
+    const attempts = await db.enrichedQuestionAttempt.findMany({
       where: { attemptId: sessionId },
       include: {
         question: {
@@ -21,7 +21,7 @@ export async function updateUserAbility(userId: string, sessionId: string) {
     for (const attempt of attempts) {
       const tagId = attempt.question.topic || attempt.question.subject || "general";
 
-      const currentEstimate: any = await (db as any).userAbilityEstimate.findUnique({
+      const currentEstimate = await db.userAbilityEstimate.findUnique({
         where: { userId_tagId: { userId, tagId } }
       }) || { abilityTheta: 0, sampleSize: 0 };
 
@@ -31,7 +31,7 @@ export async function updateUserAbility(userId: string, sessionId: string) {
         attempt.question.difficultyRating?.difficultyScore || 0.5
       );
 
-      await (db as any).userAbilityEstimate.upsert({
+      await db.userAbilityEstimate.upsert({
         where: { userId_tagId: { userId, tagId } },
         update: {
           abilityTheta: newTheta,
@@ -58,11 +58,11 @@ export async function getRemedialPractice(userId: string, tagId: string, count: 
     let questionIds: string[] = [];
 
     if (isAdaptiveEnabled) {
-      const estimate: any = await (db as any).userAbilityEstimate.findUnique({
+      const estimate = await db.userAbilityEstimate.findUnique({
         where: { userId_tagId: { userId, tagId } }
       }) || { abilityTheta: 0 };
 
-      const availableQuestions: any = await (db as any).question.findMany({
+      const availableQuestions = await db.question.findMany({
         where: {
           OR: [
             { topic: tagId },
@@ -95,7 +95,7 @@ export async function getRemedialPractice(userId: string, tagId: string, count: 
 
     if (questionIds.length < count) {
       const remainingCount = count - questionIds.length;
-      const fallbackQuestions = await (db as any).question.findMany({
+      const fallbackQuestions = await db.question.findMany({
         where: {
           OR: [
             { topic: tagId },
@@ -109,7 +109,7 @@ export async function getRemedialPractice(userId: string, tagId: string, count: 
       questionIds.push(...fallbackQuestions.map((q: any) => q.id));
     }
 
-    const questions = await (db as any).question.findMany({
+    const questions = await db.question.findMany({
       where: { id: { in: questionIds } }
     });
 

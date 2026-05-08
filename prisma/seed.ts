@@ -1,17 +1,18 @@
 import { PrismaClient } from '@prisma/client';
 import { PrismaNeon } from '@prisma/adapter-neon';
-import { neonConfig } from '@neondatabase/serverless';
+import { neonConfig, Pool } from '@neondatabase/serverless';
 import ws from 'ws';
 
 async function main() {
   const url = process.env.DATABASE_URL;
   if (!url) {
-    console.error("DATABASE_URL is required for seeding");
-    process.exit(1);
+    console.log("No DATABASE_URL found for seeding, skipping.");
+    return;
   }
 
   neonConfig.webSocketConstructor = ws;
-  const adapter = new PrismaNeon({ connectionString: url });
+  const pool = new Pool({ connectionString: url });
+  const adapter = new PrismaNeon(pool);
   const prisma = new PrismaClient({ adapter });
 
   const flags = [
@@ -27,18 +28,22 @@ async function main() {
   ];
 
   for (const flag of flags) {
-    await (prisma as any).featureFlag.upsert({
-      where: { flagName: flag.flagName },
-      update: {},
-      create: {
-        flagName: flag.flagName,
-        description: flag.description,
-        isEnabled: false,
-      },
-    });
+    try {
+      await (prisma as any).featureFlag.upsert({
+        where: { flagName: flag.flagName },
+        update: {},
+        create: {
+          flagName: flag.flagName,
+          description: flag.description,
+          isEnabled: false,
+        },
+      });
+    } catch (e) {
+      console.warn(`Could not seed flag ${flag.flagName}:`, e instanceof Error ? e.message : e);
+    }
   }
 
-  console.log('Seed: Feature flags created');
+  console.log('Seed: Feature flags processed');
   await prisma.$disconnect();
 }
 

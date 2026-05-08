@@ -15,7 +15,7 @@ export async function createInstitute(formData: FormData) {
     const subdomain = formData.get("subdomain") as string;
     const contactEmail = formData.get("email") as string;
 
-    const institute = await (db as any).institute.create({
+    const institute = await db.institute.create({
       data: {
         displayName: name,
         subdomain: subdomain.toLowerCase(),
@@ -31,7 +31,7 @@ export async function createInstitute(formData: FormData) {
     });
 
     // Update user's primary institute
-    await (db as any).user.update({
+    await db.user.update({
       where: { id: userId },
       data: {
         primaryInstituteId: institute.id,
@@ -49,7 +49,7 @@ export async function createInstitute(formData: FormData) {
 
 export async function getInstituteData(id: string) {
   try {
-    const institute = await (db as any).institute.findUnique({
+    const institute = await db.institute.findUnique({
       where: { id },
       include: {
         batches: true,

@@ -10,12 +10,12 @@ export async function updateAccuracyStreak(
   try {
     const threshold = 0.70; // Must maintain 70% accuracy to keep streak
 
-    const existing: any = await (db as any).accuracyStreak.findUnique({
+    const existing = await db.accuracyStreak.findUnique({
       where: { userId_tagId: { userId, tagId } }
     });
 
     if (!existing) {
-      await (db as any).accuracyStreak.create({
+      await db.accuracyStreak.create({
         data: {
           userId,
           tagId,
@@ -30,7 +30,7 @@ export async function updateAccuracyStreak(
 
     if (sessionAccuracy >= threshold) {
       const newStreak = existing.currentStreak + 1;
-      await (db as any).accuracyStreak.update({
+      await db.accuracyStreak.update({
         where: { id: existing.id },
         data: {
           currentStreak: newStreak,
@@ -41,7 +41,7 @@ export async function updateAccuracyStreak(
         }
       });
     } else {
-      await (db as any).accuracyStreak.update({
+      await db.accuracyStreak.update({
         where: { id: existing.id },
         data: {
           currentStreak: 0,

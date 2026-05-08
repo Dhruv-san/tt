@@ -10,7 +10,7 @@ export async function createBatch(instituteId: string, formData: FormData) {
     const startDate = formData.get("startDate") ? new Date(formData.get("startDate") as string) : null;
     const endDate = formData.get("endDate") ? new Date(formData.get("endDate") as string) : null;
 
-    const batch = await (db as any).batch.create({
+    const batch = await db.batch.create({
       data: {
         instituteId,
         name,
@@ -30,11 +30,11 @@ export async function createBatch(instituteId: string, formData: FormData) {
 export async function addStudentToBatch(batchId: string, email: string) {
   try {
     // Check if user exists
-    let user = await (db as any).user.findUnique({ where: { email } });
+    let user = await db.user.findUnique({ where: { email } });
 
     if (!user) {
       // Create a skeleton user for the invite
-      user = await (db as any).user.create({
+      user = await db.user.create({
         data: {
           email,
           role: 'STUDENT',
@@ -43,7 +43,7 @@ export async function addStudentToBatch(batchId: string, email: string) {
       });
     }
 
-    await (db as any).batchStudent.create({
+    await db.batchStudent.create({
       data: {
         batchId,
         studentUserId: user.id
@@ -51,7 +51,7 @@ export async function addStudentToBatch(batchId: string, email: string) {
     });
 
     // Increment batch strength
-    await (db as any).batch.update({
+    await db.batch.update({
       where: { id: batchId },
       data: { strength: { increment: 1 } }
     });
@@ -65,7 +65,7 @@ export async function addStudentToBatch(batchId: string, email: string) {
 
 export async function getBatchDetails(batchId: string) {
   try {
-    const batch = await (db as any).batch.findUnique({
+    const batch = await db.batch.findUnique({
       where: { id: batchId },
       include: {
         students: {

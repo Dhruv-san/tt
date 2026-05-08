@@ -12,7 +12,7 @@ export async function createCustomQuestion(instituteId: string, formData: FormDa
     const topic = formData.get("topic") as string;
     const difficulty = formData.get("difficulty") as string;
 
-    const question = await (db as any).customQuestion.create({
+    const question = await db.customQuestion.create({
       data: {
         instituteId,
         questionText: text,
@@ -36,7 +36,7 @@ export async function createCustomQuestion(instituteId: string, formData: FormDa
 
 export async function getCustomQuestions(instituteId: string) {
   try {
-    const questions = await (db as any).customQuestion.findMany({
+    const questions = await db.customQuestion.findMany({
       where: { instituteId },
       orderBy: { createdAt: 'desc' }
     });

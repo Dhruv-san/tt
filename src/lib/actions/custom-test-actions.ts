@@ -10,7 +10,7 @@ export async function createBatchTest(instituteId: string, batchId: string, form
     const totalQuestions = parseInt(formData.get("totalQuestions") as string);
 
     // Create a specialized test for this batch
-    const test = await (db as any).test.create({
+    const test = await db.test.create({
       data: {
         title,
         duration,

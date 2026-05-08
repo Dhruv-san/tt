@@ -6,7 +6,7 @@ export async function generateMonthlyReports() {
   console.log("[JOBS] Starting monthly parent report generation...");
 
   try {
-    const parents = await (db as any).parentAccount.findMany({
+    const parents = await db.parentAccount.findMany({
       where: { verified: true },
       include: {
         parent: true,
@@ -20,7 +20,7 @@ export async function generateMonthlyReports() {
 
     for (const parent of parents) {
       // 1. Calculate stats for the student
-      const stats = await (db as any).attempt.findMany({
+      const stats = await db.attempt.findMany({
         where: {
           userId: parent.studentUserId,
           createdAt: {
@@ -35,7 +35,7 @@ export async function generateMonthlyReports() {
         : 0;
 
       // 2. Create snapshot
-      await (db as any).instituteStudentSnapshot.create({
+      await db.instituteStudentSnapshot.create({
         data: {
           instituteId: parent.instituteId,
           batchId: "unassigned", // Simplified
@@ -52,7 +52,7 @@ export async function generateMonthlyReports() {
       });
 
       // 3. Log report generation
-      await (db as any).parentReportGenerated.create({
+      await db.parentReportGenerated.create({
         data: {
           parentUserId: parent.parentUserId,
           studentUserId: parent.studentUserId,

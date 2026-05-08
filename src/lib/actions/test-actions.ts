@@ -282,7 +282,7 @@ export async function submitAttempt(
           }));
 
         if (enrichedData.length > 0) {
-          await (tx as any).enrichedQuestionAttempt.createMany({
+          await tx.enrichedQuestionAttempt.createMany({
             data: enrichedData,
           });
         }

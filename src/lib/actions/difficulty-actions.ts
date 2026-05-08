@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 
 export async function updateQuestionDifficulties() {
   try {
-    const attempts = await (db as any).enrichedQuestionAttempt.groupBy({
+    const attempts = await db.enrichedQuestionAttempt.groupBy({
       by: ['questionId'],
       _count: {
         _all: true,
@@ -14,7 +14,7 @@ export async function updateQuestionDifficulties() {
       }
     });
 
-    const totalAttempts = await (db as any).enrichedQuestionAttempt.groupBy({
+    const totalAttempts = await db.enrichedQuestionAttempt.groupBy({
       by: ['questionId'],
       _count: {
         _all: true,
@@ -25,7 +25,7 @@ export async function updateQuestionDifficulties() {
       const correct = attempts.find(a => a.questionId === total.questionId)?._count._all || 0;
       const difficulty = 1.0 - (correct / total._count._all);
 
-      await (db as any).questionDifficultyRating.upsert({
+      await db.questionDifficultyRating.upsert({
         where: { questionId: total.questionId },
         update: {
           totalAttempts: total._count._all,

@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 
 export async function getUserPeerRank(userId: string) {
   try {
-    const result: any = await (db as any).$queryRaw`
+    const result: any = await db.$queryRaw`
       SELECT percentile_rank, cohort_id
       FROM weekly_peer_rankings
       WHERE user_id = ${userId}
@@ -25,7 +25,7 @@ export async function getUserPeerRank(userId: string) {
 
 export async function refreshPeerRankings() {
   try {
-    await (db as any).$executeRaw`REFRESH MATERIALIZED VIEW CONCURRENTLY weekly_peer_rankings`;
+    await db.$executeRaw`REFRESH MATERIALIZED VIEW CONCURRENTLY weekly_peer_rankings`;
     return { success: true };
   } catch (error) {
     console.error("[RANK] Error refreshing peer rankings:", error);

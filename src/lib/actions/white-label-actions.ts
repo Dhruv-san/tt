@@ -6,7 +6,7 @@ export async function getWhiteLabelData(subdomain: string) {
   if (!subdomain || subdomain === "www") return null;
 
   try {
-    const institute = await (db as any).institute.findUnique({
+    const institute = await db.institute.findUnique({
       where: { subdomain },
       select: {
         displayName: true,
