@@ -31,11 +31,11 @@ const createPrismaClient = () => {
         neonConfig.webSocketConstructor = ws;
       }
 
-      const pool = new Pool({ connectionString: url });
-      const adapter = new PrismaNeon(pool);
+      // Correct Prisma 7 + Neon pattern: Pass the connection string to the adapter constructor
+      const adapter = new PrismaNeon(new Pool({ connectionString: url }));
+
       const client = new PrismaClient({
         adapter,
-
         log: ['error', 'warn'],
       });
       (client as any)._isMock = false;
@@ -59,10 +59,10 @@ function createMockProxy() {
     findMany: async () => [],
     findUnique: async () => null,
     findFirst: async () => null,
-    create: async () => ({ id: "mock-id", email: "mock@example.com", name: "Mock User" }),
-    update: async () => ({ id: "mock-id" }),
+    create: async (data: any) => ({ id: "mock-id", ...data }),
+    update: async (data: any) => ({ id: "mock-id", ...data }),
     delete: async () => ({ id: "mock-id" }),
-    upsert: async () => ({ id: "mock-id" }),
+    upsert: async (data: any) => ({ id: "mock-id", ...data }),
     createMany: async () => ({ count: 0 }),
     updateMany: async () => ({ count: 0 }),
     deleteMany: async () => ({ count: 0 }),
@@ -75,8 +75,8 @@ function createMockProxy() {
     get: (target, prop) => {
       if (prop === "_isMock") return true;
       if (prop === "then") return undefined;
-      if (prop === '$connect' || prop === '$disconnect') return async () => {};
-      if (prop === '$transaction') return async (fn: any) => {
+      if (prop === '' || prop === '') return async () => {};
+      if (prop === '') return async (fn: any) => {
         if (typeof fn === 'function') {
           const mockTx = new Proxy({}, {
             get: (t, p) => {
@@ -88,8 +88,8 @@ function createMockProxy() {
         }
         return [];
       };
-      if (prop === '$on' || prop === '$use' || prop === '$extends') return () => ({});
-      if (prop === '$queryRaw' || prop === '$executeRaw' || prop === '$queryRawUnsafe' || prop === '$executeRawUnsafe') return async () => [];
+      if (prop === '' || prop === '' || prop === '') return () => ({});
+      if (prop === '' || prop === '' || prop === '' || prop === '') return async () => [];
 
       if (typeof prop === 'string' && /^[A-Za-z]/.test(prop)) {
         return mockModel;
