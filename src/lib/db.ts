@@ -18,6 +18,7 @@ const createPrismaClient = () => {
     }
   }
 
+  // During static build on CI/Render, we use a proxy if DB is not available
   if (isBuild && !url) {
     console.log("[DB] Build phase without URL, using mock proxy.");
     return createMockProxy();
@@ -34,6 +35,7 @@ const createPrismaClient = () => {
       const adapter = new PrismaNeon(pool);
       const client = new PrismaClient({
         adapter,
+        datasourceUrl: url,
         log: ['error', 'warn'],
       });
       (client as any)._isMock = false;
@@ -87,12 +89,9 @@ function createMockProxy() {
         return [];
       };
       if (prop === '$on' || prop === '$use' || prop === '$extends') return () => ({});
-      if (prop === '$queryRaw' || prop === '$executeRaw') return async () => [];
+      if (prop === '$queryRaw' || prop === '$executeRaw' || prop === '$queryRawUnsafe' || prop === '$executeRawUnsafe') return async () => [];
 
       if (typeof prop === 'string' && /^[A-Za-z]/.test(prop)) {
-        // Lowercase the property name for model access to match typical Prisma client usage
-        // but Prisma client uses the exact casing from the schema.
-        // Most models in our schema are PascalCase, but access is usually camelCase.
         return mockModel;
       }
       return undefined;

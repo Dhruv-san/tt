@@ -12,4 +12,7 @@ if (isServer) {
 
 const pool = new Pool({ connectionString: url });
 const adapter = new PrismaNeon(pool);
-export const db = new PrismaClient({ adapter });
+export const db = new PrismaClient({
+  adapter,
+  datasourceUrl: url
+});

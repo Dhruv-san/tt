@@ -13,7 +13,10 @@ async function main() {
   neonConfig.webSocketConstructor = ws;
   const pool = new Pool({ connectionString: url });
   const adapter = new PrismaNeon(pool);
-  const prisma = new PrismaClient({ adapter });
+  const prisma = new PrismaClient({
+    adapter,
+    datasourceUrl: url
+  });
 
   const flags = [
     { flagName: 'error_taxonomy', description: 'Classify errors into 5 types instead of weak/strong binary' },
