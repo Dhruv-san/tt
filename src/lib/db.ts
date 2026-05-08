@@ -35,7 +35,7 @@ const createPrismaClient = () => {
       const adapter = new PrismaNeon(pool);
       const client = new PrismaClient({
         adapter,
-        datasources: { db: { url } },
+
         log: ['error', 'warn'],
       });
       (client as any)._isMock = false;
