@@ -14,5 +14,5 @@ const pool = new Pool({ connectionString: url });
 const adapter = new PrismaNeon(pool);
 export const db = new PrismaClient({
   adapter,
-  datasourceUrl: url
+  datasources: { db: { url } }
 });

@@ -15,7 +15,7 @@ async function main() {
   const adapter = new PrismaNeon(pool);
   const prisma = new PrismaClient({
     adapter,
-    datasourceUrl: url
+    datasources: { db: { url } }
   });
 
   const flags = [
