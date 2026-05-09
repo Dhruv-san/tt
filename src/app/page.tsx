@@ -12,19 +12,22 @@ import {
 import Link from "next/link";
 import Script from "next/script";
 
-export default async function Home() {
-  let stats = { tests: 0, questions: 0, users: 0 };
-
+async function getHomeStats() {
   try {
     const [testCount, questionCount, userCount] = await Promise.all([
       db.test.count(),
       db.question.count(),
       db.user.count()
     ]);
-    stats = { tests: testCount, questions: questionCount, users: userCount };
+    return { tests: testCount, questions: questionCount, users: userCount };
   } catch (err) {
     console.error("Home Page Stats Error:", err);
+    return { tests: 0, questions: 0, users: 0 };
   }
+}
+
+export default async function Home() {
+  const stats = await getHomeStats();
 
   const structuredData = {
     "@context": "https://schema.org",

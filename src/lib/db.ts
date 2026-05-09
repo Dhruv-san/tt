@@ -5,29 +5,30 @@ import ws from "ws";
 
 const createPrismaClient = () => {
   const url = process.env.DATABASE_URL;
+  const directUrl = process.env.DIRECT_URL;
   const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
   const isServer = typeof window === 'undefined';
 
   if (isServer) {
-    console.log("[DB] Init logic. Phase:", process.env.NEXT_PHASE || "runtime");
-    if (url) {
-       const masked = url.substring(0, 15) + "..." + url.substring(url.length - 5);
-       console.log("[DB] URL identified: " + masked);
-    } else {
-       console.log("[DB] NO DATABASE_URL found in environment.");
+    if (!url) {
+      console.warn("[DB] CRITICAL: DATABASE_URL is not set.");
+    }
+    if (!directUrl) {
+      console.warn("[DB] CRITICAL: DIRECT_URL is not set.");
     }
   }
 
-  // During static build on CI/Render, we use a proxy if DB is not available
-  if (isBuild && !url) {
-    console.log("[DB] Build phase without URL, using mock proxy.");
+  // Force proxy during build phase to prevent connection attempts
+  if (isBuild) {
+    console.log("[DB] Build phase, using mock proxy.");
     return createMockProxy();
   }
 
-  if (url && isServer) {
+  if (url && url.trim() !== "") {
     try {
-      console.log("[DB] Constructing PrismaClient with PrismaNeon Adapter...");
-      neonConfig.webSocketConstructor = ws;
+      if (isServer) {
+        neonConfig.webSocketConstructor = ws;
+      }
 
       const pool = new Pool({ connectionString: url });
       const adapter = new PrismaNeon(pool);
@@ -39,16 +40,15 @@ const createPrismaClient = () => {
       (client as any)._isMock = false;
       return client;
     } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : String(error);
-      console.error("[DB] Prisma failed to initialize with adapter:", errorMsg);
-      if (isBuild) return createMockProxy();
-      // Standard TCP fallback
-      return new PrismaClient({ log: ['error', 'warn'] });
+      if (isServer) {
+        const errorMsg = error instanceof Error ? error.message : String(error);
+        console.error("[DB] Prisma failed to initialize with adapter:", errorMsg);
+      }
+      return createMockProxy();
     }
   }
 
-  // Last resort
-  return new PrismaClient({ log: ['error', 'warn'] });
+  return createMockProxy();
 };
 
 function createMockProxy() {

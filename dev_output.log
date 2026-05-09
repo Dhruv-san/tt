@@ -1,0 +1,12 @@
+
+> web@0.1.0 dev
+> next dev
+
+ ⚠ Port 3000 is in use by an unknown process, using available port 3010 instead.
+   ▲ Next.js 15.5.15
+   - Local:        http://localhost:3010
+   - Network:      http://192.168.0.2:3010
+   - Environments: .env
+
+ ✓ Starting...
+ ✓ Ready in 3.4s
