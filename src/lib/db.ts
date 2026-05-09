@@ -3,24 +3,25 @@ import { PrismaNeon } from "@prisma/adapter-neon";
 import { neonConfig, Pool } from "@neondatabase/serverless";
 import ws from "ws";
 
+const url = process.env.DATABASE_URL;
+const directUrl = process.env.DIRECT_URL;
+const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
+
+// Startup Guards - Task 4
+if (!isBuild && typeof window === 'undefined') {
+  if (!url) {
+    throw new Error('CRITICAL: DATABASE_URL environment variable is not set');
+  }
+  if (!directUrl) {
+    throw new Error('CRITICAL: DIRECT_URL environment variable is not set');
+  }
+}
+
 const createPrismaClient = () => {
-  const url = process.env.DATABASE_URL;
-  const directUrl = process.env.DIRECT_URL;
-  const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
   const isServer = typeof window === 'undefined';
 
-  if (isServer) {
-    if (!url) {
-      console.warn("[DB] CRITICAL: DATABASE_URL is not set.");
-    }
-    if (!directUrl) {
-      console.warn("[DB] CRITICAL: DIRECT_URL is not set.");
-    }
-  }
-
-  // Force proxy during build phase to prevent connection attempts
+  // Strictly enforce mock proxy during build - Task 4 (implied)
   if (isBuild) {
-    console.log("[DB] Build phase, using mock proxy.");
     return createMockProxy();
   }
 
