@@ -12,6 +12,8 @@ import {
 import Link from "next/link";
 import Script from "next/script";
 
+export const dynamic = 'force-dynamic';
+
 async function getHomeStats() {
   try {
     const [testCount, questionCount, userCount, attemptCount] = await Promise.all([
