@@ -1,4 +1,7 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaNeon } from "@prisma/adapter-neon";
+import { neonConfig, Pool } from "@neondatabase/serverless";
+import ws from "ws";
 
 const createPrismaClient = () => {
   const url = process.env.DATABASE_URL;
@@ -21,20 +24,31 @@ const createPrismaClient = () => {
     return createMockProxy();
   }
 
-  try {
-    const client = new PrismaClient({
-      log: ['error', 'warn'],
-    });
-    (client as any)._isMock = false;
-    return client;
-  } catch (error) {
-    if (isServer) {
+  if (url && isServer) {
+    try {
+      console.log("[DB] Constructing PrismaClient with PrismaNeon Adapter...");
+      neonConfig.webSocketConstructor = ws;
+
+      const pool = new Pool({ connectionString: url });
+      const adapter = new PrismaNeon(pool);
+
+      const client = new PrismaClient({
+        adapter,
+        log: ['error', 'warn'],
+      });
+      (client as any)._isMock = false;
+      return client;
+    } catch (error) {
       const errorMsg = error instanceof Error ? error.message : String(error);
-      console.error("[DB] Prisma failed to initialize:", errorMsg);
+      console.error("[DB] Prisma failed to initialize with adapter:", errorMsg);
+      if (isBuild) return createMockProxy();
+      // Standard TCP fallback
+      return new PrismaClient({ log: ['error', 'warn'] });
     }
-    if (isBuild) return createMockProxy();
-    throw error;
   }
+
+  // Last resort
+  return new PrismaClient({ log: ['error', 'warn'] });
 };
 
 function createMockProxy() {

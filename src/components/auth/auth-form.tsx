@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Loader2, Sparkles, Rocket } from "lucide-react";
+import { Sparkles, Rocket } from "lucide-react";
 
 export const AuthForm = ({ type }: { type: "login" | "register" }) => {
   const [email, setEmail] = useState("");
@@ -71,7 +71,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
   return (
     <Card className="w-[400px] border-none shadow-2xl rounded-[2rem] overflow-hidden relative">
       {isLoading && (
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm transition-all">
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm transition-all animate-in fade-in duration-300">
           <div className="relative">
             <div className="animate-bounce">
               <Rocket className="h-12 w-12 text-emerald-600 fill-emerald-100" />

@@ -106,7 +106,7 @@ model Question {
   difficulty       Difficulty   @default(MEDIUM)
   type             QuestionType @default(CONCEPTUAL)
   subject          String?
-  topic             String?
+  topic            String?
   tagSerialNumber  String?      // e.g., SSC_HIS_001
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
