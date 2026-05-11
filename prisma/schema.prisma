@@ -14,13 +14,15 @@ model User {
   image           String?
   password        String?
   role            Role      @default(STUDENT)
+  roles           Json      @default("[\"student\"]")
   cumulativeScore Float     @default(0)
   rank            Int?
 
   // Gamification
-  xp              Float     @default(0)
+  xp              Int       @default(0)
   level           Int       @default(1)
   currentStreak   Int       @default(0)
+  streak          Int       @default(0)
   longestStreak   Int       @default(0)
   lastTestDate    DateTime?
   badges          Json?     @default("[]")
@@ -70,10 +72,10 @@ model Test {
   id                    String     @id @default(cuid())
   title                 String
   description           String?
-  category              String
-  type                  TestType
-  duration              Int
-  totalMarks            Int
+  category              String // Keep as String temporarily for compatibility. Manual data cleanup needed to migrate to TestType enum later.
+  type                  TestType @default(MOCK_TEST)
+  duration              Int @default(0)
+  totalMarks            Int @default(0)
   hasNegativeMarking    Boolean    @default(false)
   negativeMarkingValue  Float      @default(0.25)
   createdAt             DateTime   @default(now())
@@ -88,9 +90,9 @@ model Test {
 model Question {
   id              String   @id @default(cuid())
   testId          String
-  text            String
+  questionText    String?   @db.Text
   options         String[]
-  correctOption   Int
+  correctOption   Int @default(0)
   explanation     String?
   marks           Int      @default(1)
   tagSerialNumber String?
@@ -113,7 +115,7 @@ model Attempt {
   userId         String
   testId         String
   score          Float
-  answers        Json
+  answers        Json @default("{}")
   completed      Boolean   @default(false)
   startedAt      DateTime  @default(now())
   endedAt        DateTime?
@@ -121,6 +123,9 @@ model Attempt {
   correctCount   Int       @default(0)
   incorrectCount Int       @default(0)
   timeTaken      Int       @default(0)
+  wrongCount      Int       @default(0)
+  skippedCount    Int       @default(0)
+  accuracy        Float     @default(0)
   test           Test      @relation(fields: [testId], references: [id], onDelete: Cascade)
   user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
