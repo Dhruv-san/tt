@@ -3,7 +3,7 @@ import { db } from '@/lib/db'
 import { EXAM_CATEGORIES } from '@/lib/constants'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://scorevault.in'
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://tt-crju.onrender.com'
 
   // Static routes
   const staticRoutes = [

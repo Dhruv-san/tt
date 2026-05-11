@@ -366,7 +366,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
       {/* Mobile Palette Backdrop */}
       {isPaletteOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[150] md:hidden transition-all duration-300"
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[220] md:hidden transition-all duration-300"
           onClick={() => setIsPaletteOpen(false)}
           data-testid="palette-backdrop"
         />
@@ -374,7 +374,7 @@ export const TestInterface = ({ test, userId }: { test: any, userId: string | nu
 
       {/* Sidebar Palette - Overlay on mobile */}
       <aside
-        className={`fixed inset-y-0 right-0 w-[85%] max-w-[400px] z-[160] md:relative md:flex md:w-96 bg-white border-l shadow-2xl transition-transform duration-300 ease-in-out transform ${
+        className={`fixed inset-y-0 right-0 w-[85%] max-w-[400px] z-[230] md:relative md:flex md:w-96 bg-white border-l shadow-2xl transition-transform duration-300 ease-in-out transform ${
           isPaletteOpen ? "translate-x-0" : "translate-x-full md:translate-x-0"
         } flex flex-col`}
       >
