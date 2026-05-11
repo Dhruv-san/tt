@@ -12,26 +12,32 @@ import {
 import Link from "next/link";
 import Script from "next/script";
 
-export default async function Home() {
-  let stats = { tests: 0, questions: 0, users: 0 };
+export const dynamic = 'force-dynamic';
 
+async function getHomeStats() {
   try {
-    const [testCount, questionCount, userCount] = await Promise.all([
+    const [testCount, questionCount, userCount, attemptCount] = await Promise.all([
       db.test.count(),
       db.question.count(),
-      db.user.count()
+      db.user.count(),
+      db.attempt.count()
     ]);
-    stats = { tests: testCount, questions: questionCount, users: userCount };
+    return { tests: testCount, questions: questionCount, users: userCount, attempts: attemptCount };
   } catch (err) {
     console.error("Home Page Stats Error:", err);
+    return { tests: 0, questions: 0, users: 0, attempts: 0 };
   }
+}
+
+export default async function Home() {
+  const stats = await getHomeStats();
 
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
     "name": "SCOREVAULT",
-    "url": "https://scorevault.in",
-    "logo": "https://scorevault.in/logo.png",
+    "url": "https://tt-crju.onrender.com",
+    "logo": "https://tt-crju.onrender.com/logo.png",
     "description": "India's most advanced competitive exam preparation platform with ML-driven analytics.",
     "address": {
       "@type": "PostalAddress",
@@ -115,7 +121,7 @@ export default async function Home() {
       {/* Stats Section */}
       <section className="py-20 bg-slate-900 text-white overflow-hidden relative">
         <div className="container mx-auto px-6 relative z-10">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 text-center">
             <div className="space-y-2">
               <div className="text-6xl font-black tracking-tighter text-emerald-400">{stats.tests}+</div>
               <div className="text-sm font-black uppercase tracking-[0.3em] text-slate-400">Total Test Vaults</div>
@@ -127,6 +133,10 @@ export default async function Home() {
             <div className="space-y-2">
               <div className="text-6xl font-black tracking-tighter text-emerald-400">{stats.users}+</div>
               <div className="text-sm font-black uppercase tracking-[0.3em] text-slate-400">Ambitious Students</div>
+            </div>
+            <div className="space-y-2">
+              <div className="text-6xl font-black tracking-tighter text-emerald-400">{stats.attempts}+</div>
+              <div className="text-sm font-black uppercase tracking-[0.3em] text-slate-400">Attempts Tracked</div>
             </div>
           </div>
         </div>

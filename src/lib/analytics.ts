@@ -24,8 +24,9 @@ export function calculateIntelligenceMetrics(
   let totalTimeTaken = 0;
 
   attempts.forEach((attempt) => {
-    const questions = questionsByTestId[attempt.testId] || [];
-    const answers = attempt.answers as Record<string, number>;
+    // Handling both the existing attempts and enriched structure
+    const questions = questionsByTestId[attempt.testId] || (attempt.test?.questions) || [];
+    const answers = (attempt.answers as Record<string, number>) || {};
 
     questions.forEach((q: any) => {
       const userAnswer = answers[q.id];
@@ -54,27 +55,19 @@ export function calculateIntelligenceMetrics(
       }
     });
 
-    totalTimeTaken += attempt.timeTaken;
+    totalTimeTaken += attempt.timeTaken || 0;
   });
 
   const subjectPerformances = Object.values(subjectMap).map((s) => ({
     ...s,
     accuracy: s.totalQuestions > 0 ? (s.correctCount / s.totalQuestions) * 100 : 0,
-    // Note: time per subject is an approximation here since we only have total time per attempt
     averageTime: s.totalQuestions > 0 ? (totalTimeTaken / totalAnswered) : 0,
   }));
 
   const overallAccuracy = totalAnswered > 0 ? (totalCorrect / totalAnswered) * 100 : 0;
 
-  // Confidence Engine: 60% average performance, 30% improvement trends, 10% consistency
-  // For simplicity in this recreation, we'll use overall accuracy as performance.
-  // Trends and consistency would require historical comparison which we can add if needed.
   const performanceWeight = overallAccuracy * 0.6;
-
-  // Improvement trend (mocked for now as we'd need sequential data)
   const trendWeight = (overallAccuracy > 50 ? 20 : 10) + (attempts.length > 5 ? 10 : 5);
-
-  // Consistency (based on number of attempts)
   const consistencyWeight = Math.min(attempts.length, 10);
 
   const confidenceScore = Math.min(Math.round(performanceWeight + trendWeight + consistencyWeight), 100);

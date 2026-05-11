@@ -1,101 +1,56 @@
-import { PrismaClient, TestType, Role } from '@prisma/client'
-import bcrypt from 'bcryptjs'
-import 'dotenv/config'
-
-const prisma = new PrismaClient()
+import { PrismaClient } from '@prisma/client';
+import { PrismaNeon } from '@prisma/adapter-neon';
+import { neonConfig, Pool } from '@neondatabase/serverless';
+import ws from 'ws';
 
 async function main() {
-  const hashedPassword = await bcrypt.hash('admin123', 10)
+  const url = process.env.DATABASE_URL;
+  if (!url) {
+    console.log("No DATABASE_URL found for seeding, skipping.");
+    return;
+  }
 
-  // Create Admin
-  await prisma.user.upsert({
-    where: { email: 'admin@testprep.com' },
-    update: {},
-    create: {
-      email: 'admin@testprep.com',
-      name: 'Admin User',
-      password: hashedPassword,
-      role: Role.ADMIN,
-    },
-  })
+  neonConfig.webSocketConstructor = ws;
+  const pool = new Pool({ connectionString: url });
+  const adapter = new PrismaNeon(pool);
+  const prisma = new PrismaClient({
+    adapter,
+    datasources: { db: { url } }
+  });
 
-  // Create Sample Tests
-  const tests = [
-    {
-      title: 'UPSC Prelims Mock Test 1',
-      category: 'UPSC',
-      type: TestType.MOCK_TEST,
-      duration: 120,
-      totalMarks: 200,
-      questions: [
-        {
-          text: 'Which of the following is not a fundamental right in India?',
-          options: ['Right to Equality', 'Right to Property', 'Right against Exploitation', 'Right to Freedom of Religion'],
-          correctOption: 1,
-          explanation: 'The Right to Property was removed from Fundamental Rights by the 44th Amendment Act, 1978.',
-          marks: 2,
-          subject: 'Polity'
+  const flags = [
+    { flagName: 'error_taxonomy', description: 'Classify errors into 5 types instead of weak/strong binary' },
+    { flagName: 'adaptive_difficulty', description: 'IRT-based adaptive question selection for remedial tests' },
+    { flagName: 'spaced_repetition', description: 'Ebbinghaus forgetting curve scheduling for topic reviews' },
+    { flagName: 'consistency_score', description: 'Show Consistency Score alongside accuracy on dashboard' },
+    { flagName: 'time_intelligence', description: 'Per-question time tracking and Speed Trap alerts' },
+    { flagName: 'momentum_score', description: 'Momentum Score and daily decay retention mechanic' },
+    { flagName: 'accuracy_streaks', description: 'Accuracy streak tracking per subject' },
+    { flagName: 'peer_ranking', description: 'Anonymous weekly rank among similar users' },
+    { flagName: 'score_predictor', description: 'Estimated exam score range prediction after 3+ mocks' },
+  ];
+
+  for (const flag of flags) {
+    try {
+      await (prisma as any).featureFlag.upsert({
+        where: { flagName: flag.flagName },
+        update: {},
+        create: {
+          flagName: flag.flagName,
+          description: flag.description,
+          isEnabled: false,
         },
-        {
-          text: 'The concept of "Directive Principles of State Policy" was borrowed from which country?',
-          options: ['USA', 'Ireland', 'UK', 'France'],
-          correctOption: 1,
-          explanation: 'DPSP were borrowed from the Irish Constitution.',
-          marks: 2,
-          subject: 'Polity'
-        }
-      ]
-    },
-    {
-      title: 'SSC CGL Tier 1 Quantitative Aptitude',
-      category: 'SSC',
-      type: TestType.SUBJECT_PRACTICE,
-      duration: 60,
-      totalMarks: 50,
-      questions: [
-        {
-          text: 'The ratio of two numbers is 3:4 and their LCM is 120. The sum of the numbers is:',
-          options: ['70', '35', '140', '105'],
-          correctOption: 0,
-          explanation: 'Let numbers be 3x and 4x. LCM(3x, 4x) = 12x. 12x = 120 => x = 10. Sum = 3x + 4x = 7x = 70.',
-          marks: 2,
-          subject: 'Mathematics'
-        }
-      ]
-    }
-  ]
-
-  for (const t of tests) {
-    const { questions, ...testData } = t
-
-    // Check if test already exists to prevent duplicates
-    const existingTest = await prisma.test.findFirst({
-      where: { title: testData.title }
-    })
-
-    if (!existingTest) {
-      await prisma.test.create({
-        data: {
-          ...testData,
-          questions: {
-            create: questions
-          }
-        }
-      })
-      console.log(`Created test: ${testData.title}`)
-    } else {
-      console.log(`Test already exists: ${testData.title}`)
+      });
+    } catch (e) {
+      console.warn(`Could not seed flag ${flag.flagName}:`, e instanceof Error ? e.message : e);
     }
   }
 
-  console.log('Seed completed!')
+  console.log('Seed: Feature flags processed');
+  await prisma.$disconnect();
 }
 
-main()
-  .catch((e) => {
-    console.error(e)
-    process.exit(1)
-  })
-  .finally(async () => {
-    await prisma.$disconnect()
-  })
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

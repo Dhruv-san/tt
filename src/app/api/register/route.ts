@@ -25,6 +25,7 @@ export async function POST(req: Request) {
         email,
         name,
         password: hashedPassword,
+        roles: ["student"],
       }
     });
 
