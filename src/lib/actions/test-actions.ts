@@ -107,7 +107,7 @@ export async function deleteTest(id: string) {
 
 export async function addQuestion(testId: string, formData: FormData) {
   try {
-    const text = formData.get("text") as string;
+    const text = formData.get("questionText") as string;
     const options = formData.getAll("options") as string[];
     const correctOption = parseInt(formData.get("correctOption") as string);
     const explanation = formData.get("explanation") as string;
@@ -120,7 +120,7 @@ export async function addQuestion(testId: string, formData: FormData) {
     const question = await db.question.create({
       data: {
         testId,
-        text,
+        questionText: text,
         options,
         correctOption,
         explanation,
@@ -143,7 +143,7 @@ export async function addQuestion(testId: string, formData: FormData) {
 
 export async function updateQuestion(id: string, formData: FormData) {
   try {
-    const text = formData.get("text") as string;
+    const text = formData.get("questionText") as string;
     const options = formData.getAll("options") as string[];
     const correctOption = parseInt(formData.get("correctOption") as string);
     const explanation = formData.get("explanation") as string;
@@ -156,7 +156,7 @@ export async function updateQuestion(id: string, formData: FormData) {
     const question = await db.question.update({
       where: { id },
       data: {
-        text,
+        questionText: text,
         options,
         correctOption,
         explanation,

@@ -106,8 +106,8 @@ export const QuestionForm = ({
         <form onSubmit={handleSubmit} className="p-10 pt-0 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="md:col-span-2 space-y-2">
-              <Label htmlFor="text" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Question Content</Label>
-              <Textarea id="text" name="text" defaultValue={initialData?.text} placeholder="Enter the question text..." className="rounded-2xl min-h-[120px] border-slate-200 p-6 text-lg font-medium" required />
+              <Label htmlFor="questionText" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Question Content</Label>
+              <Textarea id="questionText" name="questionText" defaultValue={initialData?.questionText} placeholder="Enter the question text..." className="rounded-2xl min-h-[120px] border-slate-200 p-6 text-lg font-medium" required />
             </div>
             <div className="space-y-2">
               <Label htmlFor="tagSerialNumber" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Tag Serial Number</Label>
