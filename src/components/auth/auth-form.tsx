@@ -69,7 +69,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
   };
 
   return (
-    <Card className="w-[400px] border-none shadow-2xl rounded-[2rem] overflow-hidden relative">
+    <Card className="w-[400px] border border-emerald-100/80 shadow-[0_20px_60px_-28px_rgba(5,150,105,0.4)] rounded-[2rem] overflow-hidden relative bg-white/95 backdrop-blur">
       {isLoading && (
         <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm transition-all animate-in fade-in duration-300">
           <div className="relative">
@@ -86,7 +86,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
         </div>
       )}
 
-      <CardHeader className="bg-slate-50 border-b border-slate-100 p-8">
+      <CardHeader className="bg-gradient-to-br from-emerald-50 via-white to-emerald-100/60 border-b border-emerald-100 p-8">
         <CardTitle className="text-2xl font-black uppercase tracking-tight">{type === "login" ? "Welcome Back" : "Create Account"}</CardTitle>
         <CardDescription className="font-medium">
           {type === "login"
@@ -98,7 +98,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
         <Button
           type="button"
           variant="outline"
-          className="w-full h-12 rounded-xl font-bold border-2 flex items-center justify-center gap-3 transition-all active:scale-[0.98]"
+          className="w-full h-12 rounded-xl font-bold border-2 border-emerald-100 bg-white hover:bg-emerald-50/70 flex items-center justify-center gap-3 transition-all active:scale-[0.98]"
           onClick={handleGoogleLogin}
           disabled={isLoading}
         >
@@ -140,7 +140,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
               <Input
                 id="name"
                 placeholder="John Doe"
-                className="h-11 rounded-xl border-slate-200 bg-slate-50/50 font-medium"
+                className="h-11 rounded-xl border-emerald-100 bg-emerald-50/40 font-medium focus-visible:ring-emerald-500/30"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 autoComplete="name"
@@ -154,7 +154,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
               id="email"
               type="email"
               placeholder="name@example.com"
-              className="h-11 rounded-xl border-slate-200 bg-slate-50/50 font-medium"
+              className="h-11 rounded-xl border-emerald-100 bg-emerald-50/40 font-medium focus-visible:ring-emerald-500/30"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
@@ -166,7 +166,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
             <Input
               id="password"
               type="password"
-              className="h-11 rounded-xl border-slate-200 bg-slate-50/50 font-medium"
+              className="h-11 rounded-xl border-emerald-100 bg-emerald-50/40 font-medium focus-visible:ring-emerald-500/30"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete={type === "login" ? "current-password" : "new-password"}
@@ -175,7 +175,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
           </div>
         </CardContent>
         <CardFooter className="flex flex-col space-y-4 p-8">
-          <Button type="submit" className="w-full h-12 rounded-xl font-black uppercase tracking-widest shadow-lg shadow-primary/20" disabled={isLoading}>
+          <Button type="submit" className="w-full h-12 rounded-xl font-black uppercase tracking-widest bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-200" disabled={isLoading}>
              {type === "login" ? "Sign In" : "Create Account"}
           </Button>
           <Button
