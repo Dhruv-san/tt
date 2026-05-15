@@ -17,7 +17,7 @@ import {
   LogIn,
   LogOut,
   Building2, LayoutDashboard,
-  Sparkles
+  Sparkles, Users, UserCircle
 } from "lucide-react";
 
 export const Navbar = () => {

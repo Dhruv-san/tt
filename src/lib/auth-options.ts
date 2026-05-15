@@ -60,7 +60,7 @@ providers.push(
         }
 
         console.error("[AUTH] Credentials authorize failed:", message);
-        throw new Error("Authentication service temporarily unavailable");
+        throw new Error("Invalid credentials");
       }
     },
   })

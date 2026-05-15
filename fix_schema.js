@@ -1,4 +1,4 @@
-const fs = require('fs');
+import fs from "node:fs";
 let schema = fs.readFileSync('prisma/schema.prisma', 'utf8');
 
 // 1. Ensure EnrichedQuestionAttempt is correct and mapped
