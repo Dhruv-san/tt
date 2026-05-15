@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
 
 const isProduction = process.env.NODE_ENV === "production";
+const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
 
@@ -67,7 +68,7 @@ providers.push(
 
 const authSecret = process.env.NEXTAUTH_SECRET?.trim() || process.env.JWT_SECRET?.trim();
 
-if (isProduction && !authSecret) {
+if (isProduction && !isBuildPhase && !authSecret) {
   throw new Error("[AUTH] NEXTAUTH_SECRET (or JWT_SECRET) is required in production.");
 }
 
@@ -100,5 +101,5 @@ export const authOptions: NextAuthOptions = {
       return session;
     },
   },
-  secret: authSecret,
+  secret: authSecret || "build-time-placeholder-secret",
 };
