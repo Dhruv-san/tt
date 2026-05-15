@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "jobs:nightly": "ts-node scripts/nightly-jobs.ts",
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
