@@ -5,62 +5,75 @@ import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
 
-export const authOptions: NextAuthOptions = {
-  adapter: PrismaAdapter(db as any),
-  providers: [
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-      allowDangerousEmailAccountLinking: true,
-    }),
-    CredentialsProvider({
-      name: "credentials",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" }
-      },
-      async authorize(credentials) {
-        console.log("[AUTH] Authorize request for:", credentials?.email);
+const isProduction = process.env.NODE_ENV === "production";
+const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
 
-        if (!credentials?.email || !credentials?.password) {
-          console.error("[AUTH] Missing email or password");
+const providers = [] as NextAuthOptions["providers"];
+
+if (googleClientId && googleClientSecret) {
+  providers.push(
+    GoogleProvider({
+      clientId: googleClientId,
+      clientSecret: googleClientSecret,
+      allowDangerousEmailAccountLinking: true,
+    })
+  );
+} else {
+  console.warn("[AUTH] Google provider disabled. Missing GOOGLE_CLIENT_ID and/or GOOGLE_CLIENT_SECRET.");
+}
+
+providers.push(
+  CredentialsProvider({
+    name: "credentials",
+    credentials: {
+      email: { label: "Email", type: "email" },
+      password: { label: "Password", type: "password" },
+    },
+    async authorize(credentials) {
+      if (!credentials?.email || !credentials?.password) {
+        throw new Error("Invalid credentials");
+      }
+
+      try {
+        const user = await (db as any).user.findUnique({
+          where: { email: credentials.email },
+        });
+
+        if (!user || !user.password) {
           throw new Error("Invalid credentials");
         }
 
-        try {
-          const user = await (db as any).user.findUnique({
-            where: { email: credentials.email }
-          });
+        const isCorrectPassword = await bcrypt.compare(credentials.password, user.password);
 
-          if (!user) {
-            console.error("[AUTH] User not found:", credentials.email);
-            throw new Error("Invalid credentials");
-          }
-
-          if (!user.password) {
-            console.error("[AUTH] User has no password set (possibly Google login):", credentials.email);
-            throw new Error("Please sign in with Google");
-          }
-
-          const isCorrectPassword = await bcrypt.compare(
-            credentials.password,
-            user.password
-          );
-
-          if (!isCorrectPassword) {
-            console.error("[AUTH] Incorrect password for:", credentials.email);
-            throw new Error("Invalid credentials");
-          }
-
-          console.log("[AUTH] Success for:", credentials.email);
-          return user;
-        } catch (error: any) {
-          console.error("[AUTH] Authorize Error:", error.message);
-          throw new Error("Authentication failed due to a database issue.");
+        if (!isCorrectPassword) {
+          throw new Error("Invalid credentials");
         }
+
+        return user;
+      } catch (error: any) {
+        const message = error?.message || "Unknown error";
+
+        if (message === "Invalid credentials") {
+          throw error;
+        }
+
+        console.error("[AUTH] Credentials authorize failed:", message);
+        throw new Error("Authentication service temporarily unavailable");
       }
-    })
-  ],
+    },
+  })
+);
+
+const authSecret = process.env.NEXTAUTH_SECRET?.trim() || process.env.JWT_SECRET?.trim();
+
+if (isProduction && !authSecret) {
+  throw new Error("[AUTH] NEXTAUTH_SECRET (or JWT_SECRET) is required in production.");
+}
+
+export const authOptions: NextAuthOptions = {
+  adapter: PrismaAdapter(db as any),
+  providers,
   pages: {
     signIn: "/login",
   },
@@ -85,7 +98,7 @@ export const authOptions: NextAuthOptions = {
         (session.user as any).primaryInstituteId = token.primaryInstituteId;
       }
       return session;
-    }
+    },
   },
-  secret: process.env.NEXTAUTH_SECRET || "development-secret",
+  secret: authSecret,
 };
