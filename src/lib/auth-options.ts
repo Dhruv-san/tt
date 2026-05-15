@@ -42,25 +42,20 @@ providers.push(
         });
 
         if (!user || !user.password) {
-          throw new Error("Invalid credentials");
+          return null;
         }
 
         const isCorrectPassword = await bcrypt.compare(credentials.password, user.password);
 
         if (!isCorrectPassword) {
-          throw new Error("Invalid credentials");
+          return null;
         }
 
         return user;
       } catch (error: any) {
         const message = error?.message || "Unknown error";
-
-        if (message === "Invalid credentials") {
-          throw error;
-        }
-
         console.error("[AUTH] Credentials authorize failed:", message);
-        throw new Error("Invalid credentials");
+        throw new Error("AuthServiceUnavailable");
       }
     },
   })

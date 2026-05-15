@@ -53,7 +53,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
       });
 
       if (res?.error) {
-        toast.error(res.error === "CredentialsSignin" ? "Invalid credentials" : res.error);
+        toast.error(res.error === "CredentialsSignin" ? "Invalid credentials" : res.error === "AuthServiceUnavailable" ? "Login is temporarily unavailable. Please try again in a moment." : res.error);
       } else {
         toast.success("Logged in!");
         router.push("/dashboard-selector");

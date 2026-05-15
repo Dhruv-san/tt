@@ -22,9 +22,23 @@ function resolveDatabaseUrl() {
 }
 
 const resolvedUrl = resolveDatabaseUrl();
+const directUrl = process.env.DIRECT_URL?.trim();
 
 if (!resolvedUrl) {
   console.error("[DB] No database URL found. Set DATABASE_URL (or POSTGRES_URL / NEON_DATABASE_URL).");
+}
+
+if (resolvedUrl && directUrl) {
+  try {
+    const runtimeHost = new URL(resolvedUrl).host;
+    const directHost = new URL(directUrl).host;
+
+    if (runtimeHost !== directHost) {
+      console.warn(`[DB] DATABASE_URL host (${runtimeHost}) differs from DIRECT_URL host (${directHost}). This can point Prisma runtime and migrations to different databases.`);
+    }
+  } catch (error) {
+    console.warn("[DB] Could not parse DATABASE_URL or DIRECT_URL for host validation.");
+  }
 }
 
 export const db =

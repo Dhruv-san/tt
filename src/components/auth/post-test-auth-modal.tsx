@@ -82,7 +82,7 @@ export const PostTestAuthModal = ({
       });
 
       if (res?.error) {
-        toast.error(res.error === "CredentialsSignin" ? "Invalid credentials" : res.error);
+        toast.error(res.error === "CredentialsSignin" ? "Invalid credentials" : res.error === "AuthServiceUnavailable" ? "Login is temporarily unavailable. Please try again in a moment." : res.error);
         setIsLoading(false);
       } else {
         const sessionRes = await fetch("/api/auth/session");
