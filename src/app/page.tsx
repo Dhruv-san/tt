@@ -119,7 +119,7 @@ export default async function Home() {
       </section>
 
       {/* Stats Section */}
-      <section className="py-20 bg-slate-900 text-white overflow-hidden relative">
+      <section className="py-20 bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-900 text-white overflow-hidden relative">
         <div className="container mx-auto px-6 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-12 text-center">
             <div className="space-y-2">
@@ -143,7 +143,7 @@ export default async function Home() {
       </section>
 
       {/* Features */}
-      <section className="py-32 bg-white">
+      <section className="py-32 bg-gradient-to-b from-white to-emerald-50/40">
         <div className="container mx-auto px-6 text-center">
           <h2 className="text-5xl font-black tracking-tighter text-slate-900 mb-20 uppercase">Built for Champions.</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
