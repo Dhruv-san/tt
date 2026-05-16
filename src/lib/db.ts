@@ -1,4 +1,10 @@
 import { PrismaClient } from "@prisma/client";
+import { Pool, neonConfig } from '@neondatabase/serverless';
+import { PrismaNeon } from '@prisma/adapter-neon';
+import ws from 'ws';
+
+// Set up for serverless environments
+neonConfig.webSocketConstructor = ws;
 
 const createPrismaClient = () => {
   const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL;
@@ -8,7 +14,6 @@ const createPrismaClient = () => {
   if (isServer) {
     console.log("[DB] Init logic. Phase:", process.env.NEXT_PHASE || "runtime");
     if (url) {
-       // Log masked URL for confirmation
        const masked = url.substring(0, 15) + "..." + url.substring(url.length - 5);
        console.log("[DB] URL identified: " + masked);
     } else {
@@ -24,10 +29,16 @@ const createPrismaClient = () => {
   // Runtime or Build with URL
   if (url && url.trim() !== "") {
     try {
-      if (isServer) console.log("[DB] Constructing PrismaClient...");
+      if (isServer) console.log("[DB] Constructing PrismaClient with Neon Adapter...");
+
+      const pool = new Pool({ connectionString: url });
+      const adapter = new PrismaNeon(pool);
+
       const client = new PrismaClient({
+        adapter,
         log: ['error', 'warn'],
       });
+
       (client as any)._isMock = false;
       return client;
     } catch (error) {
