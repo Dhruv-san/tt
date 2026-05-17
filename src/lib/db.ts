@@ -13,23 +13,24 @@ const createPrismaClient = () => {
 
   if (isServer) {
     console.log("[DB] Init logic. Phase:", process.env.NEXT_PHASE || "runtime");
-    if (url) {
-       const masked = url.substring(0, 15) + "..." + url.substring(url.length - 5);
-       console.log("[DB] URL identified: " + masked);
-    } else {
-       console.error("[DB] NO DATABASE_URL found in environment.");
-    }
   }
 
-  // Use Proxy during build if URL is missing to avoid blocking the build
-  if (isBuild && !url) {
+  // FORCE MOCK PROXY DURING BUILD
+  // This prevents any attempt to connect to the database during 'next build'
+  // which is crucial for static generation and environments without DB access at build time.
+  if (isBuild) {
+    if (isServer) console.log("[DB] Build phase detected. Using Mock Proxy.");
     return createMockProxy();
   }
 
-  // Runtime or Build with URL
+  // Runtime
   if (url && url.trim() !== "") {
     try {
-      if (isServer) console.log("[DB] Constructing PrismaClient with Neon Adapter...");
+      if (isServer) {
+        const masked = url.substring(0, 15) + "..." + url.substring(url.length - 5);
+        console.log("[DB] URL identified: " + masked);
+        console.log("[DB] Constructing PrismaClient with Neon Adapter...");
+      }
 
       const pool = new Pool({ connectionString: url });
       const adapter = new PrismaNeon(pool);
@@ -43,11 +44,11 @@ const createPrismaClient = () => {
       return client;
     } catch (error) {
       if (isServer) console.error("[DB] Prisma failed to initialize:", error);
-      if (isBuild) return createMockProxy();
       throw error;
     }
   }
 
+  if (isServer) console.error("[DB] NO DATABASE_URL found. Falling back to Mock Proxy.");
   return createMockProxy();
 };
 
