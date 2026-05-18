@@ -43,7 +43,10 @@ export async function POST(req: Request) {
 
     await (db as any).user.update({
       where: { id: parent.id },
-      data: { roles: currentRoles }
+      data: { 
+        roles: currentRoles,
+        role: "PARENT"
+      }
     });
 
     return NextResponse.json({ message: "Student linked successfully. Waiting for verification." });

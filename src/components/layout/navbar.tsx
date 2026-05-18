@@ -62,7 +62,7 @@ export const Navbar = () => {
 
   return (
     <>
-      <nav className="bg-white/85 backdrop-blur-xl border-b border-emerald-100 shadow-sm sticky top-0 z-[100] w-full">
+      <nav className="bg-slate-900/85 backdrop-blur-xl border-b border-slate-700/50 shadow-sm sticky top-0 z-[100] w-full">
         <div className="container mx-auto flex h-20 items-center justify-between px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2 relative z-[110]" onClick={closeMenu}>
             <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg overflow-hidden">

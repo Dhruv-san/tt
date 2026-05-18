@@ -69,6 +69,7 @@ export async function POST(req: Request) {
         where: { id: user.id },
         data: {
           roles: currentRoles,
+          role: "INSTITUTE_OWNER",
           primaryInstituteId: institute.id
         }
       });
