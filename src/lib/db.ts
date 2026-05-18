@@ -3,68 +3,61 @@ import { Pool, neonConfig } from '@neondatabase/serverless';
 import { PrismaNeon } from '@prisma/adapter-neon';
 import ws from 'ws';
 
-const isServer = typeof window === 'undefined';
-
-// Configure Neon for Node.js environments
-if (isServer) {
+// Set up for serverless environments (Node.js)
+if (typeof window === 'undefined') {
   neonConfig.webSocketConstructor = ws;
 }
+
+const isServer = typeof window === 'undefined';
+
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined;
+};
 
 const createPrismaClient = () => {
   const rawUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL;
   const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
 
-  if (isServer) {
-    console.log("[DB] Init logic. Phase:", process.env.NEXT_PHASE || "runtime");
-  }
-
-  // 1. Build Phase Isolation
+  // 1. Build Phase Isolation - Crucial for static generation
   if (isBuild) {
-    if (isServer) console.log("[DB] Build phase detected. Using Mock Proxy.");
     return createMockProxy();
   }
 
-  // 2. Runtime Initialization
-  // Ensure we have a string and it's not "undefined" or "null"
+  // 2. Singleton initialization for Runtime
+  // Ensure we have a valid connection string before attempting to use adapter
   const url = (rawUrl && typeof rawUrl === 'string' && rawUrl.length > 10 && !rawUrl.includes('undefined'))
               ? rawUrl.trim()
               : null;
 
   if (url) {
     try {
-      if (isServer) {
-        const masked = url.substring(0, 10) + "..." + url.substring(url.length - 5);
-        console.log(`[DB] Valid URL identified. Masked: ${masked}`);
-        console.log("[DB] Constructing PrismaClient with Neon Adapter...");
-      }
+      const pool = new Pool({
+        connectionString: url,
+        max: 10,
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 2000,
+      });
 
-      const pool = new Pool({ connectionString: url });
       const adapter = new PrismaNeon(pool);
 
       const client = new PrismaClient({
         adapter,
-        log: ['error', 'warn'],
+        log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error', 'warn'],
       });
 
       (client as any)._isMock = false;
 
-      // Basic connectivity test at runtime
-      if (isServer) {
-        client.$connect()
-          .then(() => console.log("[DB] Connection successful"))
-          .catch((err) => console.error("[DB] Runtime connection test failed:", err.message));
+      if (process.env.NODE_ENV !== "production") {
+        console.log("Prisma initialized with Neon adapter");
       }
 
       return client;
     } catch (error) {
-      if (isServer) console.error("[DB] Prisma initialization error:", error);
+      if (isServer) console.error("Prisma initialization failed:", error);
       return createMockProxy();
     }
   }
 
-  if (isServer) {
-    console.warn("[DB] NO VALID DATABASE_URL. Falling back to Mock Proxy.");
-  }
   return createMockProxy();
 };
 
@@ -105,12 +98,9 @@ function createMockProxy() {
   return proxy;
 }
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
-
+// Export the singleton instance
 export const db = globalForPrisma.prisma ?? createPrismaClient();
 
-if (isServer) {
+if (isServer && process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = db;
 }
