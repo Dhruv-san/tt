@@ -4,8 +4,8 @@ generator client {
 
 datasource db {
   provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+//  url       = env("DATABASE_URL")
+//  directUrl = env("DIRECT_URL")
 }
 
 model Account {
@@ -48,6 +48,7 @@ model User {
   xp                 Int       @default(0)
   level              Int       @default(1)
   streak             Int       @default(0)
+  lastLoginProvider  String?
   lastTestDate       DateTime?
   targetExam         String?
   createdAt          DateTime  @default(now())

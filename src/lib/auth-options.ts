@@ -21,7 +21,9 @@ if (googleClientId && googleClientSecret) {
     })
   );
 } else {
-  console.warn("[AUTH] Google provider disabled. Missing GOOGLE_CLIENT_ID and/or GOOGLE_CLIENT_SECRET.");
+  if (isProduction && !isBuildPhase) {
+    console.warn("[AUTH] Google provider disabled. Missing GOOGLE_CLIENT_ID and/or GOOGLE_CLIENT_SECRET.");
+  }
 }
 
 providers.push(
@@ -37,17 +39,19 @@ providers.push(
       }
 
       try {
-        const user = await (db as any).user.findUnique({
+        const user = await db.user.findUnique({
           where: { email: credentials.email },
         });
 
         if (!user || !user.password) {
+          console.log("[AUTH] User not found or missing password for:", credentials.email);
           return null;
         }
 
         const isCorrectPassword = await bcrypt.compare(credentials.password, user.password);
 
         if (!isCorrectPassword) {
+          console.log("[AUTH] Password mismatch for:", credentials.email);
           return null;
         }
 
@@ -55,7 +59,11 @@ providers.push(
       } catch (error: any) {
         const message = error?.message || "Unknown error";
         console.error("[AUTH] Credentials authorize failed:", message);
-        throw new Error("AuthServiceUnavailable");
+        // Handle the Prisma P2023 error or connection issues gracefully
+        if (message.includes("Inconsistent column data") || message.includes("Can't reach database")) {
+           throw new Error("AuthServiceUnavailable");
+        }
+        throw new Error("CredentialsSignin");
       }
     },
   })
@@ -75,6 +83,20 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: "jwt",
+  },
+  events: {
+    async signIn({ user, account }) {
+      if (user?.id && account?.provider) {
+        try {
+          await db.user.update({
+            where: { id: user.id },
+            data: { lastLoginProvider: account.provider },
+          });
+        } catch (error) {
+          console.error("[AUTH] Failed to update lastLoginProvider:", error);
+        }
+      }
+    },
   },
   callbacks: {
     async jwt({ token, user }) {

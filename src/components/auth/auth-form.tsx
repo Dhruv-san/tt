@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -8,14 +8,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Sparkles, Rocket } from "lucide-react";
+import { Sparkles, Rocket, History } from "lucide-react";
 
 export const AuthForm = ({ type }: { type: "login" | "register" }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [lastUsedProvider, setLastUsedProvider] = useState<string | null>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    // Check local storage for the last used login provider
+    const storedProvider = localStorage.getItem("lastLoginProvider");
+    if (storedProvider) {
+      setLastUsedProvider(storedProvider);
+    }
+  }, []);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,6 +40,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
 
         if (res.ok) {
           toast.success("Account created! Logging in...");
+          localStorage.setItem("lastLoginProvider", "credentials");
           await signIn("credentials", {
             email,
             password,
@@ -56,6 +66,7 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
         toast.error(res.error === "CredentialsSignin" ? "Invalid credentials" : res.error === "AuthServiceUnavailable" ? "Login is temporarily unavailable. Please try again in a moment." : res.error);
       } else {
         toast.success("Logged in!");
+        localStorage.setItem("lastLoginProvider", "credentials");
         router.push("/dashboard-selector");
         router.refresh();
       }
@@ -65,40 +76,48 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
 
   const handleGoogleLogin = () => {
     setIsLoading(true);
+    localStorage.setItem("lastLoginProvider", "google");
     signIn("google", { callbackUrl: "/dashboard-selector" });
   };
 
   return (
-    <Card className="w-[400px] border border-emerald-100/80 shadow-[0_20px_60px_-28px_rgba(5,150,105,0.4)] rounded-[2rem] overflow-hidden relative bg-white/95 backdrop-blur">
+    <Card className="w-[400px] border border-emerald-500/20 shadow-[0_20px_60px_-28px_rgba(5,150,105,0.4)] rounded-[2rem] overflow-hidden relative bg-slate-900/90 backdrop-blur border-white/5">
       {isLoading && (
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm transition-all animate-in fade-in duration-300">
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/80 backdrop-blur-sm transition-all animate-in fade-in duration-300">
           <div className="relative">
             <div className="animate-bounce">
-              <Rocket className="h-12 w-12 text-emerald-600 fill-emerald-100" />
+              <Rocket className="h-12 w-12 text-emerald-500 fill-emerald-500/20" />
             </div>
             <div className="absolute -top-4 -right-4 animate-pulse">
                <Sparkles className="h-6 w-6 text-amber-400" />
             </div>
           </div>
-          <p className="mt-4 font-black text-emerald-800 uppercase tracking-widest text-sm animate-pulse">
+          <p className="mt-4 font-black text-emerald-400 uppercase tracking-widest text-sm animate-pulse">
             Prepping your Vault...
           </p>
         </div>
       )}
 
-      <CardHeader className="bg-gradient-to-br from-emerald-50 via-white to-emerald-100/60 border-b border-emerald-100 p-8">
-        <CardTitle className="text-2xl font-black uppercase tracking-tight">{type === "login" ? "Welcome Back" : "Create Account"}</CardTitle>
-        <CardDescription className="font-medium">
+      <CardHeader className="bg-gradient-to-br from-emerald-950/40 via-slate-900 to-slate-900 border-b border-white/5 p-8">
+        <CardTitle className="text-2xl font-black uppercase tracking-tight text-white">{type === "login" ? "Welcome Back" : "Create Account"}</CardTitle>
+        <CardDescription className="font-medium text-slate-400">
           {type === "login"
             ? "Enter your credentials or use Google to continue"
             : "Join the SCOREVAULT community today"}
         </CardDescription>
+
+        {type === "login" && lastUsedProvider && (
+           <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-500/10 text-emerald-400 rounded-full text-xs font-bold border border-emerald-500/20 animate-in slide-in-from-top-2">
+             <History size={12} />
+             Last logged in via {lastUsedProvider === 'google' ? 'Google' : 'Email/Password'}
+           </div>
+        )}
       </CardHeader>
       <div className="p-8 pb-4">
         <Button
           type="button"
           variant="outline"
-          className="w-full h-12 rounded-xl font-bold border-2 border-emerald-100 bg-white hover:bg-emerald-50/70 flex items-center justify-center gap-3 transition-all active:scale-[0.98]"
+          className={`w-full h-12 rounded-xl font-bold border-2 ${lastUsedProvider === 'google' ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400' : 'border-white/10 bg-white/5 text-white'} hover:bg-emerald-500/20 hover:text-emerald-300 flex items-center justify-center gap-3 transition-all active:scale-[0.98]`}
           onClick={handleGoogleLogin}
           disabled={isLoading}
         >
@@ -125,10 +144,10 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
 
         <div className="relative my-6">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-slate-100" />
+            <span className="w-full border-t border-white/10" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-white px-2 text-slate-400 font-bold tracking-widest">Or email</span>
+            <span className="bg-slate-900 px-2 text-slate-500 font-bold tracking-widest">Or email</span>
           </div>
         </div>
       </div>
@@ -136,11 +155,11 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
         <CardContent className="space-y-4 px-8">
           {type === "register" && (
             <div className="space-y-2">
-              <Label htmlFor="name" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Full Name</Label>
+              <Label htmlFor="name" className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Full Name</Label>
               <Input
                 id="name"
                 placeholder="John Doe"
-                className="h-11 rounded-xl border-emerald-100 bg-emerald-50/40 font-medium focus-visible:ring-emerald-500/30"
+                className="h-11 rounded-xl border-white/10 bg-white/5 font-medium text-white focus-visible:ring-emerald-500/30"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 autoComplete="name"
@@ -149,12 +168,12 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Email Address</Label>
+            <Label htmlFor="email" className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Email Address</Label>
             <Input
               id="email"
               type="email"
               placeholder="name@example.com"
-              className="h-11 rounded-xl border-emerald-100 bg-emerald-50/40 font-medium focus-visible:ring-emerald-500/30"
+              className={`h-11 rounded-xl border-white/10 bg-white/5 font-medium text-white focus-visible:ring-emerald-500/30 ${lastUsedProvider === 'credentials' ? 'border-emerald-500/50 ring-1 ring-emerald-500/20' : ''}`}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
@@ -162,11 +181,11 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Password</Label>
+            <Label htmlFor="password" className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Password</Label>
             <Input
               id="password"
               type="password"
-              className="h-11 rounded-xl border-emerald-100 bg-emerald-50/40 font-medium focus-visible:ring-emerald-500/30"
+              className={`h-11 rounded-xl border-white/10 bg-white/5 font-medium text-white focus-visible:ring-emerald-500/30 ${lastUsedProvider === 'credentials' ? 'border-emerald-500/50 ring-1 ring-emerald-500/20' : ''}`}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete={type === "login" ? "current-password" : "new-password"}
@@ -175,13 +194,13 @@ export const AuthForm = ({ type }: { type: "login" | "register" }) => {
           </div>
         </CardContent>
         <CardFooter className="flex flex-col space-y-4 p-8">
-          <Button type="submit" className="w-full h-12 rounded-xl font-black uppercase tracking-widest bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-200" disabled={isLoading}>
+          <Button type="submit" className="w-full h-12 rounded-xl font-black uppercase tracking-widest bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-900/20" disabled={isLoading}>
              {type === "login" ? "Sign In" : "Create Account"}
           </Button>
           <Button
             variant="ghost"
             type="button"
-            className="text-xs font-bold text-slate-500 hover:text-primary transition-colors"
+            className="text-xs font-bold text-slate-400 hover:text-emerald-400 transition-colors"
             onClick={() => router.push(type === "login" ? "/register" : "/login")}
           >
             {type === "login" ? "New here? Register now" : "Have an account? Log in"}
