@@ -13,14 +13,17 @@ export async function GET() {
   try {
     const user = await db.user.findUnique({
       where: { email: session.user.email },
-      select: { roles: true }
+      select: { role: true, roles: true }
     });
 
     if (!user) {
       return new NextResponse("User not found", { status: 404 });
     }
 
-    return NextResponse.json({ roles: user.roles || ["student"] });
+    return NextResponse.json({ 
+      role: user.role || "STUDENT",
+      roles: user.roles || ["student"] 
+    });
   } catch (error) {
     console.error("USER_ROLES_ERROR", error);
     return new NextResponse("Internal Error", { status: 500 });

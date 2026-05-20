@@ -32,7 +32,10 @@ providers.push(
       password: { label: "Password", type: "password" },
     },
     async authorize(credentials) {
+      console.log("[AUTH] Authorize attempt for email:", credentials?.email);
+      
       if (!credentials?.email || !credentials?.password) {
+        console.error("[AUTH] Missing email or password");
         throw new Error("Invalid credentials");
       }
 
@@ -41,20 +44,28 @@ providers.push(
           where: { email: credentials.email },
         });
 
-        if (!user || !user.password) {
+        if (!user) {
+          console.warn("[AUTH] User not found:", credentials.email);
+          return null;
+        }
+
+        if (!user.password) {
+          console.warn("[AUTH] User has no password (likely OAuth user):", credentials.email);
           return null;
         }
 
         const isCorrectPassword = await bcrypt.compare(credentials.password, user.password);
 
         if (!isCorrectPassword) {
+          console.warn("[AUTH] Incorrect password for user:", credentials.email);
           return null;
         }
 
+        console.log("[AUTH] Authorize successful for user:", credentials.email);
         return user;
       } catch (error: any) {
         const message = error?.message || "Unknown error";
-        console.error("[AUTH] Credentials authorize failed:", message);
+        console.error("[AUTH] Credentials authorize failed:", message, error);
         throw new Error("AuthServiceUnavailable");
       }
     },
@@ -64,7 +75,7 @@ providers.push(
 const authSecret = process.env.NEXTAUTH_SECRET?.trim() || process.env.JWT_SECRET?.trim();
 
 if (isProduction && !isBuildPhase && !authSecret) {
-  throw new Error("[AUTH] NEXTAUTH_SECRET (or JWT_SECRET) is required in production.");
+  console.error("[AUTH] CRITICAL: NEXTAUTH_SECRET (or JWT_SECRET) is missing in production!");
 }
 
 export const authOptions: NextAuthOptions = {
@@ -72,18 +83,26 @@ export const authOptions: NextAuthOptions = {
   providers,
   pages: {
     signIn: "/login",
+    error: "/login", // Redirect to login on error
   },
   session: {
     strategy: "jwt",
+    maxAge: 30 * 24 * 60 * 60, // 30 days
   },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.role = (user as any).role;
         token.roles = (user as any).roles || ["student"];
         token.id = user.id;
         token.primaryInstituteId = (user as any).primaryInstituteId;
       }
+      
+      // Handle session updates
+      if (trigger === "update" && session) {
+        return { ...token, ...session.user };
+      }
+      
       return token;
     },
     async session({ session, token }) {
@@ -96,5 +115,6 @@ export const authOptions: NextAuthOptions = {
       return session;
     },
   },
-  secret: authSecret || "build-time-placeholder-secret",
+  secret: authSecret,
+  debug: process.env.NODE_ENV === "development",
 };
