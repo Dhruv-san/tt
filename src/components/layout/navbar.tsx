@@ -17,7 +17,7 @@ import {
   LogIn,
   LogOut,
   Building2, LayoutDashboard,
-  Sparkles
+  Sparkles, Users, UserCircle
 } from "lucide-react";
 
 export const Navbar = () => {
@@ -62,7 +62,7 @@ export const Navbar = () => {
 
   return (
     <>
-      <nav className="bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm sticky top-0 z-[100] w-full">
+      <nav className="bg-slate-900/85 backdrop-blur-xl border-b border-slate-700/50 shadow-sm sticky top-0 z-[100] w-full">
         <div className="container mx-auto flex h-20 items-center justify-between px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2 relative z-[110]" onClick={closeMenu}>
             <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg overflow-hidden">
@@ -101,7 +101,7 @@ export const Navbar = () => {
               <Link
                 key={link.href}
                 href={link.href}
-                className="flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-slate-600 hover:text-primary bg-slate-50 hover:bg-white px-3 py-2 rounded-lg border border-transparent hover:border-slate-100 transition-all shadow-sm hover:shadow-md transition-colors"
+                className="flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-slate-700 hover:text-emerald-700 bg-emerald-50/40 hover:bg-white px-3 py-2 rounded-lg border border-transparent hover:border-emerald-100 transition-all shadow-sm hover:shadow-md transition-colors"
               >
                 <link.icon className="h-4 w-4" />
                 {link.label}

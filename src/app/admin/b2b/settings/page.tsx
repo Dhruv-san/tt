@@ -4,9 +4,10 @@ import { redirect } from "next/navigation";
 import { getInstituteData } from "@/lib/actions/institute-actions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Palette, ShieldCheck, Globe, Image as ImageIcon } from "lucide-react";
+import { Palette, Globe, Image as ImageIcon } from "lucide-react";
 
 export default async function SettingsPage() {
   const session = await getServerSession(authOptions);

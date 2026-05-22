@@ -7,7 +7,11 @@ import {
   Users,
   Zap,
   Sparkles,
-  Search
+  Search,
+  BarChart3,
+  Rocket,
+  Shield,
+  Lightbulb
 } from "lucide-react";
 import Link from "next/link";
 import Script from "next/script";
@@ -48,146 +52,178 @@ export default async function Home() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
       <Script
         id="structured-data"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      {/* Hero Section */}
-      <section className="relative pt-20 pb-32 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-white to-emerald-50/30 -z-10" />
-        <div className="container mx-auto px-6">
-          <div className="flex flex-col lg:flex-row items-center gap-16">
+      {/* Hero Section - Modern Dark Theme */}
+      <section className="relative pt-32 pb-40 overflow-hidden">
+        <div className="absolute inset-0 opacity-40">
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-emerald-500 rounded-full blur-3xl opacity-20" />
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-blue-500 rounded-full blur-3xl opacity-20" />
+        </div>
+        
+        <div className="container mx-auto px-6 relative z-10">
+          <div className="flex flex-col lg:flex-row items-center gap-20">
             <div className="flex-1 text-center lg:text-left space-y-8">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-100 text-emerald-700 text-sm font-black uppercase tracking-widest animate-fade-in">
-                <Sparkles size={16} /> The Future of Learning
+              <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm font-black uppercase tracking-widest">
+                <Rocket size={18} /> Next-Gen Learning Platform
               </div>
-              <h1 className="text-6xl lg:text-8xl font-black tracking-tighter text-slate-900 leading-[0.9]">
-                MASTER YOUR <br />
-                <span className="text-emerald-600">EXAMS</span> WITH <br />
-                INTELLIGENCE.
+              
+              <h1 className="text-7xl lg:text-8xl font-black tracking-tighter text-white leading-[0.95] drop-shadow-lg">
+                DOMINATE YOUR <br />
+                <span className="bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent">EXAMS</span>
               </h1>
-              <p className="text-xl text-slate-600 font-medium max-w-2xl leading-relaxed">
-                Join thousands of students across India who are using SCOREVAULT&apos;s
-                advanced ML-driven analytics to identify weaknesses and crush their goals.
+              
+              <p className="text-xl text-slate-300 font-medium max-w-2xl leading-relaxed">
+                Join India's elite exam warriors using SCOREVAULT's AI-powered analytics to identify blind spots, master concepts, and crush your competitive exams.
               </p>
+              
               <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                <Button asChild size="lg" className="h-16 px-10 rounded-2xl text-lg font-black shadow-2xl shadow-emerald-200 group">
+                <Button asChild size="lg" className="h-16 px-10 rounded-2xl text-lg font-black shadow-2xl shadow-emerald-500/50 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 group">
                   <Link href="/tests">
-                    START PREPARING <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
+                    START YOUR JOURNEY <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
                   </Link>
                 </Button>
-                <Button variant="outline" size="lg" className="h-16 px-10 rounded-2xl text-lg font-black border-2">
+                <Button variant="outline" size="lg" className="h-16 px-10 rounded-2xl text-lg font-black border-2 border-slate-500 text-white hover:bg-slate-800">
                   <Link href="/subjects">EXPLORE SUBJECTS</Link>
                 </Button>
               </div>
             </div>
 
             <div className="flex-1 relative w-full max-w-xl">
-               <div className="bg-white p-8 rounded-[3rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.12)] border border-slate-100 relative z-10">
-                  <div className="space-y-6">
-                    <div className="flex items-center justify-between">
-                      <div className="font-black text-slate-800 uppercase tracking-widest text-xs">Live Dashboard</div>
-                      <div className="flex gap-1">
-                        <div className="w-2 h-2 rounded-full bg-red-400" />
-                        <div className="w-2 h-2 rounded-full bg-amber-400" />
-                        <div className="w-2 h-2 rounded-full bg-emerald-400" />
-                      </div>
-                    </div>
-                    <div className="h-40 w-full bg-slate-50 rounded-2xl flex items-center justify-center border border-slate-100">
-                       <Zap className="text-emerald-500 h-12 w-12 animate-pulse" />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
-                        <div className="text-2xl font-black text-emerald-600">92%</div>
-                        <div className="text-xs font-black text-emerald-700/60 uppercase tracking-widest">Avg. Precision</div>
-                      </div>
-                      <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                        <div className="text-2xl font-black text-slate-800">4.8x</div>
-                        <div className="text-xs font-black text-slate-400 uppercase tracking-widest">Faster Progress</div>
-                      </div>
+              <div className="bg-gradient-to-br from-slate-800/80 to-slate-900/80 p-8 rounded-[2rem] shadow-2xl border border-slate-700/50 backdrop-blur-xl relative z-10">
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <div className="font-black text-slate-300 uppercase tracking-widest text-xs">Live Analytics</div>
+                    <div className="flex gap-1">
+                      <div className="w-2 h-2 rounded-full bg-red-400 animate-pulse" />
+                      <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                      <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                     </div>
                   </div>
-               </div>
-               <div className="absolute -top-10 -right-10 w-40 h-40 bg-emerald-200 rounded-full blur-3xl opacity-50 -z-10" />
-               <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-blue-200 rounded-full blur-3xl opacity-50 -z-10" />
+                  
+                  <div className="h-40 w-full bg-slate-700/30 rounded-2xl flex items-center justify-center border border-slate-600/50">
+                    <div className="text-center">
+                      <BarChart3 className="text-emerald-400 h-12 w-12 animate-pulse mx-auto mb-2" />
+                      <p className="text-xs font-black text-slate-400 uppercase tracking-widest">Performance Tracking</p>
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="p-4 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-2xl border border-emerald-500/30">
+                      <div className="text-2xl font-black text-emerald-400">92%</div>
+                      <div className="text-xs font-black text-emerald-300/70 uppercase tracking-widest">Accuracy</div>
+                    </div>
+                    <div className="p-4 bg-gradient-to-br from-blue-500/20 to-blue-600/10 rounded-2xl border border-blue-500/30">
+                      <div className="text-2xl font-black text-blue-400">4.8x</div>
+                      <div className="text-xs font-black text-blue-300/70 uppercase tracking-widest">Faster Growth</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="absolute -top-10 -right-10 w-40 h-40 bg-emerald-500 rounded-full blur-3xl opacity-20 -z-10" />
+              <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-blue-500 rounded-full blur-3xl opacity-20 -z-10" />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-20 bg-slate-900 text-white overflow-hidden relative">
+      {/* Stats Section - Modern Cards */}
+      <section className="py-24 bg-gradient-to-r from-slate-800 via-slate-800 to-slate-800 text-white overflow-hidden relative">
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(15,159,99,0.3)_1px,transparent_1px)] bg-[size:40px_40px]" />
+        </div>
+        
         <div className="container mx-auto px-6 relative z-10">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 text-center">
-            <div className="space-y-2">
-              <div className="text-6xl font-black tracking-tighter text-emerald-400">{stats.tests}+</div>
-              <div className="text-sm font-black uppercase tracking-[0.3em] text-slate-400">Total Test Vaults</div>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
+            <div className="space-y-3 p-6 rounded-2xl bg-slate-700/30 border border-slate-600/50 backdrop-blur-sm hover:bg-slate-700/50 transition-all">
+              <div className="text-5xl font-black tracking-tighter text-emerald-400">{stats.tests}+</div>
+              <div className="text-sm font-black uppercase tracking-[0.2em] text-slate-400">Test Vaults</div>
             </div>
-            <div className="space-y-2">
-              <div className="text-6xl font-black tracking-tighter text-emerald-400">{stats.questions}+</div>
-              <div className="text-sm font-black uppercase tracking-[0.3em] text-slate-400">Premium Questions</div>
+            <div className="space-y-3 p-6 rounded-2xl bg-slate-700/30 border border-slate-600/50 backdrop-blur-sm hover:bg-slate-700/50 transition-all">
+              <div className="text-5xl font-black tracking-tighter text-blue-400">{stats.questions}+</div>
+              <div className="text-sm font-black uppercase tracking-[0.2em] text-slate-400">Questions</div>
             </div>
-            <div className="space-y-2">
-              <div className="text-6xl font-black tracking-tighter text-emerald-400">{stats.users}+</div>
-              <div className="text-sm font-black uppercase tracking-[0.3em] text-slate-400">Ambitious Students</div>
+            <div className="space-y-3 p-6 rounded-2xl bg-slate-700/30 border border-slate-600/50 backdrop-blur-sm hover:bg-slate-700/50 transition-all">
+              <div className="text-5xl font-black tracking-tighter text-cyan-400">{stats.users}+</div>
+              <div className="text-sm font-black uppercase tracking-[0.2em] text-slate-400">Warriors</div>
             </div>
-            <div className="space-y-2">
-              <div className="text-6xl font-black tracking-tighter text-emerald-400">{stats.attempts}+</div>
-              <div className="text-sm font-black uppercase tracking-[0.3em] text-slate-400">Attempts Tracked</div>
+            <div className="space-y-3 p-6 rounded-2xl bg-slate-700/30 border border-slate-600/50 backdrop-blur-sm hover:bg-slate-700/50 transition-all">
+              <div className="text-5xl font-black tracking-tighter text-purple-400">{stats.attempts}+</div>
+              <div className="text-sm font-black uppercase tracking-[0.2em] text-slate-400">Attempts</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Features */}
-      <section className="py-32 bg-white">
+      {/* Features Section - Modern Grid */}
+      <section className="py-32 bg-slate-900">
         <div className="container mx-auto px-6 text-center">
-          <h2 className="text-5xl font-black tracking-tighter text-slate-900 mb-20 uppercase">Built for Champions.</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
-            <div className="space-y-6">
-              <div className="w-20 h-20 bg-emerald-100 rounded-3xl flex items-center justify-center mx-auto">
-                <Search className="h-10 w-10 text-emerald-600" />
+          <h2 className="text-5xl font-black tracking-tighter text-white mb-8 uppercase">Engineered for Excellence</h2>
+          <p className="text-slate-400 font-medium text-lg mb-20 max-w-2xl mx-auto">Everything you need to ace your exams, powered by cutting-edge AI</p>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="p-8 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 hover:border-emerald-500/50 transition-all group">
+              <div className="w-14 h-14 bg-emerald-500/20 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-emerald-500/30 transition-all">
+                <Search className="h-7 w-7 text-emerald-400" />
               </div>
-              <h3 className="text-2xl font-black text-slate-800 tracking-tight">Smart Discovery</h3>
-              <p className="text-slate-500 font-medium">Find tests categorized by exams or subjects. No more endless scrolling.</p>
+              <h3 className="text-xl font-black text-white tracking-tight mb-3">Smart Discovery</h3>
+              <p className="text-slate-400 font-medium text-sm">Find exactly what you need with intelligent categorization</p>
             </div>
-            <div className="space-y-6">
-              <div className="w-20 h-20 bg-blue-100 rounded-3xl flex items-center justify-center mx-auto">
-                <Trophy className="h-10 w-10 text-blue-600" />
+            
+            <div className="p-8 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 hover:border-blue-500/50 transition-all group">
+              <div className="w-14 h-14 bg-blue-500/20 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-blue-500/30 transition-all">
+                <BarChart3 className="h-7 w-7 text-blue-400" />
               </div>
-              <h3 className="text-2xl font-black text-slate-800 tracking-tight">Leaderboard Edge</h3>
-              <p className="text-slate-500 font-medium">Compete with the best in India and see where you stand in real-time.</p>
+              <h3 className="text-xl font-black text-white tracking-tight mb-3">Deep Analytics</h3>
+              <p className="text-slate-400 font-medium text-sm">Track progress with AI-powered performance insights</p>
             </div>
-            <div className="space-y-6">
-              <div className="w-20 h-20 bg-amber-100 rounded-3xl flex items-center justify-center mx-auto">
-                <Users className="h-10 w-10 text-amber-600" />
+            
+            <div className="p-8 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 hover:border-purple-500/50 transition-all group">
+              <div className="w-14 h-14 bg-purple-500/20 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-purple-500/30 transition-all">
+                <Trophy className="h-7 w-7 text-purple-400" />
               </div>
-              <h3 className="text-2xl font-black text-slate-800 tracking-tight">Community Driven</h3>
-              <p className="text-slate-500 font-medium">Join a growing ecosystem of serious aspirants and educators.</p>
+              <h3 className="text-xl font-black text-white tracking-tight mb-3">Leaderboards</h3>
+              <p className="text-slate-400 font-medium text-sm">Compete with the best and climb the rankings</p>
+            </div>
+            
+            <div className="p-8 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 hover:border-cyan-500/50 transition-all group">
+              <div className="w-14 h-14 bg-cyan-500/20 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-cyan-500/30 transition-all">
+                <Shield className="h-7 w-7 text-cyan-400" />
+              </div>
+              <h3 className="text-xl font-black text-white tracking-tight mb-3">Secure & Reliable</h3>
+              <p className="text-slate-400 font-medium text-sm">Enterprise-grade security for your data</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="py-32">
+      {/* CTA Section - Modern Gradient */}
+      <section className="py-32 bg-slate-900">
         <div className="container mx-auto px-6">
-          <div className="bg-emerald-600 rounded-[4rem] p-16 md:p-24 text-center text-white relative overflow-hidden shadow-2xl shadow-emerald-200">
-            <div className="absolute top-0 right-0 p-8 opacity-10">
-              <CheckCircle2 size={300} strokeWidth={1} />
+          <div className="relative overflow-hidden rounded-[3rem] p-16 md:p-24 text-center text-white shadow-2xl">
+            <div className="absolute inset-0 bg-gradient-to-r from-emerald-600 via-cyan-600 to-blue-600 opacity-90" />
+            <div className="absolute inset-0 opacity-20">
+              <div className="absolute top-0 right-0 p-8">
+                <CheckCircle2 size={300} strokeWidth={1} className="opacity-10" />
+              </div>
             </div>
-            <h2 className="text-5xl md:text-7xl font-black tracking-tighter leading-none mb-8 relative z-10 uppercase">
-              READY TO SMASH <br />YOUR SCORE?
-            </h2>
-            <p className="text-xl md:text-2xl font-medium text-emerald-50 mb-12 max-w-2xl mx-auto opacity-80 relative z-10">
-              Stop guessing and start measuring. Create your account today and unlock the full potential of SCOREVAULT.
-            </p>
-            <Button asChild size="lg" variant="secondary" className="h-20 px-16 rounded-3xl text-2xl font-black shadow-2xl relative z-10 group bg-white text-emerald-600 hover:bg-emerald-50 border-none transition-all hover:scale-105">
-               <Link href="/register">JOIN NOW <ChevronRight className="ml-2 group-hover:translate-x-1 transition-transform" /></Link>
-            </Button>
+            
+            <div className="relative z-10">
+              <h2 className="text-5xl md:text-7xl font-black tracking-tighter leading-none mb-8 uppercase">
+                Ready to Transform <br />Your Future?
+              </h2>
+              <p className="text-xl md:text-2xl font-medium text-white/90 mb-12 max-w-2xl mx-auto opacity-90">
+                Join thousands of successful students who've already cracked their exams with SCOREVAULT.
+              </p>
+              <Button asChild size="lg" className="h-20 px-16 rounded-3xl text-2xl font-black shadow-2xl relative z-10 group bg-white text-emerald-600 hover:bg-slate-100 border-none transition-all hover:scale-105">
+                <Link href="/register">GET STARTED FREE <ChevronRight className="ml-2 group-hover:translate-x-1 transition-transform" /></Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>

@@ -14,6 +14,7 @@ import {
   ChevronRight
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
 import { calculateIntelligenceMetrics } from "@/lib/analytics";
 
 export default async function ParentPortal() {
