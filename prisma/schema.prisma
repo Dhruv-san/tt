@@ -1,9 +1,9 @@
 generator client {
-  provider        = "prisma-client-js"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
 }
 
 model User {
@@ -14,22 +14,43 @@ model User {
   image           String?
   password        String?
   role            Role      @default(STUDENT)
+  roles           Json?     @default("[\"STUDENT\"]")
+  primaryInstituteId String?
+  lastLoginProvider  String?
   cumulativeScore Float     @default(0)
   rank            Int?
 
   // Gamification
-  xp              Float     @default(0)
-  level           Int       @default(1)
-  currentStreak   Int       @default(0)
-  longestStreak   Int       @default(0)
-  lastTestDate    DateTime?
-  badges          Json?     @default("[]")
+  xp            Float     @default(0)
+  level         Int       @default(1)
+  currentStreak Int       @default(0)
+  longestStreak Int       @default(0)
+  lastTestDate  DateTime?
+  badges        Json?     @default("[]")
 
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  accounts        Account[]
-  attempts        Attempt[]
-  sessions        Session[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  accounts                 Account[]
+  sessions                 Session[]
+  attempts                 Attempt[]
+  instituteMemberships     InstituteMember[]
+  batchStudentEnrollments  BatchStudent[]
+  batchTeacherAssignments  BatchTeacher[]
+  weaknesses               Weakness[]
+  topicReviewSchedules     TopicReviewSchedule[]
+  abilityEstimates         UserAbilityEstimate[]
+  performanceSnapshots     UserPerformanceSnapshot[]
+  accuracyStreaks          AccuracyStreak[]
+  questionAttempts         QuestionAttempt[]
+  enrichedQuestionAttempts EnrichedQuestionAttempt[]
+  parentLinks              ParentAccount[]           @relation("ParentToStudent")
+  childLinks               ParentAccount[]           @relation("StudentToParent")
+  testSessions             TestSession[]
+  studentSnapshots         InstituteStudentSnapshot[]
+
+  @@map("users")
 }
 
 model Account {
@@ -48,6 +69,7 @@ model Account {
   user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
+  @@map("accounts")
 }
 
 model Session {
@@ -56,6 +78,8 @@ model Session {
   userId       String
   expires      DateTime
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
 }
 
 model VerificationToken {
@@ -64,40 +88,53 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+  @@map("verification_tokens")
 }
 
 model Test {
-  id                    String     @id @default(cuid())
-  title                 String
-  description           String?
-  category              String
-  type                  TestType
-  duration              Int
-  totalMarks            Int
-  hasNegativeMarking    Boolean    @default(false)
-  negativeMarkingValue  Float      @default(0.25)
-  createdAt             DateTime   @default(now())
-  updatedAt             DateTime   @updatedAt
-  pdfUrl                String?
-  subject               String?
-  year                  Int?
-  attempts              Attempt[]
-  questions             Question[]
+  id                   String   @id @default(cuid())
+  title                String
+  description          String?
+  category             String
+  type                 TestType
+  duration             Int
+  totalMarks           Int
+  hasNegativeMarking   Boolean  @default(false)
+  negativeMarkingValue Float    @default(0.25)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  pdfUrl               String?
+  subject              String?
+  year                 Int?
+  isPremium            Boolean  @default(false)
+  isReview             Boolean  @default(false)
+  examId               String?
+
+  // Relationships
+  attempts                 Attempt[]
+  questions                Question[]
+  testSessions             TestSession[]
+  enrichedQuestionAttempts EnrichedQuestionAttempt[]
+  batchQuestionBanks       BatchQuestionBank[]
+  exam                     Exam?             @relation(fields: [examId], references: [id])
+
+  @@map("tests")
 }
 
 model Question {
-  id              String   @id @default(cuid())
+  id              String       @id @default(cuid())
   testId          String
   text            String
   options         String[]
   correctOption   Int
   explanation     String?
-  marks           Int      @default(1)
+  marks           Int          @default(1)
   tagSerialNumber String?
+  type            QuestionType @default(CONCEPTUAL)
 
   // Analytics
-  topic           String?
-  difficulty      Difficulty @default(MEDIUM)
+  topic      String?
+  difficulty Difficulty @default(MEDIUM)
 
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -105,13 +142,22 @@ model Question {
   diagramSvg      String?  @db.Text
   isAdminReviewed Boolean  @default(false)
   subject         String   @default("General")
-  test            Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  // Relationships
+  test                     Test                      @relation(fields: [testId], references: [id], onDelete: Cascade)
+  questionAttempts         QuestionAttempt[]
+  enrichedQuestionAttempts EnrichedQuestionAttempt[]
+  difficultyRatings        QuestionDifficultyRating[]
+
+  @@map("questions")
 }
 
 model Attempt {
   id             String    @id @default(cuid())
   userId         String
   testId         String
+  batchId        String?
+  instituteId    String?
   score          Float
   answers        Json
   completed      Boolean   @default(false)
@@ -121,8 +167,315 @@ model Attempt {
   correctCount   Int       @default(0)
   incorrectCount Int       @default(0)
   timeTaken      Int       @default(0)
-  test           Test      @relation(fields: [testId], references: [id], onDelete: Cascade)
-  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Relationships
+  test             Test              @relation(fields: [testId], references: [id], onDelete: Cascade)
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  batch            Batch?            @relation(fields: [batchId], references: [id])
+  institute        Institute?        @relation(fields: [instituteId], references: [id])
+  questionAttempts QuestionAttempt[]
+
+  @@map("attempts")
+}
+
+model TestSession {
+  id        String    @id @default(cuid())
+  userId    String
+  testId    String
+  startedAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  status    String    @default("IN_PROGRESS")
+  metadata  Json?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  test Test @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  @@map("test_sessions")
+}
+
+model QuestionAttempt {
+  id         String   @id @default(cuid())
+  attemptId  String
+  questionId String
+  userId     String
+  answer     Int?
+  isCorrect  Boolean
+  timeTaken  Int?
+  createdAt  DateTime @default(now())
+
+  attempt  Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("question_attempts")
+}
+
+model EnrichedQuestionAttempt {
+  id         String   @id @default(cuid())
+  userId     String
+  testId     String
+  questionId String
+  confidence Int?     // 1-5 confidence level
+  errorType  String?  // conceptual_gap, silly_mistake, etc.
+  reviewFlag Boolean  @default(false)
+  sequence   Int?     // Order in which question was attempted
+  isCorrect  Boolean
+  timeTaken  Int?
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  test     Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@map("enriched_question_attempts")
+}
+
+model Weakness {
+  id        String   @id @default(cuid())
+  userId    String
+  topic     String
+  count     Int      @default(1)
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, topic])
+  @@map("weaknesses")
+}
+
+model TopicReviewSchedule {
+  id             String    @id @default(cuid())
+  userId         String
+  tagId          String
+  easeFactor     Float     @default(2.5)
+  interval       Int       @default(0)
+  nextReviewDate DateTime
+  status         String    @default("ACTIVE")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tagId])
+  @@map("topic_review_schedules")
+}
+
+model QuestionDifficultyRating {
+  id             String @id @default(cuid())
+  questionId     String @unique
+  attemptsCount  Int    @default(0)
+  correctCount   Int    @default(0)
+  difficulty     Float? // Calculated difficulty theta
+  discrimination Float? // Item discrimination index
+  updatedAt      DateTime @updatedAt
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@map("question_difficulty_ratings")
+}
+
+model UserAbilityEstimate {
+  id           String   @id @default(cuid())
+  userId       String
+  tagId        String
+  theta        Float
+  standardError Float
+  sampleSize   Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tagId])
+  @@map("user_ability_estimates")
+}
+
+model UserPerformanceSnapshot {
+  id        String   @id @default(cuid())
+  userId    String
+  date      DateTime @default(now())
+  metrics   Json
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_performance_snapshots")
+}
+
+model AccuracyStreak {
+  id        String   @id @default(cuid())
+  userId    String
+  tagId     String
+  streak    Int      @default(0)
+  threshold Int      @default(5)
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tagId])
+  @@map("accuracy_streaks")
+}
+
+model Institute {
+  id         String   @id @default(cuid())
+  name       String
+  subdomain  String   @unique
+  logoUrl    String?
+  colors     Json?
+  isVerified Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  members          InstituteMember[]
+  batches          Batch[]
+  parentAccounts   ParentAccount[]
+  studentSnapshots InstituteStudentSnapshot[]
+  reportsGenerated ParentReportGenerated[]
+  customQuestions  CustomQuestion[]
+  attempts         Attempt[]
+
+  @@map("institutes")
+}
+
+model InstituteMember {
+  id          String   @id @default(cuid())
+  instituteId String
+  userId      String
+  role        Role     @default(STUDENT)
+  createdAt   DateTime @default(now())
+
+  institute Institute @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([instituteId, userId])
+  @@map("institute_members")
+}
+
+model Batch {
+  id          String   @id @default(cuid())
+  name        String
+  instituteId String
+  examType    String?
+  startDate   DateTime?
+  endDate     DateTime?
+  creatorId   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  institute        Institute         @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  students         BatchStudent[]
+  teachers         BatchTeacher[]
+  questionBanks    BatchQuestionBank[]
+  studentSnapshots InstituteStudentSnapshot[]
+  attempts         Attempt[]
+
+  @@map("batches")
+}
+
+model BatchStudent {
+  id        String   @id @default(cuid())
+  batchId   String
+  userId    String
+  joinedAt  DateTime @default(now())
+
+  batch Batch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, userId])
+  @@map("batch_students")
+}
+
+model BatchTeacher {
+  id        String   @id @default(cuid())
+  batchId   String
+  userId    String
+  assignedAt DateTime @default(now())
+
+  batch Batch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, userId])
+  @@map("batch_teachers")
+}
+
+model BatchQuestionBank {
+  id          String   @id @default(cuid())
+  batchId     String
+  config      Json     // e.g. { source: 'scorevault' | 'custom' | 'mixed' }
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  batch Batch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  test  Test? @relation(fields: [testId], references: [id]) // Optional link to a specific test
+  testId String?
+
+  @@map("batch_question_banks")
+}
+
+model CustomQuestion {
+  id            String       @id @default(cuid())
+  instituteId   String
+  text          String
+  options       String[]
+  correctOption Int
+  explanation   String?
+  subject       String
+  topic         String?
+  difficulty    Difficulty   @default(MEDIUM)
+  type          QuestionType @default(CONCEPTUAL)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  institute Institute @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+
+  @@map("custom_questions")
+}
+
+model ParentAccount {
+  id          String   @id @default(cuid())
+  parentId    String
+  studentId   String
+  instituteId String
+  createdAt   DateTime @default(now())
+
+  parent    User      @relation("ParentToStudent", fields: [parentId], references: [id], onDelete: Cascade)
+  student   User      @relation("StudentToParent", fields: [studentId], references: [id], onDelete: Cascade)
+  institute Institute @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+
+  @@unique([parentId, studentId, instituteId])
+  @@map("parent_accounts")
+}
+
+model InstituteStudentSnapshot {
+  id          String   @id @default(cuid())
+  instituteId String
+  batchId     String
+  userId      String
+  month       String   // e.g. "2024-05"
+  data        Json
+  createdAt   DateTime @default(now())
+
+  institute Institute @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  batch     Batch     @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([instituteId, batchId, userId, month])
+  @@map("institute_student_snapshots")
+}
+
+model ParentReportGenerated {
+  id          String   @id @default(cuid())
+  instituteId String
+  reportType  String   // monthly, weekly, etc.
+  metadata    Json
+  sentAt      DateTime?
+  createdAt   DateTime @default(now())
+
+  institute Institute @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+
+  @@map("parent_reports_generated")
 }
 
 model Subject {
@@ -133,6 +486,8 @@ model Subject {
   slug        String   @unique
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@map("subjects")
 }
 
 model Exam {
@@ -143,11 +498,43 @@ model Exam {
   slug        String   @unique
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  tests       Test[]
+
+  @@map("exams")
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  topicReviewSchedules TopicReviewSchedule[]
+  abilityEstimates     UserAbilityEstimate[]
+  accuracyStreaks      AccuracyStreak[]
+
+  @@map("tags")
+}
+
+model FeatureFlag {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  isActive    Boolean  @default(false)
+  metadata    Json?    // e.g. targeting rules
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("feature_flags")
 }
 
 enum Role {
   STUDENT
   ADMIN
+  TEACHER
+  INSTITUTE_OWNER
+  PARENT
 }
 
 enum TestType {
@@ -161,4 +548,11 @@ enum Difficulty {
   EASY
   MEDIUM
   HARD
+}
+
+enum QuestionType {
+  CONCEPTUAL
+  CALCULATION
+  WORD
+  TRAP
 }
