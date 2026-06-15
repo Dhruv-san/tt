@@ -30,6 +30,9 @@ model User {
   accounts        Account[]
   attempts        Attempt[]
   sessions        Session[]
+
+  // LMS
+  enrollments     Enrollment[]
 }
 
 model Account {
@@ -145,6 +148,53 @@ model Exam {
   updatedAt   DateTime @updatedAt
 }
 
+// LMS Models
+model Course {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  slug        String    @unique
+  thumbnail   String?
+  published   Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  modules     Module[]
+  enrollments Enrollment[]
+}
+
+model Module {
+  id        String   @id @default(cuid())
+  courseId  String
+  title     String
+  order     Int      @default(0)
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons   Lesson[]
+}
+
+model Lesson {
+  id          String     @id @default(cuid())
+  moduleId    String
+  title       String
+  content     String?    @db.Text
+  videoUrl    String?
+  order       Int        @default(0)
+  type        LessonType @default(VIDEO)
+  module      Module     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+}
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  progress  Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+}
+
 enum Role {
   STUDENT
   ADMIN
@@ -161,4 +211,10 @@ enum Difficulty {
   EASY
   MEDIUM
   HARD
+}
+
+enum LessonType {
+  VIDEO
+  READING
+  QUIZ
 }
