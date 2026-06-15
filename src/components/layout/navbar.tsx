@@ -15,24 +15,14 @@ import {
   LogIn,
   LogOut,
   LayoutDashboard,
-  Sparkles
+  Sparkles,
+  PlayCircle
 } from "lucide-react";
 
 export const Navbar = () => {
   const { data: session } = useSession();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setIsMobileMenuOpen(false);
-      }
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  // Prevent scroll when menu is open
   useEffect(() => {
     if (isMobileMenuOpen) {
       document.body.style.overflow = "hidden";
@@ -42,6 +32,7 @@ export const Navbar = () => {
   }, [isMobileMenuOpen]);
 
   const navLinks = [
+    { href: "/courses", label: "Courses", icon: PlayCircle },
     { href: "/tests", label: "Tests", icon: BookOpen },
     { href: "/pyqs", label: "PYQs", icon: History },
     { href: "/leaderboard", label: "Rankings", icon: Trophy },

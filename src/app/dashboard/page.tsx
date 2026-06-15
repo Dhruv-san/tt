@@ -123,7 +123,7 @@ export default async function DashboardPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <BarChart3 className="h-6 w-6 text-emerald-600" />
-                    <CardTitle className="text-2xl font-black tracking-tight uppercase">Intelligence Engine</CardTitle>
+                    <CardTitle className="text-2xl font-black tracking-tight uppercase">LMS Intelligence Engine</CardTitle>
                   </div>
                   <Badge variant="outline" className="font-black text-xs uppercase border-emerald-200 text-emerald-600">
                     Live Analysis
