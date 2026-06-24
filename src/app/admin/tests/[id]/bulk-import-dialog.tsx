@@ -11,7 +11,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { FileDown, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { FileDown, TriangleAlert, CircleCheck } from "lucide-react";
 import { toast } from "sonner";
 import { bulkAddQuestions } from "@/lib/actions/test-actions";
 
@@ -112,7 +112,7 @@ export const BulkImportDialog = ({ testId }: { testId: string }) => {
 
           {errors.length > 0 && (
             <div className="p-4 bg-rose-50 rounded-xl border border-rose-100 flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-rose-500 shrink-0 mt-0.5" />
+              <TriangleAlert className="h-5 w-5 text-rose-500 shrink-0 mt-0.5" />
               <div>
                 <p className="text-xs font-black text-rose-700 uppercase tracking-wider mb-1">Parsing Errors Found</p>
                 <p className="text-xs font-bold text-rose-600/80">Check line numbers: {errors.join(", ")}</p>

@@ -14,7 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, ImagePlus, CheckCircle, Pencil, X, Code, AlertCircle, Tag } from "lucide-react";
+import { Plus, ImagePlus, CircleCheck, Pencil, X, Code, CircleAlert, Tag, BookOpen } from "lucide-react";
 import { toast } from "sonner";
 import { CldUploadWidget } from "next-cloudinary";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -66,7 +66,7 @@ export const QuestionForm = ({
 
     try {
       if (initialData) {
-        await updateQuestion(initialData.id, testId, formData);
+        await updateQuestion(initialData.id, formData);
         toast.success("Question updated!");
       } else {
         await addQuestion(testId, formData);
@@ -110,6 +110,20 @@ export const QuestionForm = ({
               <Textarea id="text" name="text" defaultValue={initialData?.text} placeholder="Enter the question text..." className="rounded-2xl min-h-[120px] border-slate-200 p-6 text-lg font-medium" required />
             </div>
             <div className="space-y-2">
+              <Label htmlFor="topic" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Specific Topic</Label>
+              <div className="relative">
+                <Input
+                  id="topic"
+                  name="topic"
+                  defaultValue={initialData?.topic}
+                  placeholder="e.g., Algebra"
+                  className="rounded-2xl h-full border-slate-200 p-6 font-bold pl-12"
+                />
+                <BookOpen className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
+              </div>
+              <p className="text-xs text-slate-400 font-medium mt-1 ml-1">The specific academic topic for mapping.</p>
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="tagSerialNumber" className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Tag Serial Number</Label>
               <div className="relative">
                 <Input
@@ -130,7 +144,7 @@ export const QuestionForm = ({
               <Label className="text-xs font-black uppercase tracking-widest text-slate-400 ml-1">Diagram Integration</Label>
               {!cloudName && (
                 <Badge variant="destructive" className="text-[8px] flex items-center gap-1 bg-rose-50 text-rose-600 border-none px-2 py-1">
-                  <AlertCircle className="h-3 w-3" /> Cloud Config Missing
+                  <CircleAlert className="h-3 w-3" /> Cloud Config Missing
                 </Badge>
               )}
             </div>
@@ -181,7 +195,7 @@ export const QuestionForm = ({
                     {imageUrl && (
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-black text-emerald-600 flex items-center gap-1.5 bg-emerald-50 px-4 py-2 rounded-xl">
-                          <CheckCircle className="h-4 w-4" /> Ready
+                          <CircleCheck className="h-4 w-4" /> Ready
                         </span>
                         <Button type="button" variant="ghost" size="icon" className="h-10 w-10 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-xl" onClick={() => setImageUrl("")}><X className="h-4 w-4" /></Button>
                       </div>

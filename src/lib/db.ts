@@ -1,43 +1,39 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import pg from "pg";
+
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined;
+};
 
 const createPrismaClient = () => {
   const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL;
   const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
-  const isServer = typeof window === 'undefined';
 
-  if (isServer) {
-    console.log("[DB] Init logic. Phase:", process.env.NEXT_PHASE || "runtime");
-    if (url) {
-       // Log masked URL for confirmation
-       const masked = url.substring(0, 15) + "..." + url.substring(url.length - 5);
-       console.log("[DB] URL identified: " + masked);
-    } else {
-       console.error("[DB] NO DATABASE_URL found in environment.");
-    }
-  }
-
-  // Use Proxy during build if URL is missing to avoid blocking the build
+  // Use a proxy during build if no URL is present to prevent SSG failures
   if (isBuild && !url) {
+    console.log("🛠️ Build Phase: Using Mock Prisma Client Proxy");
     return createMockProxy();
   }
 
-  // Runtime or Build with URL
-  if (url && url.trim() !== "") {
-    try {
-      if (isServer) console.log("[DB] Constructing PrismaClient...");
-      const client = new PrismaClient({
-        log: ['error', 'warn'],
-      });
-      (client as any)._isMock = false;
-      return client;
-    } catch (error) {
-      if (isServer) console.error("[DB] Prisma failed to initialize:", error);
-      if (isBuild) return createMockProxy();
-      throw error;
-    }
+  if (!url) {
+    console.warn("⚠️ DATABASE_URL is not defined. Using mock proxy.");
+    return createMockProxy();
   }
 
-  return createMockProxy();
+  console.log("🔌 Initializing SCOREVAULT Database Connection (Prisma 7 Adapter)...");
+
+  try {
+    const pool = new pg.Pool({ connectionString: url });
+    const adapter = new PrismaPg(pool);
+    return new PrismaClient({
+      adapter,
+      log: ["error"],
+    });
+  } catch (error) {
+    console.error("Failed to initialize Prisma Client:", error);
+    return createMockProxy();
+  }
 };
 
 function createMockProxy() {
@@ -46,7 +42,7 @@ function createMockProxy() {
     findMany: async () => [],
     findUnique: async () => null,
     findFirst: async () => null,
-    create: async () => ({ id: "mock-id", email: "mock@example.com", name: "Mock User" }),
+    create: async () => ({ id: "mock-id" }),
     update: async () => ({ id: "mock-id" }),
     delete: async () => ({ id: "mock-id" }),
     upsert: async () => ({ id: "mock-id" }),
@@ -65,17 +61,12 @@ function createMockProxy() {
       if (prop === '$connect' || prop === '$disconnect') return async () => {};
       if (prop === '$transaction') return async (fn: any) => (typeof fn === 'function' ? fn(new Proxy({}, { get: () => mockModel })) : []);
       if (prop === '$on' || prop === '$use' || prop === '$extends') return () => ({});
-
       if (typeof prop === 'string' && /^[a-z]/.test(prop)) return mockModel;
       return undefined;
     },
   });
   return proxy;
 }
-
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
 
 export const db = globalForPrisma.prisma ?? createPrismaClient();
 

@@ -11,7 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { FileUp, CheckCircle, GraduationCap, AlertCircle } from "lucide-react";
+import { FileUp, CircleCheck, GraduationCap, CircleAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { getSubjects } from "@/lib/actions/subject-actions";
 import { getExams } from "@/lib/actions/exam-actions";
@@ -104,7 +104,7 @@ export default function NewTestPage() {
             </Button>
             {pdfUrl && (
               <div className="px-4 py-2 bg-emerald-50 text-emerald-600 rounded-lg text-xs font-bold flex items-center gap-2 animate-in fade-in slide-in-from-left-2">
-                <CheckCircle className="h-4 w-4" /> PDF READY
+                <CircleCheck className="h-4 w-4" /> PDF READY
               </div>
             )}
           </div>
@@ -206,7 +206,7 @@ export default function NewTestPage() {
                       defaultValue="0.25"
                       className="rounded-xl h-12 bg-white border-slate-200 font-bold pl-10"
                     />
-                    <AlertCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary opacity-30" />
+                    <CircleAlert className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary opacity-30" />
                   </div>
                   <p className="text-xs font-medium text-slate-400 ml-1 italic">This value will be deducted from the total score for each incorrect answer.</p>
                </div>

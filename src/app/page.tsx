@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import {
   ArrowRight,
-  CheckCircle2,
+  CircleCheck,
   Trophy,
   Users,
   Zap,
@@ -30,8 +30,8 @@ export default async function Home() {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
     "name": "SCOREVAULT",
-    "url": "https://scorevault.in",
-    "logo": "https://scorevault.in/logo.png",
+    "url": "https://tt-crju.onrender.com",
+    "logo": "https://tt-crju.onrender.com/logo.png",
     "description": "India's most advanced competitive exam preparation platform with ML-driven analytics.",
     "address": {
       "@type": "PostalAddress",
@@ -167,7 +167,7 @@ export default async function Home() {
         <div className="container mx-auto px-6">
           <div className="bg-emerald-600 rounded-[4rem] p-16 md:p-24 text-center text-white relative overflow-hidden shadow-2xl shadow-emerald-200">
             <div className="absolute top-0 right-0 p-8 opacity-10">
-              <CheckCircle2 size={300} strokeWidth={1} />
+              <CircleCheck size={300} strokeWidth={1} />
             </div>
             <h2 className="text-5xl md:text-7xl font-black tracking-tighter leading-none mb-8 relative z-10 uppercase">
               READY TO SMASH <br />YOUR SCORE?

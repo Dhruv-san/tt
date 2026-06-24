@@ -1,4 +1,5 @@
 import { NextAuthOptions } from "next-auth";
+import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { db } from "@/lib/db";
@@ -7,6 +8,11 @@ import bcrypt from "bcryptjs";
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(db as any),
   providers: [
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID || "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+      allowDangerousEmailAccountLinking: true,
+    }),
     CredentialsProvider({
       name: "credentials",
       credentials: {
@@ -19,12 +25,19 @@ export const authOptions: NextAuthOptions = {
         }
 
         try {
+          console.log("Attempting login for:", credentials.email);
           const user = await db.user.findUnique({
             where: { email: credentials.email }
           });
 
-          if (!user || !user.password) {
+          if (!user) {
+            console.log("User not found:", credentials.email);
             throw new Error("Invalid credentials");
+          }
+
+          if (!user.password) {
+            console.log("User has no password (maybe OAuth only):", credentials.email);
+            throw new Error("Please log in with your social account.");
           }
 
           const isCorrectPassword = await bcrypt.compare(
