@@ -1,0 +1,16 @@
+
+> web@0.1.0 start
+> next start
+
+   ▲ Next.js 15.5.15
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.2:3000
+
+ ✓ Starting...
+ ✓ Ready in 914ms
+[DB] Init logic. Phase: runtime
+[DB] NO DATABASE_URL found. Falling back to Mock Proxy.
+[DB] Init logic. Phase: runtime
+[DB] NO DATABASE_URL found. Falling back to Mock Proxy.
+[next-auth][warn][NEXTAUTH_URL]
+https://next-auth.js.org/warnings#nextauth_url

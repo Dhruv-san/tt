@@ -12,6 +12,6 @@ services:
       - key: NEXTAUTH_SECRET
         sync: false
       - key: NEXTAUTH_URL
-        value: https://scorevault-platform.onrender.com
+        value: https://tt-crju.onrender.com
       - key: NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
         value: dul8vtvxf
